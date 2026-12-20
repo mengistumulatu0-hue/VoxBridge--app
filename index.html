@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxBridge Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #000; color: #fff; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+    .app { width: 100%; max-width: 450px; height: 100vh; display: flex; flex-direction: column; background: #090d16; position: relative; }
+    .top { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: #111827; border-bottom: 1px solid #1f2937; }
+    .tab { display: none; flex: 1; overflow-y: auto; padding: 14px; flex-direction: column; gap: 12px; }
+    .tab.active { display: flex; }
+    .card { background: #131b2e; border: 1px solid #26334d; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .btn { padding: 10px; border-radius: 10px; border: none; font-weight: bold; color: #fff; cursor: pointer; font-size: 13px; }
+    .pink { background: #fe2c55; } .cyan { background: #0284c7; } .green { background: #10b981; color: #000; } .dark { background: #1e293b; }
+    textarea, input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+    canvas { width: 100%; background: #000; border-radius: 12px; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; }
+    .chip { padding: 6px 10px; border-radius: 16px; background: #1e293b; color: #cbd5e1; border: none; font-size: 11px; white-space: nowrap; }
+    .chip.on { background: #fe2c55; color: #fff; }
+    nav { height: 58px; background: #000; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; align-items: center; }
+    nav button { background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: bold; flex: 1; height: 100%; }
+    nav button.active { color: #fff; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <strong>🎬 VoxBridge Pro</strong>
+    <span style="color:#fbbf24;font-size:13px;">🪙 300 | 💎 150</span>
+  </div>
+
+  <div id="home" class="tab active">
+    <div class="card" style="text-align:center; padding:24px;">
+      <h2>Baga Gara VoxBridge Dhuftan! 🚀</h2>
+      <p style="font-size:13px; color:#cbd5e1;">Gadi irraa qabduu barbaadde tuqi:</p>
+      <button class="btn pink" onclick="showTab('cam', 2)">📹 Camera Beauty & Video Waraabi</button>
+      <button class="btn cyan" onclick="showTab('bg', 1)">🖼️ Photo Background Jijjiiri & Edit</button>
+      <button class="btn green" onclick="showTab('voice', 3)">🎙️ AI Voice (Text ➔ Speech)</button>
+    </div>
+    <div id="feed"></div>
+  </div>
+
+  <div id="bg" class="tab">
+    <div class="card">
+      <strong>🖼️ Photo Background & Qulqulleessuu</strong>
+      <input type="file" accept="image/*" onchange="loadBgImg(event)" />
+      <canvas id="bgCan" width="340" height="360"></canvas>
+      <div class="chips">
+        <button class="chip on" onclick="setScene('orig', this)">Original</button>
+        <button class="chip" onclick="setScene('blur', this)">Blur</button>
+        <button class="chip" onclick="setScene('neon', this)">Neon</button>
+        <button class="chip" onclick="setScene('beach', this)">Beach</button>
+        <button class="chip" onclick="setScene('nature', this)">Nature</button>
+      </div>
+      <input type="text" id="bgTxt" placeholder="Barreeffama suuraa irra kaai..." oninput="drawBg()" />
+      <button class="btn pink" onclick="postBg()">🚀 Feed Irratti Maxxansi</button>
+    </div>
+  </div>
+
+  <div id="cam" class="tab">
+    <div class="card">
+      <strong>📹 Pro Camera & Effects</strong>
+      <button class="btn cyan" onclick="startCam()">📷 Kameraa Bani</button>
+      <video id="vid" autoplay playsinline muted style="display:none;"></video>
+      <canvas id="camCan" width="340" height="380"></canvas>
+      <div class="chips">
+        <button class="chip on" onclick="camF='none'">Normal</button>
+        <button class="chip" onclick="camF='beauty'">✨ Beauty</button>
+        <button class="chip" onclick="camF='hd'">💎 HD Clean</button>
+        <button class="chip" onclick="camF='bw'">🎬 B&W</button>
+      </div>
+      <div class="chips">
+        <button class="chip on" onclick="camE='none'">No Effect</button>
+        <button class="chip" onclick="camE='crown'">👑 Crown</button>
+        <button class="chip" onclick="camE='glasses'">😎 Glasses</button>
+        <button class="chip" onclick="camE='spark'">✨ Sparkles</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn pink" style="flex:1;" onclick="snapPhoto()">📸 Photo Ka'i</button>
+        <button class="btn green" style="flex:1;" id="recBtn" onclick="recVideo()">🎥 Video Waraabi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="voice" class="tab">
+    <div class="card">
+      <strong>🗣️ Barreeffama ➔ Sagalee</strong>
+      <textarea id="ttsTxt" placeholder="Barreeffama barreessi..."></textarea>
+      <button class="btn pink" onclick="speakNow()">🔊 Dubbisi</button>
+    </div>
+    <div class="card">
+      <strong>🎙️ Sagalee ➔ Barreeffama</strong>
+      <textarea id="sttTxt" placeholder="Dubbadhu..."></textarea>
+      <button class="btn cyan" onclick="listenNow()">🎙️ Dubbadhu</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="showTab('home', 0)">🏠<br>Home</button>
+    <button onclick="showTab('bg', 1)">🖼️<br>BG Edit</button>
+    <button onclick="showTab('cam', 2)">📹<br>Camera</button>
+    <button onclick="showTab('voice', 3)">🎙️<br>AI Voice</button>
+  </nav>
+</div>
+
+<script>
+  var camStream = null, camF = 'none', camE = 'none', rec = null, chunks = [];
+  var bgImg = null, scene = 'orig';
+
+  function showTab(id, idx) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    var btns = document.querySelectorAll('nav button');
+    for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+    if (btns[idx]) btns[idx].classList.add('active');
+  }
+
+  async function startCam() {
+    var v = document.getElementById('vid');
+    var c = document.getElementById('camCan');
+    var ctx = c.getContext('2d');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      v.srcObject = camStream;
+      await v.play();
+      function loop(t) {
+        if (!camStream) return;
+        ctx.save();
+        if (camF === 'beauty') ctx.filter = 'brightness(1.15) saturate(1.25)';
+        else if (camF === 'hd') ctx.filter = 'contrast(1.25) brightness(1.08)';
+        else if (camF === 'bw') ctx.filter = 'grayscale(1) contrast(1.3)';
+        else ctx.filter = 'none';
+        ctx.drawImage(v, 0, 0, c.width, c.height);
+        ctx.restore();
+        ctx.font = '60px sans-serif'; ctx.textAlign = 'center';
+        if (camE === 'crown') ctx.fillText('👑', c.width / 2, 95);
+        if (camE === 'glasses') ctx.fillText('😎', c.width / 2, 175);
+        if (camE === 'spark') ctx.fillText('✨', 70 + Math.sin(t/300)*40, 120);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    } catch (e) { alert('Hayyama kameraa bani!'); }
+  }
+
+  function snapPhoto() {
+    if (!camStream) return alert('Jalqaba Kameraa Bani tuqi!');
+    var url = document.getElementById('camCan').toDataURL('image/png');
+    document.getElementById('feed').innerHTML = '<div class="card"><img src="' + url + '" style="width:100%;border-radius:10px;"/></div>' + document.getElementById('feed').innerHTML;
+    showTab('home', 0);
+  }
+
+  function recVideo() {
+    if (!camStream) return alert('Jalqaba Kameraa Bani tuqi!');
+    var btn = document.getElementById('recBtn');
+    if (rec && rec.state === 'recording') { rec.stop(); btn.innerText = '🎥 Video Waraabi'; return; }
+    var s = document.getElementById('camCan').captureStream(25);
+    rec = new MediaRecorder(s); chunks = [];
+    rec.ondataavailable = function(e) { chunks.push(e.data); };
+    rec.onstop = function() {
+      var url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      document.getElementById('feed').innerHTML = '<div class="card"><video src="' + url + '" controls autoplay loop style="width:100%;border-radius:10px;"></video></div>' + document.getElementById('feed').innerHTML;
+      showTab('home', 0);
+    };
+    rec.start(); btn.innerText = '⏹️ Dhaabi';
+  }
+
+  function loadBgImg(e) {
+    var f = e.target.files[0]; if (!f) return;
+    var img = new Image();
+    img.onload = function() { bgImg = img; drawBg(); };
+    img.src = URL.createObjectURL(f);
+  }
+
+  function setScene(s, b) {
+    scene = s;
+    document.querySelectorAll('#bg .chip').forEach(function(x) { x.classList.remove('on'); });
+    b.classList.add('on'); drawBg();
+  }
+
+  function drawBg() {
+    if (!bgImg) return;
+    var c = document.getElementById('bgCan'), ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (scene === 'neon') { ctx.fillStyle = '#6d28d9'; ctx.fillRect(0,0,c.width,c.height); }
+    else if (scene === 'beach') { ctx.fillStyle = '#f59e0b'; ctx.fillRect(0,0,c.width,c.height); }
+    else if (scene === 'nature') { ctx.fillStyle = '#059669'; ctx.fillRect(0,0,c.width,c.height); }
+    else if (scene === 'blur') { ctx.filter = 'blur(10px)'; ctx.drawImage(bgImg, 0,0,c.width,c.height); ctx.filter = 'none'; }
+    ctx.drawImage(bgImg, scene === 'orig' ? 0 : 25, scene === 'orig' ? 0 : 25, scene === 'orig' ? c.width : c.width - 50, scene === 'orig' ? c.height : c.height - 50);
+    var t = document.getElementById('bgTxt').value;
+    if (t) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(10, c.height - 45, c.width - 20, 32); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(t, 20, c.height - 24); }
+  }
+
+  function postBg() {
+    if (!bgImg) return alert('Suuraa filadhu!');
+    var url = document.getElementById('bgCan').toDataURL('image/png');
+    document.getElementById('feed').innerHTML = '<div class="card"><img src="' + url + '" style="width:100%;border-radius:10px;"/></div>' + document.getElementById('feed').innerHTML;
+    showTab('home', 0);
+  }
+
+  function speakNow() {
+    var t = document.getElementById('ttsTxt').value;
+    if (t) window.speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+  }
+
+  function listenNow() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert('Hin deeggaramu');
+    var r = new SR();
+    r.onresult = function(e) { document.getElementById('sttTxt').value = e.results[0][0].transcript; };
+    r.start();
+  }
+</script>
+</body>
+</html>
