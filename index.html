@@ -2,576 +2,577 @@
 <html lang="om">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VoxBridge Studio — Pro Camera & AI Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxBridge Studio</title>
   <style>
-    :root {
-      --pink: #fe2c55;
-      --cyan: #25f4ee;
-      --gold: #f59e0b;
-      --green: #10b981;
-      --dark: #090d16;
-      --card: #131a29;
-      --input: #1e293b;
-      --border: #2a3750;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #000; color: #fff; margin: 0; padding: 0; }
     .app {
-      width: 100%; max-width: 450px; height: 100dvh; margin: 0 auto;
-      background: #000; display: flex; flex-direction: column; position: relative; overflow: hidden;
+      width: 100%; max-width: 450px; min-height: 100vh; margin: 0 auto;
+      background: #090d16; display: flex; flex-direction: column; padding-bottom: 72px;
     }
 
-    /* TOP FLOATING HEADER */
-    .top-bar {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 80;
+    /* TOP BAR */
+    .top {
+      position: sticky; top: 0; z-index: 50;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
-      pointer-events: none;
+      padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #1e293b;
     }
-    .logo { display: flex; align-items: center; gap: 7px; font-weight: 900; font-size: 16px; }
-    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pink); box-shadow: -3px 0 0 var(--cyan); }
-    .badges { display: flex; gap: 6px; pointer-events: auto; }
-    .badge {
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.25);
-      padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer;
+    .brand { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #fe2c55; box-shadow: -3px 0 0 #25f4ee; }
+    .wallet-row { display: flex; gap: 6px; }
+    .pill {
+      background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* SCREENS */
-    .screen { display: none; width: 100%; flex: 1; position: relative; overflow: hidden; }
-    .screen.active { display: flex; flex-direction: column; }
+    /* PAGES */
+    .page { display: none; padding: 14px; flex-direction: column; gap: 12px; }
+    .page.active { display: flex; }
 
-    /* 1. VOXBRIDGE VERTICAL FEED */
-    #homeScreen {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .slide {
-      position: relative; width: 100%; height: 100%; min-height: 100%; flex-shrink: 0;
-      background: #050811;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .slide-media { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 1; }
-    .slide-overlay {
-      position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 42%, rgba(0,0,0,0.35) 100%);
-    }
-
-    .hero-center {
-      text-align: center; padding: 24px; z-index: 20; max-width: 330px; position: relative;
-    }
-
-    /* RIGHT SIDEBAR ICONS */
-    .side-actions {
-      position: absolute; right: 10px; bottom: 26px; z-index: 30;
-      display: flex; flex-direction: column; align-items: center; gap: 15px;
-    }
-    .avatar-ring {
-      width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
-      background: linear-gradient(135deg, var(--pink), var(--cyan));
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
-      position: relative; margin-bottom: 4px;
-    }
-    .avatar-plus {
-      position: absolute; bottom: -7px; width: 18px; height: 18px; border-radius: 50%;
-      background: var(--pink); color: #fff; font-size: 13px; font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .side-btn {
-      background: none; border: none; color: #fff; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 4px;
-    }
-    .side-ico {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(255,255,255,0.16);
-      display: flex; align-items: center; justify-content: center; font-size: 20px;
-    }
-    .side-btn.liked .side-ico { background: rgba(254,44,85,0.45); color: var(--pink); }
-    .side-txt { font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px #000; }
-
-    /* BOTTOM CAPTION */
-    .feed-caption {
-      position: absolute; left: 14px; right: 72px; bottom: 18px; z-index: 25;
-      display: flex; flex-direction: column; gap: 5px; pointer-events: none;
-    }
-    .user-handle { font-weight: 800; font-size: 15px; }
-    .desc-txt { font-size: 13px; line-height: 1.35; color: #f1f5f9; }
-    .sound-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--cyan); font-weight: 700; }
-
-    /* 2. FULLSCREEN VOXBRIDGE PRO CAMERA */
-    #camScreen { background: #000; position: relative; }
-    #camCanvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .cam-right-tools {
-      position: absolute; right: 12px; top: 64px; z-index: 40;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .cam-tool-btn {
-      background: rgba(0,0,0,0.7);
-      border: 1px solid rgba(255,255,255,0.25); color: #fff;
-      width: 46px; height: 46px; border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 16px; cursor: pointer;
-    }
-    .cam-tool-btn span { font-size: 8px; font-weight: 700; margin-top: 1px; }
-
-    .cam-bottom-dock {
-      position: absolute; bottom: 0; left: 0; right: 0; z-index: 40;
-      padding: 12px 12px 16px;
-      background: linear-gradient(to top, rgba(0,0,0,0.96) 65%, transparent);
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .chip-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
-    .chip-strip::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 6px 12px; border-radius: 20px; font-size: 11px; font-weight: 700;
-      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255,255,255,0.2);
-      color: #cbd5e1; cursor: pointer; white-space: nowrap;
-    }
-    .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
-
-    .shutter-bar {
-      display: flex; justify-content: center; align-items: center; gap: 24px; margin-top: 4px;
-    }
-    .btn-photo-snap {
-      width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #000;
-      border: 3px solid rgba(255,255,255,0.45); font-size: 20px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .btn-video-rec {
-      width: 68px; height: 68px; border-radius: 50%; background: var(--pink);
-      border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 12px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 18px rgba(254,44,85,0.65);
-    }
-    .btn-video-rec.recording { border-radius: 16px; background: #dc2626; transform: scale(0.92); }
-
-    /* PREVIEW OVERLAY AFTER CAPTURE */
-    .capture-preview-modal {
-      position: absolute; inset: 0; background: #000; z-index: 90;
-      display: none; flex-direction: column;
-    }
-    .capture-preview-modal.open { display: flex; }
-    .preview-media-wrap { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .preview-media-wrap img, .preview-media-wrap video { width: 100%; height: 100%; object-fit: cover; }
-    .preview-actions {
-      padding: 14px; background: #090d16; display: flex; gap: 8px; border-top: 1px solid var(--border);
-    }
-
-    /* 3 & 4. STUDIO & AI VOICE SCREENS */
-    .scroll-body {
-      flex: 1; overflow-y: auto; padding: 58px 14px 24px;
-      background: var(--dark); display: flex; flex-direction: column; gap: 12px;
+    /* HERO & FEED CARDS */
+    .hero {
+      background: linear-gradient(145deg, #1e1b4b, #0f172a);
+      border: 1px solid #312e81; border-radius: 18px; padding: 22px 16px;
+      text-align: center; display: flex; flex-direction: column; gap: 12px;
     }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+      background: #131a29; border: 1px solid #26334d; border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; position: relative;
     }
-    .card-hdr { font-size: 13px; font-weight: 800; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
-
     .btn {
-      padding: 11px 14px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px;
-      cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 14px; border-radius: 12px; border: none; font-weight: 800;
+      font-size: 14px; color: #fff; cursor: pointer; text-align: center; display: block; width: 100%;
     }
-    .btn-pink { background: linear-gradient(135deg, var(--pink), #e11d48); }
-    .btn-cyan { background: linear-gradient(135deg, #06b6d4, #2563eb); }
-    .btn-green { background: var(--green); color: #022c22; }
-    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b4b; }
-    .btn-dark { background: var(--input); border: 1px solid var(--border); }
-    .btn-sm { padding: 8px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; font-size: 13px; padding: 10px; }
+    .pink { background: #fe2c55; }
+    .cyan { background: #0284c7; }
+    .green { background: #10b981; color: #022c22; }
+    .gold { background: #f59e0b; color: #1e1b4b; }
+    .dark { background: #1e293b; border: 1px solid #334155; }
 
-    textarea, input[type="text"], select {
-      width: 100%; background: var(--input); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;
+    /* CAMERA & CANVAS */
+    .cam-box {
+      position: relative; width: 100%; border-radius: 16px; overflow: hidden;
+      background: #000; border: 2px solid #26334d;
     }
-    textarea { min-height: 68px; resize: none; }
+    canvas { width: 100%; height: auto; display: block; background: #000; }
 
-    .canvas-frame {
-      width: 100%; background: #020617; border-radius: 14px; overflow: hidden;
-      border: 1px solid var(--border);
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+    .chip {
+      padding: 8px 12px; border-radius: 20px; background: #1e293b; color: #cbd5e1;
+      border: 1px solid #334155; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
-    .canvas-frame canvas { width: 100%; height: auto; display: block; }
+    .chip.active { background: #fe2c55; color: #fff; border-color: #fe2c55; }
 
-    /* BOTTOM NAVIGATION */
-    nav {
-      height: 60px; background: #000; border-top: 1px solid #1e293b;
-      display: flex; justify-content: space-around; align-items: center;
-      z-index: 100; flex-shrink: 0; position: relative;
+    input[type="text"], textarea, select {
+      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #334155;
+      background: #1e293b; color: #fff; font-size: 14px;
     }
-    .nav-btn {
-      background: none; border: none; color: #94a3b8; font-size: 10px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; cursor: pointer; flex: 1; height: 100%; position: relative; z-index: 101;
+    textarea { min-height: 75px; }
+
+    /* FEED ACTIONS */
+    .feed-actions {
+      display: flex; justify-content: space-between; align-items: center; padding-top: 6px;
     }
-    .nav-btn.active { color: #fff; }
-    .nav-ico { font-size: 19px; pointer-events: none; }
-    .studio-plus {
-      width: 46px; height: 30px; border-radius: 8px; background: #fff; color: #000;
-      font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-      box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--pink); pointer-events: none;
+    .act-btn {
+      background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .act-btn.liked { background: #fe2c55; border-color: #fe2c55; }
+
+    /* FIXED BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; max-width: 450px; margin: 0 auto;
+      height: 64px; background: #000; border-top: 1px solid #1e293b;
+      display: flex; z-index: 9999;
+    }
+    .nav-item {
+      flex: 1; background: none; border: none; color: #94a3b8;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .nav-item.active { color: #fff; }
+    .plus-box {
+      background: #fff; color: #000; padding: 3px 14px; border-radius: 8px;
+      font-size: 18px; font-weight: 900; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
     }
 
-    /* MODALS */
-    .modal-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.88);
-      display: none; align-items: flex-end; z-index: 120; padding: 12px;
+    /* MODAL */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      z-index: 10000; align-items: center; justify-content: center; padding: 16px;
     }
-    .modal-overlay.open { display: flex; }
-    .modal-sheet {
-      width: 100%; background: var(--card); border: 1px solid var(--border);
-      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
-    }
-    .gift-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .gift-item {
-      background: var(--input); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; text-align: center; cursor: pointer;
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 400px; background: #131a29; border: 1px solid #334155;
+      border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
   </style>
 </head>
 <body>
+
 <div class="app">
-  <!-- TOP FLOATING BAR -->
-  <div class="top-bar">
-    <div class="logo"><span class="logo-dot"></span> VoxBridge Studio</div>
-    <div class="badges">
-      <button type="button" class="badge" style="color:#fbbf24;" onclick="openModal('coinModal')">🪙 <span id="coinTxt">300</span></button>
-      <button type="button" class="badge" style="color:#38bdf8;" onclick="openModal('cashModal')">💎 <span id="diaTxt">150</span></button>
+  <!-- TOP BAR -->
+  <div class="top">
+    <div class="brand"><span class="dot"></span> VoxBridge Studio <small style="color:#25f4ee;font-size:10px;">v9.0</small></div>
+    <div class="wallet-row">
+      <button type="button" class="pill" id="btnOpenCoins">🪙 <span id="coinVal">300</span></button>
+      <button type="button" class="pill" id="btnOpenCash">💎 <span id="diaVal">150</span></button>
     </div>
   </div>
 
-  <!-- 1. VOXBRIDGE HOME FEED -->
-  <section id="homeScreen" class="screen active">
-    <div class="slide" style="background: radial-gradient(circle at top, #1e1b4b, #090d16 70%);">
-      <div class="hero-center">
-        <div style="font-size:66px; margin-bottom:12px;">🎬✨</div>
-        <h2 style="font-size:22px; font-weight:900; margin-bottom:8px;">VoxBridge Studio</h2>
-        <p style="font-size:13px; color:#cbd5e1; line-height:1.5; margin-bottom:16px;">
-          Kameraa bareechituu guutuu fuulaa, jijjiirraa duuba suuraa (BG Edit), fi sagalee AI fayyadami!
-        </p>
-        <button type="button" class="btn btn-pink" style="width:100%;" onclick="openCamTab(document.getElementById('navCamBtn'))">📹 Kameraa Pro Bani</button>
-      </div>
-      <div class="slide-overlay"></div>
-
-      <div class="side-actions">
-        <div class="avatar-ring">V<div class="avatar-plus">+</div></div>
-        <button type="button" class="side-btn" onclick="toggleLike(this)">
-          <div class="side-ico">❤️</div>
-          <span class="side-txt">2450</span>
-        </button>
-        <button type="button" class="side-btn" onclick="speakCaption('Baga gara VoxBridge Studio nagaan dhuftan!')">
-          <div class="side-ico" style="background:rgba(37,244,238,0.22);">🗣️</div>
-          <span class="side-txt">Dubbisi</span>
-        </button>
-        <button type="button" class="side-btn" onclick="openGift('VoxBridge Studio')">
-          <div class="side-ico" style="background:rgba(245,158,11,0.25);">🎁</div>
-          <span class="side-txt">Gift</span>
-        </button>
-      </div>
-
-      <div class="feed-caption">
-        <div class="user-handle">@VoxBridge_Studio</div>
-        <div class="desc-txt">Fullscreen Beauty Camera, Effects & Background Editor haaraa yaalaa! 🎥✨</div>
-        <div class="sound-row">🎵 Original Sound — VoxBridge Studio</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. FULLSCREEN VOXBRIDGE PRO CAMERA -->
-  <section id="camScreen" class="screen">
-    <video id="rawVid" autoplay playsinline muted style="display:none;"></video>
-    <canvas id="camCanvas" width="450" height="800"></canvas>
-
-    <div class="cam-right-tools">
-      <button type="button" class="cam-tool-btn" onclick="toggleCamPower()" id="camPowerIcon">📷<span>On/Off</span></button>
-      <button type="button" class="cam-tool-btn" onclick="flipCam()">🔄<span>Flip</span></button>
-      <button type="button" class="cam-tool-btn" onclick="toggleFlashOverlay()">⚡<span>Light</span></button>
-    </div>
-
-    <div class="cam-bottom-dock">
-      <!-- FILTERS -->
-      <div class="chip-strip" id="filterChips">
-        <button type="button" class="chip active" onclick="pickFilter('normal', this)">Normal</button>
-        <button type="button" class="chip" onclick="pickFilter('beauty', this)">✨ Beauty Smooth</button>
-        <button type="button" class="chip" onclick="pickFilter('hd', this)">💎 HD Qulqulluu</button>
-        <button type="button" class="chip" onclick="pickFilter('warm', this)">☀️ Golden Glow</button>
-        <button type="button" class="chip" onclick="pickFilter('neon', this)">🌈 Neon Vibe</button>
-        <button type="button" class="chip" onclick="pickFilter('bw', this)">🎬 Cinema B&W</button>
-      </div>
-
-      <!-- EFFECTS -->
-      <div class="chip-strip" id="effectChips">
-        <button type="button" class="chip active" onclick="pickEffect('none', this)">No Effect</button>
-        <button type="button" class="chip" onclick="pickEffect('sparkles', this)">✨ Sparkles</button>
-        <button type="button" class="chip" onclick="pickEffect('crown', this)">👑 Gold Crown</button>
-        <button type="button" class="chip" onclick="pickEffect('glasses', this)">😎 Cool Shades</button>
-        <button type="button" class="chip" onclick="pickEffect('hearts', this)">❤️ Love Aura</button>
-        <button type="button" class="chip" onclick="pickEffect('frame', this)">📺 VoxBridge Live</button>
-      </div>
-
-      <!-- SHUTTER BUTTONS -->
-      <div class="shutter-bar">
-        <button type="button" class="btn-photo-snap" title="Photo Ka'i" onclick="takePhoto()">📸</button>
-        <button type="button" class="btn-video-rec" id="recBtn" onclick="toggleRecord()">REC</button>
-        <button type="button" class="btn-photo-snap" style="background:rgba(255,255,255,0.2);color:#fff;font-size:15px;" onclick="switchScreen('bgScreen', document.getElementById('navBgBtn'))">🖼️</button>
+  <!-- 1. HOME PAGE -->
+  <div id="pageHome" class="page active">
+    <div class="hero">
+      <div style="font-size:48px;">🎬✨</div>
+      <h2>VoxBridge Studio</h2>
+      <p style="font-size:13px; color:#cbd5e1;">
+        Kameraa bareechituu, jijjiirraa duuba suuraa (BG Edit), fi AI Voice asitti fayyadami!
+      </p>
+      <button type="button" class="btn pink" id="heroOpenCam">📹 Kameraa Pro Bani</button>
+      <div class="btn-row">
+        <button type="button" class="btn cyan" id="heroOpenBg">🖼️ BG Edit</button>
+        <button type="button" class="btn green" id="heroOpenVoice">🎙️ AI Voice</button>
       </div>
     </div>
 
-    <!-- CAPTURED PREVIEW MODAL -->
-    <div class="capture-preview-modal" id="previewModal">
-      <div class="preview-media-wrap" id="previewBox"></div>
-      <div style="padding:10px 14px; background:#090d16;">
-        <input type="text" id="postCaptionInput" placeholder="✍️ Ibsa viidiyoo ykn suuraa barreessi..." />
-      </div>
-      <div class="preview-actions">
-        <button type="button" class="btn btn-dark" onclick="closePreview()">✕ Haqi</button>
-        <a id="dlMediaLink" class="btn btn-gold" style="text-decoration:none;" download="VoxBridge_Studio">⬇️ Save</a>
-        <button type="button" class="btn btn-pink" style="flex:1;" onclick="publishCaptured()">🚀 VoxBridge Feed Irratti Maxxansi</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. PHOTO BACKGROUND CHANGER & TALKING VIDEO -->
-  <section id="bgScreen" class="screen">
-    <div class="scroll-body">
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-pink btn-sm" style="flex:1;" id="tabBgBtn" onclick="setStudioMode('bg')">🖼️ Photo Background & Clean</button>
-        <button type="button" class="btn btn-dark btn-sm" style="flex:1;" id="tabTalkBtn" onclick="setStudioMode('talk')">🎬 Photo ➔ Talking Video</button>
-      </div>
-
-      <div id="bgModeCard" class="card">
-        <div class="card-hdr"><span>🖼️ Duuba Suuraa Jijjiiri & Qulqulleessi</span></div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-cyan btn-sm" style="flex:1;" onclick="document.getElementById('subFile').click()">👤 Suuraa Kee Filadhu</button>
-          <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="document.getElementById('customBgFile').click()">🌄 Background Biroo</button>
-        </div>
-        <input type="file" id="subFile" accept="image/*" hidden onchange="onLoadSubject(event)" />
-        <input type="file" id="customBgFile" accept="image/*" hidden onchange="onLoadCustomBg(event)" />
-
-        <div class="canvas-frame">
-          <canvas id="bgCanvas" width="360" height="420"></canvas>
-        </div>
-
-        <div class="chip-strip" id="bgSceneChips">
-          <button type="button" class="chip active" onclick="pickBgScene('orig', this)">Original</button>
-          <button type="button" class="chip" onclick="pickBgScene('blur', this)">📷 Portrait Blur</button>
-          <button type="button" class="chip" onclick="pickBgScene('neon', this)">💜 Neon Studio</button>
-          <button type="button" class="chip" onclick="pickBgScene('beach', this)">🏖️ Sunset Beach</button>
-          <button type="button" class="chip" onclick="pickBgScene('city', this)">🏙️ Luxury City</button>
-          <button type="button" class="chip" onclick="pickBgScene('nature', this)">🌿 Green Nature</button>
-          <button type="button" class="chip" onclick="pickBgScene('white', this)">⬜ Clean Studio</button>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:6px; background:#0b1120; padding:10px; border-radius:12px;">
-          <div style="display:flex; align-items:center; gap:8px; font-size:11px;">
-            <span style="width:90px;">✨ Qulqullina:</span>
-            <input type="range" id="cleanRange" min="80" max="150" value="112" style="flex:1;" oninput="drawBgEditor()" />
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; font-size:11px;">
-            <span style="width:90px;">✂️ BG Cutout:</span>
-            <input type="range" id="cutoutRange" min="0" max="100" value="40" style="flex:1;" oninput="drawBgEditor()" />
-          </div>
-        </div>
-
-        <input type="text" id="bgCaptionTxt" placeholder="✍️ Barreeffama suuraa irra kaai..." oninput="drawBgEditor()" />
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-pink btn-sm" style="flex:1;" onclick="postBgToFeed()">🚀 Feed Irratti Maxxansi</button>
-          <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="saveBgHd()">⬇️ Save HD</button>
-        </div>
-      </div>
-
-      <div id="talkModeCard" class="card" style="display:none;">
-        <div class="card-hdr"><span>🎬 Photo ➔ Video Dubbing (Akka Dubbatu Gochuu)</span></div>
-        <button type="button" class="btn btn-cyan btn-sm" onclick="document.getElementById('talkFile').click()">🖼️ Suuraa Filadhu</button>
-        <input type="file" id="talkFile" accept="image/*" hidden onchange="onLoadTalkImg(event)" />
-
-        <div class="canvas-frame">
-          <canvas id="talkCanvas" width="360" height="400"></canvas>
-        </div>
-
-        <textarea id="talkText" placeholder="Waan suuraan kun dubbatu barreessi..."></textarea>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="previewTalk()">🔊 Dubbachiisi</button>
-          <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="exportTalkVideo()">🚀 Video Uumi & Post</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. AI VOICE STUDIO -->
-  <section id="voiceScreen" class="screen">
-    <div class="scroll-body">
+    <div id="feedList" style="display:flex; flex-direction:column; gap:12px;">
       <div class="card">
-        <div class="card-hdr"><span>🗣️ Barreeffama ➔ Sagalee (Text-to-Speech)</span></div>
-        <textarea id="ttsInput" placeholder="Barreeffama barreessi... AI sagaleedhaan dubbisa!"></textarea>
-        <div style="display:flex; gap:6px;">
-          <select id="voicePitch" style="flex:1;">
-            <option value="1.0">Sagalee Sirrii</option>
-            <option value="1.35">Sagalee Dubaraa</option>
-            <option value="0.75">Sagalee Dhiiraa</option>
-          </select>
-          <button type="button" class="btn btn-pink btn-sm" style="flex:1;" onclick="playTTS()">🔊 Dubbisi</button>
+        <div style="font-weight:800; color:#25f4ee;">@VoxBridge_Studio</div>
+        <p style="font-size:13px;">Baga gara VoxBridge Studio nagaan dhuftan! Suuraa fi viidiyoo keessan waraabaa maxxansaa.</p>
+        <div class="feed-actions">
+          <button type="button" class="act-btn" onclick="likePost(this)">❤️ Like (2450)</button>
+          <button type="button" class="act-btn" onclick="readOut('Baga gara VoxBridge Studio nagaan dhuftan!')">🗣️ Dubbisi</button>
+          <button type="button" class="act-btn" onclick="openGiftBox('VoxBridge Studio')">🎁 Gift</button>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hdr"><span>🎙️ Sagalee ➔ Barreeffama (Speech-to-Text)</span></div>
-        <textarea id="sttOutput" placeholder="Maayikroofoonii tuqiitii dubbadhu..."></textarea>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-cyan btn-sm" style="flex:1;" id="sttBtn" onclick="toggleSpeechRec()">🎙️ Dubbadhu</button>
-          <button type="button" class="btn btn-dark btn-sm" onclick="copyText()">📋 Copy</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BOTTOM NAVIGATION -->
-  <nav>
-    <button type="button" class="nav-btn active" id="navHomeBtn" onclick="switchScreen('homeScreen', this)"><span class="nav-ico">🏠</span>Home</button>
-    <button type="button" class="nav-btn" id="navBgBtn" onclick="switchScreen('bgScreen', this)"><span class="nav-ico">🖼️</span>BG Edit</button>
-    <button type="button" class="nav-btn" id="navCamBtn" onclick="openCamTab(this)"><div class="studio-plus">+</div></button>
-    <button type="button" class="nav-btn" id="navVoiceBtn" onclick="switchScreen('voiceScreen', this)"><span class="nav-ico">🎙️</span>AI Voice</button>
-    <button type="button" class="nav-btn" id="navWalletBtn" onclick="openModal('cashModal')"><span class="nav-ico">🌍</span>Wallet</button>
-  </nav>
-
-  <!-- GIFT MODAL -->
-  <div class="modal-overlay" id="giftModal">
-    <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>🎁 Kennaa Ergi (<span id="giftCreator">Creator</span>)</h4>
-        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('giftModal')">✕</button>
-      </div>
-      <div class="gift-row">
-        <div class="gift-item" onclick="giveGift(10)"><div style="font-size:26px;">🌹</div><div style="font-size:12px;font-weight:700;">Rose (10🪙)</div></div>
-        <div class="gift-item" onclick="giveGift(30)"><div style="font-size:26px;">☕</div><div style="font-size:12px;font-weight:700;">Buna (30🪙)</div></div>
-        <div class="gift-item" onclick="giveGift(100)"><div style="font-size:26px;">🦁</div><div style="font-size:12px;font-weight:700;">Leenca (100🪙)</div></div>
       </div>
     </div>
   </div>
 
-  <!-- BUY COINS MODAL -->
-  <div class="modal-overlay" id="coinModal">
-    <div class="modal-sheet">
+  <!-- 2. CAMERA PAGE -->
+  <div id="pageCam" class="page">
+    <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>🪙 Coins Biti</h4>
-        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('coinModal')">✕</button>
+        <strong>📹 VoxBridge Pro Camera</strong>
+        <button type="button" class="act-btn" id="btnFlip">🔄 Flip</button>
       </div>
-      <button type="button" class="btn btn-gold" onclick="buyCoins(200)">+200 Coins ($2.99 / 350 ETB)</button>
+
+      <button type="button" class="btn cyan" id="btnStartCam">📷 Kameraa Bani / Cufi</button>
+
+      <div class="cam-box">
+        <video id="vidRaw" autoplay playsinline muted style="display:none;"></video>
+        <canvas id="camCan" width="360" height="460"></canvas>
+      </div>
+
+      <div style="font-size:11px; color:#94a3b8; font-weight:700;">Filters:</div>
+      <div class="chips" id="filterRow">
+        <button type="button" class="chip active" data-f="normal">Normal</button>
+        <button type="button" class="chip" data-f="beauty">✨ Beauty</button>
+        <button type="button" class="chip" data-f="hd">💎 HD Clean</button>
+        <button type="button" class="chip" data-f="warm">☀️ Golden</button>
+        <button type="button" class="chip" data-f="bw">🎬 B&W</button>
+      </div>
+
+      <div style="font-size:11px; color:#94a3b8; font-weight:700;">Effects:</div>
+      <div class="chips" id="effectRow">
+        <button type="button" class="chip active" data-e="none">No Effect</button>
+        <button type="button" class="chip" data-e="sparkles">✨ Sparkles</button>
+        <button type="button" class="chip" data-e="crown">👑 Crown</button>
+        <button type="button" class="chip" data-e="glasses">😎 Glasses</button>
+        <button type="button" class="chip" data-e="hearts">❤️ Hearts</button>
+      </div>
+
+      <input type="text" id="camCaption" placeholder="✍️ Ibsa suuraa ykn viidiyoo barreessi..." />
+
+      <div class="btn-row">
+        <button type="button" class="btn pink" id="btnSnap">📸 Photo Ka'i</button>
+        <button type="button" class="btn green" id="btnRec">🎥 Video Waraabi</button>
+      </div>
     </div>
   </div>
 
-  <!-- CASH OUT MODAL -->
-  <div class="modal-overlay" id="cashModal">
-    <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>🌍 International & Local Cash-Out</h4>
-        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('cashModal')">✕</button>
+  <!-- 3. BG EDIT PAGE -->
+  <div id="pageBg" class="page">
+    <div class="card">
+      <strong>🖼️ Photo Background Jijjiiri & Qulqulleessi</strong>
+      <div class="btn-row">
+        <button type="button" class="btn cyan" id="btnPickSub">👤 Suuraa Kee Filadhu</button>
+        <button type="button" class="btn dark" id="btnPickBg">🌄 Background Biroo</button>
       </div>
-      <div style="background:var(--input); padding:10px; border-radius:12px; font-size:13px;">
-        Diamonds: <strong style="color:#38bdf8;" id="diaModalTxt">150</strong> =
-        <strong style="color:#34d399;">$<span id="usdModalTxt">3.00</span> USD</strong> /
-        <strong style="color:#fbbf24;"><span id="etbModalTxt">375</span> ETB</strong>
+      <input type="file" id="inpSub" accept="image/*" hidden />
+      <input type="file" id="inpBg" accept="image/*" hidden />
+
+      <div class="cam-box">
+        <canvas id="bgCan" width="360" height="400"></canvas>
       </div>
-      <select id="payMethod">
-        <option value="Telebirr">🇪🇹 Telebirr</option>
-        <option value="CBE Bank">🇪🇹 Commercial Bank of Ethiopia (CBE)</option>
-        <option value="PayPal">🌍 PayPal</option>
-        <option value="Wise / Payoneer">🌍 Wise / Payoneer</option>
-        <option value="USDT TRC20">🪙 USDT (TRC20 Crypto)</option>
-        <option value="SWIFT Wire">🏦 International Bank (SWIFT)</option>
-      </select>
-      <input type="text" id="payAccount" placeholder="Lakkoofsa herregaa / Email / Wallet..." />
-      <button type="button" class="btn btn-green" onclick="withdrawCash()">✅ Maallaqa Baafadhu</button>
+
+      <div class="chips" id="sceneRow">
+        <button type="button" class="chip active" data-s="orig">Original</button>
+        <button type="button" class="chip" data-s="blur">📷 Blur</button>
+        <button type="button" class="chip" data-s="neon">💜 Neon</button>
+        <button type="button" class="chip" data-s="beach">🏖️ Beach</button>
+        <button type="button" class="chip" data-s="nature">🌿 Nature</button>
+        <button type="button" class="chip" data-s="white">⬜ Studio</button>
+      </div>
+
+      <input type="text" id="bgTxt" placeholder="✍️ Barreeffama suuraa irra kaai..." />
+      <div class="btn-row">
+        <button type="button" class="btn pink" id="btnPostBg">🚀 Feed Irratti Maxxansi</button>
+        <button type="button" class="btn gold" id="btnSaveBg">⬇️ Save HD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. AI VOICE PAGE -->
+  <div id="pageVoice" class="page">
+    <div class="card">
+      <strong>🗣️ Barreeffama ➔ Sagalee (Text to Speech)</strong>
+      <textarea id="ttsBox" placeholder="Barreeffama barreessi..."></textarea>
+      <button type="button" class="btn pink" id="btnSpeak">🔊 Sagaleedhaan Dubbisi</button>
+    </div>
+
+    <div class="card">
+      <strong>🎙️ Sagalee ➔ Barreeffama (Speech to Text)</strong>
+      <textarea id="sttBox" placeholder="Dubbadhu..."></textarea>
+      <button type="button" class="btn cyan" id="btnListen">🎙️ Maayikroofoonii Bani</button>
     </div>
   </div>
 </div>
 
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-nav">
+  <button type="button" class="nav-item active" data-go="pageHome">🏠<span>Home</span></button>
+  <button type="button" class="nav-item" data-go="pageBg">🖼️<span>BG Edit</span></button>
+  <button type="button" class="nav-item" data-go="pageCam"><div class="plus-box">+</div></button>
+  <button type="button" class="nav-item" data-go="pageVoice">🎙️<span>AI Voice</span></button>
+  <button type="button" class="nav-item" id="navCash">🌍<span>Wallet</span></button>
+</div>
+
+<!-- GIFT MODAL -->
+<div class="modal" id="giftModal">
+  <div class="modal-box">
+    <strong>🎁 Kennaa Ergi (<span id="giftTarget">Creator</span>)</strong>
+    <div class="btn-row">
+      <button type="button" class="btn dark" onclick="sendGift(10)">🌹 10🪙</button>
+      <button type="button" class="btn dark" onclick="sendGift(30)">☕ 30🪙</button>
+      <button type="button" class="btn dark" onclick="sendGift(100)">🦁 100🪙</button>
+    </div>
+    <button type="button" class="btn pink" onclick="closeModals()">Cufi</button>
+  </div>
+</div>
+
+<!-- COINS MODAL -->
+<div class="modal" id="coinModal">
+  <div class="modal-box">
+    <strong>🪙 Coins Biti</strong>
+    <button type="button" class="btn gold" onclick="addCoins(200)">+200 Coins ($2.99 / 350 ETB)</button>
+    <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
+  </div>
+</div>
+
+<!-- WALLET MODAL -->
+<div class="modal" id="cashModal">
+  <div class="modal-box">
+    <strong>🌍 International & Local Cash-Out</strong>
+    <p style="font-size:13px;">Diamonds: <strong id="mDia">150</strong> = <strong style="color:#10b981;">$<span id="mUsd">3.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">375</span> ETB</strong></p>
+    <select id="payType">
+      <option>🇪🇹 Telebirr</option>
+      <option>🇪🇹 CBE Bank</option>
+      <option>🌍 PayPal</option>
+      <option>🌍 Wise / Payoneer</option>
+      <option>🪙 USDT (TRC20)</option>
+    </select>
+    <input type="text" id="payAcc" placeholder="Lakkoofsa herregaa / Email..." />
+    <button type="button" class="btn green" id="btnCashOut">✅ Maallaqa Baafadhu</button>
+    <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
+  </div>
+</div>
+
 <script>
-  var coins = 300;
-  var diamonds = 150;
-  var stream = null;
-  var animId = null;
-  var camFacing = "user";
-  var curFilter = "normal";
-  var curEffect = "none";
-  var flashBright = false;
-  var recorder = null;
-  var recChunks = [];
-  var isRec = false;
-  var capturedUrl = null;
-  var capturedKind = null;
+  var coins = 300, diamonds = 150;
+  var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
+  var mediaRec = null, recParts = [], isRecording = false;
+  var subPhoto = null, customBgPhoto = null, bgMode = "orig";
 
-  var subImg = null;
-  var customBg = null;
-  var bgScene = "orig";
-  var talkImage = null;
-  var talkLoopId = null;
-  var talkingNow = false;
-  var speechRec = null;
-  var listening = false;
-
-  function updateWallet() {
-    document.getElementById("coinTxt").innerText = coins;
-    document.getElementById("diaTxt").innerText = diamonds;
-    document.getElementById("diaModalTxt").innerText = diamonds;
-    document.getElementById("usdModalTxt").innerText = (diamonds * 0.02).toFixed(2);
-    document.getElementById("etbModalTxt").innerText = Math.round(diamonds * 2.5);
+  function syncWallet() {
+    document.getElementById("coinVal").textContent = coins;
+    document.getElementById("diaVal").textContent = diamonds;
+    document.getElementById("mDia").textContent = diamonds;
+    document.getElementById("mUsd").textContent = (diamonds * 0.02).toFixed(2);
+    document.getElementById("mEtb").textContent = Math.round(diamonds * 2.5);
   }
 
-  function switchScreen(id, btn) {
-    var all = document.querySelectorAll(".screen");
-    for (var i = 0; i < all.length; i++) all[i].classList.remove("active");
-    document.getElementById(id).classList.add("active");
+  function goPage(pageId) {
+    var pages = document.querySelectorAll(".page");
+    for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
+    document.getElementById(pageId).classList.add("active");
 
-    if (btn) {
-      var navs = document.querySelectorAll(".nav-btn");
-      for (var j = 0; j < navs.length; j++) navs[j].classList.remove("active");
-      btn.classList.add("active");
+    var navs = document.querySelectorAll(".nav-item");
+    for (var j = 0; j < navs.length; j++) {
+      navs[j].classList.toggle("active", navs[j].getAttribute("data-go") === pageId);
     }
+    window.scrollTo(0, 0);
   }
 
-  function openCamTab(btn) {
-    switchScreen("camScreen", btn);
-    if (!stream) toggleCamPower();
+  // NAVIGATION BINDINGS
+  document.querySelectorAll(".nav-item[data-go]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var target = this.getAttribute("data-go");
+      goPage(target);
+      if (target === "pageCam" && !camStream) startStopCam();
+    });
+  });
+
+  document.getElementById("heroOpenCam").addEventListener("click", function() {
+    goPage("pageCam");
+    if (!camStream) startStopCam();
+  });
+  document.getElementById("heroOpenBg").addEventListener("click", function() { goPage("pageBg"); });
+  document.getElementById("heroOpenVoice").addEventListener("click", function() { goPage("pageVoice"); });
+
+  // WALLET & MODALS
+  function closeModals() {
+    document.querySelectorAll(".modal").forEach(function(m) { m.classList.remove("open"); });
+  }
+  document.getElementById("btnOpenCoins").addEventListener("click", function() { document.getElementById("coinModal").classList.add("open"); });
+  document.getElementById("btnOpenCash").addEventListener("click", function() { syncWallet(); document.getElementById("cashModal").classList.add("open"); });
+  document.getElementById("navCash").addEventListener("click", function() { syncWallet(); document.getElementById("cashModal").classList.add("open"); });
+
+  function addCoins(n) { coins += n; syncWallet(); closeModals(); }
+  function openGiftBox(name) { document.getElementById("giftTarget").textContent = name; document.getElementById("giftModal").classList.add("open"); }
+  function sendGift(c) {
+    if (coins < c) { closeModals(); document.getElementById("coinModal").classList.add("open"); return; }
+    coins -= c; diamonds += Math.round(c * 0.7); syncWallet(); closeModals();
+    alert("🎁 Kennaan ergameera!");
   }
 
-  function openModal(id) { updateWallet(); document.getElementById(id).classList.add("open"); }
-  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-  function openGift(name) { document.getElementById("giftCreator").innerText = name; openModal("giftModal"); }
+  document.getElementById("btnCashOut").addEventListener("click", function() {
+    var acc = document.getElementById("payAcc").value.trim();
+    if (!acc || diamonds <= 0) { alert("Lakkoofsa herregaa sirrii galchi!"); return; }
+    alert("✅ Milkaaweera! " + diamonds + " Diamonds gara " + document.getElementById("payType").value + " (" + acc + ") ergameera.");
+    diamonds = 0; syncWallet(); closeModals();
+  });
 
-  function toggleLike(btn) {
-    var txt = btn.querySelector(".side-txt");
-    var n = parseInt(txt.innerText, 10);
-    if (btn.classList.contains("liked")) {
-      btn.classList.remove("liked");
-      txt.innerText = n - 1;
-    } else {
-      btn.classList.add("liked");
-      txt.innerText = n + 1;
-    }
-  }
-
-  function speakCaption(text) {
+  // FEED HELPERS
+  function likePost(btn) { btn.classList.toggle("liked"); }
+  function readOut(txt) {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
+    }
+  }
+  function pushFeed(mediaHtml, caption) {
+    var div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = '<div style="font-weight:800; color:#25f4ee;">@Ati_Creator • VoxBridge Studio</div>' +
+      mediaHtml +
+      '<p style="font-size:13px;">' + caption + '</p>' +
+      '<div class="feed-actions">' +
+        '<button type="button" class="act-btn" onclick="likePost(this)">❤️ Like</button>' +
+        '<button type="button" class="act-btn" onclick="readOut(\'' + caption.replace(/'/g, "") + '\')">🗣️ Dubbisi</button>' +
+        '<button type="button" class="act-btn" onclick="openGiftBox(\'Ati_Creator\')">🎁 Gift</button>' +
+      '</div>';
+    var list = document.getElementById("feedList");
+    list.insertBefore(div, list.firstChild);
+  }
+
+  // CAMERA ENGINE
+  async function startStopCam() {
+    var vid = document.getElementById("vidRaw");
+    var btn = document.getElementById("btnStartCam");
+    if (camStream) {
+      camStream.getTracks().forEach(function(t) { t.stop(); });
+      camStream = null;
+      if (camRaf) cancelAnimationFrame(camRaf);
+      btn.textContent = "📷 Kameraa Bani";
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: true });
+      vid.srcObject = camStream;
+      await vid.play();
+      btn.textContent = "⏹️ Kameraa Cufi";
+      drawCam();
+    } catch (err) {
+      alert("Mee kameraa fi maayikroofoonii hayyami!");
     }
   }
 
-  function addSlideToFeed(author, caption, sound, kind, url) {
-    var home = document.getElementById("homeScreen");
-    var slide = document.createElement("div");
-    slide.className = "slide";
-    var mediaTag = kind === "video"
-      ? '<video src="' + url + '" class="slide-media" autoplay loop playsinline onclick="this.muted=!this.muted"></video>'
-      : '<img src="' + url + '" class="slide-media" />';
+  document.getElementById("btnStartCam").addEventListener("click", startStopCam);
+  document.getElementById("btnFlip").addEventListener("click", async function() {
+    camFacing = camFacing === "user" ? "environment" : "user";
+    if (camStream) { await startStopCam(); await startStopCam(); }
+  });
 
-    slide.innerHTML = mediaTag +
-      '<div class="slide-overlay"></div>' +
-      '<div class="side-actions">' +
-        '<div class="avatar-ring">A<div class="avatar-plus">+</div></div>' +
-        '<button type="button" class="side-btn" onclick="toggleLike(this)"><div class="side-ico
+  document.querySelectorAll("#filterRow .chip").forEach(function(ch) {
+    ch.addEventListener("click", function() {
+      camFilter = this.getAttribute("data-f");
+      document.querySelectorAll("#filterRow .chip").forEach(function(x) { x.classList.remove("active"); });
+      this.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll("#effectRow .chip").forEach(function(ch) {
+    ch.addEventListener("click", function() {
+      camEffect = this.getAttribute("data-e");
+      document.querySelectorAll("#effectRow .chip").forEach(function(x) { x.classList.remove("active"); });
+      this.classList.add("active");
+    });
+  });
+
+  function drawCam() {
+    var vid = document.getElementById("vidRaw");
+    var can = document.getElementById("camCan");
+    var ctx = can.getContext("2d");
+
+    function loop(now) {
+      if (!camStream) return;
+      var t = now / 1000;
+      ctx.save();
+      if (camFacing === "user") { ctx.translate(can.width, 0); ctx.scale(-1, 1); }
+
+      if (camFilter === "beauty") ctx.filter = "brightness(1.15) contrast(1.06) saturate(1.25)";
+      else if (camFilter === "hd") ctx.filter = "brightness(1.1) contrast(1.28) saturate(1.18)";
+      else if (camFilter === "warm") ctx.filter = "sepia(0.28) brightness(1.12) saturate(1.38)";
+      else if (camFilter === "bw") ctx.filter = "grayscale(1) contrast(1.35)";
+      else ctx.filter = "none";
+
+      ctx.drawImage(vid, 0, 0, can.width, can.height);
+      ctx.restore();
+
+      ctx.save();
+      if (camEffect === "sparkles") {
+        ctx.font = "28px sans-serif";
+        for (var i = 0; i < 6; i++) {
+          ctx.fillText("✨", (Math.sin(t * 2 + i) * 0.4 + 0.5) * can.width, ((t * 80 + i * 80) % can.height));
+        }
+      } else if (camEffect === "crown") {
+        ctx.font = "72px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("👑", can.width / 2, 110 + Math.sin(t * 4) * 5);
+      } else if (camEffect === "glasses") {
+        ctx.font = "84px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("😎", can.width / 2, 195);
+      } else if (camEffect === "hearts") {
+        ctx.font = "28px sans-serif";
+        for (var k = 0; k < 5; k++) {
+          ctx.fillText("❤️", 40 + k * 65, can.height - ((t * 95 + k * 90) % can.height));
+        }
+      }
+      ctx.restore();
+      camRaf = requestAnimationFrame(loop);
+    }
+    camRaf = requestAnimationFrame(loop);
+  }
+
+  document.getElementById("btnSnap").addEventListener("click", function() {
+    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
+    var url = document.getElementById("camCan").toDataURL("image/png");
+    var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Photo 📸✨";
+    pushFeed('<img src="' + url + '" style="width:100%; border-radius:12px;" />', cap);
+    goPage("pageHome");
+  });
+
+  document.getElementById("btnRec").addEventListener("click", function() {
+    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
+    var btn = this;
+    if (isRecording && mediaRec) {
+      mediaRec.stop(); isRecording = false; btn.textContent = "🎥 Video Waraabi"; return;
+    }
+    var st = document.getElementById("camCan").captureStream(25);
+    camStream.getAudioTracks().forEach(function(tr) { st.addTrack(tr); });
+    mediaRec = new MediaRecorder(st);
+    recParts = [];
+    mediaRec.ondataavailable = function(e) { if (e.data.size > 0) recParts.push(e.data); };
+    mediaRec.onstop = function() {
+      var url = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
+      var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Video 🎥✨";
+      pushFeed('<video src="' + url + '" controls autoplay loop playsinline style="width:100%; border-radius:12px;"></video>', cap);
+      goPage("pageHome");
+    };
+    mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Post";
+  });
+
+  // BG EDITOR
+  document.getElementById("btnPickSub").addEventListener("click", function() { document.getElementById("inpSub").click(); });
+  document.getElementById("btnPickBg").addEventListener("click", function() { document.getElementById("inpBg").click(); });
+
+  document.getElementById("inpSub").addEventListener("change", function(e) {
+    var f = e.target.files[0]; if (!f) return;
+    var im = new Image(); im.onload = function() { subPhoto = im; renderBg(); }; im.src = URL.createObjectURL(f);
+  });
+  document.getElementById("inpBg").addEventListener("change", function(e) {
+    var f = e.target.files[0]; if (!f) return;
+    var im = new Image(); im.onload = function() { customBgPhoto = im; bgMode = "custom"; renderBg(); }; im.src = URL.createObjectURL(f);
+  });
+
+  document.querySelectorAll("#sceneRow .chip").forEach(function(ch) {
+    ch.addEventListener("click", function() {
+      bgMode = this.getAttribute("data-s");
+      document.querySelectorAll("#sceneRow .chip").forEach(function(x) { x.classList.remove("active"); });
+      this.classList.add("active");
+      renderBg();
+    });
+  });
+  document.getElementById("bgTxt").addEventListener("input", renderBg);
+
+  function renderBg() {
+    if (!subPhoto) return;
+    var c = document.getElementById("bgCan"), ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (bgMode === "orig") ctx.drawImage(subPhoto, 0, 0, c.width, c.height);
+    else if (bgMode === "blur") { ctx.save(); ctx.filter = "blur(10px)"; ctx.drawImage(subPhoto, 0, 0, c.width, c.height); ctx.restore(); }
+    else if (bgMode === "custom" && customBgPhoto) ctx.drawImage(customBgPhoto, 0, 0, c.width, c.height);
+    else if (bgMode === "neon") { ctx.fillStyle = "#6d28d9"; ctx.fillRect(0, 0, c.width, c.height); }
+    else if (bgMode === "beach") { ctx.fillStyle = "#f59e0b"; ctx.fillRect(0, 0, c.width, c.height); }
+    else if (bgMode === "nature") { ctx.fillStyle = "#059669"; ctx.fillRect(0, 0, c.width, c.height); }
+    else if (bgMode === "white") { ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 0, c.width, c.height); }
+
+    ctx.save();
+    ctx.filter = "brightness(1.1) contrast(1.12)";
+    if (bgMode !== "orig") {
+      ctx.beginPath(); ctx.ellipse(c.width / 2, c.height / 2, c.width * 0.38, c.height * 0.42, 0, 0, Math.PI * 2); ctx.clip();
+    }
+    ctx.drawImage(subPhoto, 0, 0, c.width, c.height);
+    ctx.restore();
+
+    var t = document.getElementById("bgTxt").value.trim();
+    if (t) {
+      ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(14, c.height - 46, c.width - 28, 32);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(t, c.width / 2, c.height - 25);
+    }
+  }
+
+  document.getElementById("btnPostBg").addEventListener("click", function() {
+    if (!subPhoto) { alert("Jalqaba suuraa filadhu!"); return; }
+    var url = document.getElementById("bgCan").toDataURL("image/png");
+    pushFeed('<img src="' + url + '" style="width:100%; border-radius:12px;" />', document.getElementById("bgTxt").value.trim() || "VoxBridge Studio Photo 🖼️✨");
+    goPage("pageHome");
+  });
+
+  document.getElementById("btnSaveBg").addEventListener("click", function() {
+    if (!subPhoto) return;
+    var a = document.createElement("a"); a.download = "VoxBridge_Studio.png";
+    a.href = document.getElementById("bgCan").toDataURL("image/png"); a.click();
+  });
+
+  // AI VOICE
+  document.getElementById("btnSpeak").addEventListener("click", function() {
+    var t = document.getElementById("ttsBox").value.trim();
+    if (t) readOut(t);
+  });
+
+  document.getElementById("btnListen").addEventListener("click", function() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert("Hin deeggaramu"); return; }
+    var r = new SR();
+    r.onresult = function(e) { document.getElementById("sttBox").value = e.results[0][0].transcript; };
+    r.start();
+  });
+
+  syncWallet();
+</script>
+</body>
+</html>
