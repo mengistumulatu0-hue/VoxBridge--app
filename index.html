@@ -2,216 +2,920 @@
 <html lang="om">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxBridge Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VoxBridge — TikTok Pro Camera & AI Studio</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { background: #000; color: #fff; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
-    .app { width: 100%; max-width: 450px; height: 100vh; display: flex; flex-direction: column; background: #090d16; position: relative; }
-    .top { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; background: #111827; border-bottom: 1px solid #1f2937; }
-    .tab { display: none; flex: 1; overflow-y: auto; padding: 14px; flex-direction: column; gap: 12px; }
-    .tab.active { display: flex; }
-    .card { background: #131b2e; border: 1px solid #26334d; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .btn { padding: 10px; border-radius: 10px; border: none; font-weight: bold; color: #fff; cursor: pointer; font-size: 13px; }
-    .pink { background: #fe2c55; } .cyan { background: #0284c7; } .green { background: #10b981; color: #000; } .dark { background: #1e293b; }
-    textarea, input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; }
-    canvas { width: 100%; background: #000; border-radius: 12px; }
-    .chips { display: flex; gap: 6px; overflow-x: auto; }
-    .chip { padding: 6px 10px; border-radius: 16px; background: #1e293b; color: #cbd5e1; border: none; font-size: 11px; white-space: nowrap; }
-    .chip.on { background: #fe2c55; color: #fff; }
-    nav { height: 58px; background: #000; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; align-items: center; }
-    nav button { background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: bold; flex: 1; height: 100%; }
-    nav button.active { color: #fff; }
+    :root {
+      --pink: #fe2c55;
+      --cyan: #25f4ee;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --dark: #090d16;
+      --card: #131a29;
+      --input: #1e293b;
+      --border: #2a3750;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; }
+
+    .app {
+      width: 100%; max-width: 450px; height: 100dvh; margin: 0 auto;
+      background: #000; display: flex; flex-direction: column; position: relative; overflow: hidden;
+    }
+
+    /* TOP FLOATING HEADER */
+    .top-bar {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      pointer-events: none;
+    }
+    .top-bar > * { pointer-events: auto; }
+    .logo { display: flex; align-items: center; gap: 7px; font-weight: 900; font-size: 16px; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pink); box-shadow: -3px 0 0 var(--cyan); }
+    .badges { display: flex; gap: 6px; }
+    .badge {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2);
+      padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    /* SCREENS */
+    .screen { display: none; width: 100%; flex: 1; position: relative; overflow: hidden; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* 1. TIKTOK VERTICAL FEED */
+    #homeScreen {
+      overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
+    }
+    #homeScreen::-webkit-scrollbar { display: none; }
+
+    .slide {
+      position: relative; width: 100%; height: 100%; flex-shrink: 0;
+      scroll-snap-align: start; background: #050811;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .slide-media { width: 100%; height: 100%; object-fit: cover; }
+    .slide-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 42%, rgba(0,0,0,0.35) 100%);
+    }
+
+    /* TIKTOK RIGHT SIDEBAR ICONS */
+    .tiktok-sidebar {
+      position: absolute; right: 10px; bottom: 26px; z-index: 25;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    .avatar-ring {
+      width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff;
+      background: linear-gradient(135deg, var(--pink), var(--cyan));
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
+      position: relative; margin-bottom: 4px;
+    }
+    .avatar-plus {
+      position: absolute; bottom: -7px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--pink); color: #fff; font-size: 13px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .side-btn {
+      background: none; border: none; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .side-ico {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,0.14); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .side-btn.liked .side-ico { background: rgba(254,44,85,0.35); color: var(--pink); }
+    .side-txt { font-size: 11px; font-weight: 700; text-shadow: 0 1px 3px #000; }
+
+    /* TIKTOK BOTTOM CAPTION */
+    .tiktok-caption {
+      position: absolute; left: 14px; right: 72px; bottom: 20px; z-index: 25;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .user-handle { font-weight: 800; font-size: 15px; }
+    .desc-txt { font-size: 13px; line-height: 1.35; color: #f1f5f9; }
+    .sound-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--cyan); font-weight: 700; }
+
+    /* 2. FULLSCREEN TIKTOK PRO CAMERA */
+    #camScreen { background: #000; position: relative; }
+    #camCanvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .cam-right-tools {
+      position: absolute; right: 12px; top: 64px; z-index: 30;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .cam-tool-btn {
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2); color: #fff;
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer;
+    }
+    .cam-tool-btn span { font-size: 8px; font-weight: 700; margin-top: 1px; }
+
+    .cam-bottom-dock {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 30;
+      padding: 12px 12px 16px;
+      background: linear-gradient(to top, rgba(0,0,0,0.95) 60%, transparent);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chip-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+    .chip-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700;
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255,255,255,0.18);
+      color: #cbd5e1; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+    .shutter-bar {
+      display: flex; justify-content: center; align-items: center; gap: 24px; margin-top: 4px;
+    }
+    .btn-photo-snap {
+      width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #000;
+      border: 3px solid rgba(255,255,255,0.45); font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-video-rec {
+      width: 66px; height: 66px; border-radius: 50%; background: var(--pink);
+      border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 12px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(254,44,85,0.6); transition: 0.2s;
+    }
+    .btn-video-rec.recording { border-radius: 16px; background: #dc2626; transform: scale(0.92); }
+
+    /* PREVIEW OVERLAY AFTER CAPTURE */
+    .capture-preview-modal {
+      position: absolute; inset: 0; background: #000; z-index: 45;
+      display: none; flex-direction: column;
+    }
+    .capture-preview-modal.open { display: flex; }
+    .preview-media-wrap { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .preview-media-wrap img, .preview-media-wrap video { width: 100%; height: 100%; object-fit: cover; }
+    .preview-actions {
+      padding: 14px; background: #090d16; display: flex; gap: 8px; border-top: 1px solid var(--border);
+    }
+
+    /* 3 & 4. STUDIO & AI VOICE SCREENS */
+    .scroll-body {
+      flex: 1; overflow-y: auto; padding: 58px 14px 24px;
+      background: var(--dark); display: flex; flex-direction: column; gap: 12px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-hdr { font-size: 13px; font-weight: 800; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
+
+    .btn {
+      padding: 10px 12px; border-radius: 12px; border: none; font-weight: 800; font-size: 12px;
+      cursor: pointer; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-pink { background: linear-gradient(135deg, var(--pink), #e11d48); }
+    .btn-cyan { background: linear-gradient(135deg, #06b6d4, #2563eb); }
+    .btn-green { background: var(--green); color: #022c22; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1e1b4b; }
+    .btn-dark { background: var(--input); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 10px; }
+
+    textarea, input[type="text"], select {
+      width: 100%; background: var(--input); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none;
+    }
+    textarea { min-height: 68px; resize: none; }
+
+    .canvas-frame {
+      width: 100%; background: #020617; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .canvas-frame canvas { width: 100%; height: auto; display: block; }
+
+    /* TIKTOK BOTTOM NAVIGATION */
+    nav {
+      height: 58px; background: #000; border-top: 1px solid #1e293b;
+      display: flex; justify-content: space-around; align-items: center; z-index: 50; flex-shrink: 0;
+    }
+    .nav-btn {
+      background: none; border: none; color: #94a3b8; font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; cursor: pointer; flex: 1; height: 100%;
+    }
+    .nav-btn.active { color: #fff; }
+    .nav-ico { font-size: 19px; }
+    .tiktok-plus {
+      width: 46px; height: 30px; border-radius: 8px; background: #fff; color: #000;
+      font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      box-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--pink);
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.88);
+      display: none; align-items: flex-end; z-index: 60; padding: 12px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .gift-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gift-item {
+      background: var(--input); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; text-align: center; cursor: pointer;
+    }
   </style>
 </head>
 <body>
 <div class="app">
-  <div class="top">
-    <strong>🎬 VoxBridge Pro</strong>
-    <span style="color:#fbbf24;font-size:13px;">🪙 300 | 💎 150</span>
-  </div>
-
-  <div id="home" class="tab active">
-    <div class="card" style="text-align:center; padding:24px;">
-      <h2>Baga Gara VoxBridge Dhuftan! 🚀</h2>
-      <p style="font-size:13px; color:#cbd5e1;">Gadi irraa qabduu barbaadde tuqi:</p>
-      <button class="btn pink" onclick="showTab('cam', 2)">📹 Camera Beauty & Video Waraabi</button>
-      <button class="btn cyan" onclick="showTab('bg', 1)">🖼️ Photo Background Jijjiiri & Edit</button>
-      <button class="btn green" onclick="showTab('voice', 3)">🎙️ AI Voice (Text ➔ Speech)</button>
-    </div>
-    <div id="feed"></div>
-  </div>
-
-  <div id="bg" class="tab">
-    <div class="card">
-      <strong>🖼️ Photo Background & Qulqulleessuu</strong>
-      <input type="file" accept="image/*" onchange="loadBgImg(event)" />
-      <canvas id="bgCan" width="340" height="360"></canvas>
-      <div class="chips">
-        <button class="chip on" onclick="setScene('orig', this)">Original</button>
-        <button class="chip" onclick="setScene('blur', this)">Blur</button>
-        <button class="chip" onclick="setScene('neon', this)">Neon</button>
-        <button class="chip" onclick="setScene('beach', this)">Beach</button>
-        <button class="chip" onclick="setScene('nature', this)">Nature</button>
-      </div>
-      <input type="text" id="bgTxt" placeholder="Barreeffama suuraa irra kaai..." oninput="drawBg()" />
-      <button class="btn pink" onclick="postBg()">🚀 Feed Irratti Maxxansi</button>
+  <!-- TOP FLOATING BAR -->
+  <div class="top-bar">
+    <div class="logo"><span class="logo-dot"></span> VoxBridge</div>
+    <div class="badges">
+      <div class="badge" style="color:#fbbf24;" onclick="openModal('coinModal')">🪙 <span id="coinTxt">300</span></div>
+      <div class="badge" style="color:#38bdf8;" onclick="openModal('cashModal')">💎 <span id="diaTxt">150</span></div>
     </div>
   </div>
 
-  <div id="cam" class="tab">
-    <div class="card">
-      <strong>📹 Pro Camera & Effects</strong>
-      <button class="btn cyan" onclick="startCam()">📷 Kameraa Bani</button>
-      <video id="vid" autoplay playsinline muted style="display:none;"></video>
-      <canvas id="camCan" width="340" height="380"></canvas>
-      <div class="chips">
-        <button class="chip on" onclick="camF='none'">Normal</button>
-        <button class="chip" onclick="camF='beauty'">✨ Beauty</button>
-        <button class="chip" onclick="camF='hd'">💎 HD Clean</button>
-        <button class="chip" onclick="camF='bw'">🎬 B&W</button>
+  <!-- 1. TIKTOK HOME FEED -->
+  <section id="homeScreen" class="screen active">
+    <div class="slide" style="background: radial-gradient(circle at top, #1e1b4b, #090d16 70%);">
+      <div style="text-align:center; padding:28px; z-index:10; max-width:340px;">
+        <div style="font-size:66px; margin-bottom:12px;">🎬✨</div>
+        <h2 style="font-size:22px; font-weight:900; margin-bottom:8px;">VoxBridge TikTok Studio</h2>
+        <p style="font-size:13px; color:#cbd5e1; line-height:1.5; margin-bottom:16px;">
+          Kameraa bareechituu guutuu fuulaa, jijjiirraa duuba suuraa (BG Edit), fi sagalee AI fayyadami!
+        </p>
+        <button type="button" class="btn btn-pink" style="width:100%;" onclick="openCamTab(document.querySelectorAll('.nav-btn')[2])">📹 Kameraa Pro Bani</button>
       </div>
-      <div class="chips">
-        <button class="chip on" onclick="camE='none'">No Effect</button>
-        <button class="chip" onclick="camE='crown'">👑 Crown</button>
-        <button class="chip" onclick="camE='glasses'">😎 Glasses</button>
-        <button class="chip" onclick="camE='spark'">✨ Sparkles</button>
+      <div class="slide-overlay"></div>
+
+      <div class="tiktok-sidebar">
+        <div class="avatar-ring">V<div class="avatar-plus">+</div></div>
+        <button type="button" class="side-btn" onclick="toggleLike(this)">
+          <div class="side-ico">❤️</div>
+          <span class="side-txt">2450</span>
+        </button>
+        <button type="button" class="side-btn" onclick="speakCaption('Baga gara VoxBridge TikTok Studio nagaan dhuftan!')">
+          <div class="side-ico" style="background:rgba(37,244,238,0.22);">🗣️</div>
+          <span class="side-txt">Dubbisi</span>
+        </button>
+        <button type="button" class="side-btn" onclick="openGift('VoxBridge Official')">
+          <div class="side-ico" style="background:rgba(245,158,11,0.25);">🎁</div>
+          <span class="side-txt">Gift</span>
+        </button>
       </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn pink" style="flex:1;" onclick="snapPhoto()">📸 Photo Ka'i</button>
-        <button class="btn green" style="flex:1;" id="recBtn" onclick="recVideo()">🎥 Video Waraabi</button>
+
+      <div class="tiktok-caption">
+        <div class="user-handle">@VoxBridge_Official</div>
+        <div class="desc-txt">Fullscreen Beauty Camera, Effects & Background Editor haaraa yaalaa! 🎥✨</div>
+        <div class="sound-row">🎵 Original Sound — VoxBridge Pro Studio</div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div id="voice" class="tab">
-    <div class="card">
-      <strong>🗣️ Barreeffama ➔ Sagalee</strong>
-      <textarea id="ttsTxt" placeholder="Barreeffama barreessi..."></textarea>
-      <button class="btn pink" onclick="speakNow()">🔊 Dubbisi</button>
-    </div>
-    <div class="card">
-      <strong>🎙️ Sagalee ➔ Barreeffama</strong>
-      <textarea id="sttTxt" placeholder="Dubbadhu..."></textarea>
-      <button class="btn cyan" onclick="listenNow()">🎙️ Dubbadhu</button>
-    </div>
-  </div>
+  <!-- 2. FULLSCREEN TIKTOK PRO CAMERA -->
+  <section id="camScreen" class="screen">
+    <video id="rawVid" autoplay playsinline muted style="display:none;"></video>
+    <canvas id="camCanvas" width="450" height="800"></canvas>
 
+    <div class="cam-right-tools">
+      <button type="button" class="cam-tool-btn" onclick="toggleCamPower()" id="camPowerIcon">📷<span>On/Off</span></button>
+      <button type="button" class="cam-tool-btn" onclick="flipCam()">🔄<span>Flip</span></button>
+      <button type="button" class="cam-tool-btn" onclick="toggleFlashOverlay()">⚡<span>Light</span></button>
+    </div>
+
+    <div class="cam-bottom-dock">
+      <!-- FILTERS -->
+      <div class="chip-strip" id="filterChips">
+        <button type="button" class="chip active" onclick="pickFilter('normal', this)">Normal</button>
+        <button type="button" class="chip" onclick="pickFilter('beauty', this)">✨ Beauty Smooth</button>
+        <button type="button" class="chip" onclick="pickFilter('hd', this)">💎 HD Qulqulluu</button>
+        <button type="button" class="chip" onclick="pickFilter('warm', this)">☀️ Golden Glow</button>
+        <button type="button" class="chip" onclick="pickFilter('neon', this)">🌈 Neon Vibe</button>
+        <button type="button" class="chip" onclick="pickFilter('bw', this)">🎬 Cinema B&W</button>
+      </div>
+
+      <!-- EFFECTS -->
+      <div class="chip-strip" id="effectChips">
+        <button type="button" class="chip active" onclick="pickEffect('none', this)">No Effect</button>
+        <button type="button" class="chip" onclick="pickEffect('sparkles', this)">✨ Sparkles</button>
+        <button type="button" class="chip" onclick="pickEffect('crown', this)">👑 Gold Crown</button>
+        <button type="button" class="chip" onclick="pickEffect('glasses', this)">😎 Cool Shades</button>
+        <button type="button" class="chip" onclick="pickEffect('hearts', this)">❤️ Love Aura</button>
+        <button type="button" class="chip" onclick="pickEffect('frame', this)">📺 TikTok Live</button>
+      </div>
+
+      <!-- SHUTTER BUTTONS -->
+      <div class="shutter-bar">
+        <button type="button" class="btn-photo-snap" title="Photo Ka'i" onclick="takePhoto()">📸</button>
+        <button type="button" class="btn-video-rec" id="recBtn" onclick="toggleRecord()">REC</button>
+        <button type="button" class="btn-photo-snap" style="background:rgba(255,255,255,0.2);color:#fff;font-size:15px;" onclick="switchScreen('bgScreen', document.querySelectorAll('.nav-btn')[1])">🖼️</button>
+      </div>
+    </div>
+
+    <!-- CAPTURED PREVIEW MODAL -->
+    <div class="capture-preview-modal" id="previewModal">
+      <div class="preview-media-wrap" id="previewBox"></div>
+      <div style="padding:10px 14px; background:#090d16;">
+        <input type="text" id="postCaptionInput" placeholder="✍️ Ibsa viidiyoo ykn suuraa barreessi..." />
+      </div>
+      <div class="preview-actions">
+        <button type="button" class="btn btn-dark" onclick="closePreview()">✕ Haqi</button>
+        <a id="dlMediaLink" class="btn btn-gold" style="text-decoration:none;" download="VoxBridge_Pro">⬇️ Save</a>
+        <button type="button" class="btn btn-pink" style="flex:1;" onclick="publishCaptured()">🚀 TikTok Feed Irratti Maxxansi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PHOTO BACKGROUND CHANGER & TALKING VIDEO -->
+  <section id="bgScreen" class="screen">
+    <div class="scroll-body">
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-pink btn-sm" style="flex:1;" id="tabBgBtn" onclick="setStudioMode('bg')">🖼️ Photo Background & Clean</button>
+        <button type="button" class="btn btn-dark btn-sm" style="flex:1;" id="tabTalkBtn" onclick="setStudioMode('talk')">🎬 Photo ➔ Talking Video</button>
+      </div>
+
+      <div id="bgModeCard" class="card">
+        <div class="card-hdr"><span>🖼️ Duuba Suuraa Jijjiiri & Qulqulleessi</span></div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-cyan btn-sm" style="flex:1;" onclick="document.getElementById('subFile').click()">👤 Suuraa Kee Filadhu</button>
+          <button type="button" class="btn btn-dark btn-sm" style="flex:1;" onclick="document.getElementById('customBgFile').click()">🌄 Background Biroo</button>
+        </div>
+        <input type="file" id="subFile" accept="image/*" hidden onchange="onLoadSubject(event)" />
+        <input type="file" id="customBgFile" accept="image/*" hidden onchange="onLoadCustomBg(event)" />
+
+        <div class="canvas-frame">
+          <canvas id="bgCanvas" width="360" height="420"></canvas>
+        </div>
+
+        <div class="chip-strip" id="bgSceneChips">
+          <button type="button" class="chip active" onclick="pickBgScene('orig', this)">Original</button>
+          <button type="button" class="chip" onclick="pickBgScene('blur', this)">📷 Portrait Blur</button>
+          <button type="button" class="chip" onclick="pickBgScene('neon', this)">💜 Neon Studio</button>
+          <button type="button" class="chip" onclick="pickBgScene('beach', this)">🏖️ Sunset Beach</button>
+          <button type="button" class="chip" onclick="pickBgScene('city', this)">🏙️ Luxury City</button>
+          <button type="button" class="chip" onclick="pickBgScene('nature', this)">🌿 Green Nature</button>
+          <button type="button" class="chip" onclick="pickBgScene('white', this)">⬜ Clean Studio</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px; background:#0b1120; padding:10px; border-radius:12px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:11px;">
+            <span style="width:90px;">✨ Qulqullina:</span>
+            <input type="range" id="cleanRange" min="80" max="150" value="112" style="flex:1;" oninput="drawBgEditor()" />
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:11px;">
+            <span style="width:90px;">✂️ BG Cutout:</span>
+            <input type="range" id="cutoutRange" min="0" max="100" value="40" style="flex:1;" oninput="drawBgEditor()" />
+          </div>
+        </div>
+
+        <input type="text" id="bgCaptionTxt" placeholder="✍️ Barreeffama suuraa irra kaai..." oninput="drawBgEditor()" />
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-pink btn-sm" style="flex:1;" onclick="postBgToFeed()">🚀 Feed Irratti Maxxansi</button>
+          <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="saveBgHd()">⬇️ Save HD</button>
+        </div>
+      </div>
+
+      <div id="talkModeCard" class="card" style="display:none;">
+        <div class="card-hdr"><span>🎬 Photo ➔ Video Dubbing (Akka Dubbatu Gochuu)</span></div>
+        <button type="button" class="btn btn-cyan btn-sm" onclick="document.getElementById('talkFile').click()">🖼️ Suuraa Filadhu</button>
+        <input type="file" id="talkFile" accept="image/*" hidden onchange="onLoadTalkImg(event)" />
+
+        <div class="canvas-frame">
+          <canvas id="talkCanvas" width="360" height="400"></canvas>
+        </div>
+
+        <textarea id="talkText" placeholder="Waan suuraan kun dubbatu barreessi..."></textarea>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-gold btn-sm" style="flex:1;" onclick="previewTalk()">🔊 Dubbachiisi</button>
+          <button type="button" class="btn btn-green btn-sm" style="flex:1;" onclick="exportTalkVideo()">🚀 Video Uumi & Post</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. AI VOICE STUDIO -->
+  <section id="voiceScreen" class="screen">
+    <div class="scroll-body">
+      <div class="card">
+        <div class="card-hdr"><span>🗣️ Barreeffama ➔ Sagalee (Text-to-Speech)</span></div>
+        <textarea id="ttsInput" placeholder="Barreeffama barreessi... AI sagaleedhaan dubbisa!"></textarea>
+        <div style="display:flex; gap:6px;">
+          <select id="voicePitch" style="flex:1;">
+            <option value="1.0">Sagalee Sirrii</option>
+            <option value="1.35">Sagalee Dubaraa</option>
+            <option value="0.75">Sagalee Dhiiraa</option>
+          </select>
+          <button type="button" class="btn btn-pink btn-sm" style="flex:1;" onclick="playTTS()">🔊 Dubbisi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><span>🎙️ Sagalee ➔ Barreeffama (Speech-to-Text)</span></div>
+        <textarea id="sttOutput" placeholder="Maayikroofoonii tuqiitii dubbadhu..."></textarea>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-cyan btn-sm" style="flex:1;" id="sttBtn" onclick="toggleSpeechRec()">🎙️ Dubbadhu</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="copyText()">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIKTOK BOTTOM NAVIGATION -->
   <nav>
-    <button class="active" onclick="showTab('home', 0)">🏠<br>Home</button>
-    <button onclick="showTab('bg', 1)">🖼️<br>BG Edit</button>
-    <button onclick="showTab('cam', 2)">📹<br>Camera</button>
-    <button onclick="showTab('voice', 3)">🎙️<br>AI Voice</button>
+    <button type="button" class="nav-btn active" onclick="switchScreen('homeScreen', this)"><span class="nav-ico">🏠</span>Home</button>
+    <button type="button" class="nav-btn" onclick="switchScreen('bgScreen', this)"><span class="nav-ico">🖼️</span>BG Edit</button>
+    <button type="button" class="nav-btn" onclick="openCamTab(this)"><div class="tiktok-plus">+</div></button>
+    <button type="button" class="nav-btn" onclick="switchScreen('voiceScreen', this)"><span class="nav-ico">🎙️</span>AI Voice</button>
+    <button type="button" class="nav-btn" onclick="openModal('cashModal')"><span class="nav-ico">🌍</span>Wallet</button>
   </nav>
+
+  <!-- GIFT MODAL -->
+  <div class="modal-overlay" id="giftModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>🎁 Kennaa Ergi (<span id="giftCreator">Creator</span>)</h4>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('giftModal')">✕</button>
+      </div>
+      <div class="gift-row">
+        <div class="gift-item" onclick="giveGift(10)"><div style="font-size:26px;">🌹</div><div style="font-size:12px;font-weight:700;">Rose (10🪙)</div></div>
+        <div class="gift-item" onclick="giveGift(30)"><div style="font-size:26px;">☕</div><div style="font-size:12px;font-weight:700;">Buna (30🪙)</div></div>
+        <div class="gift-item" onclick="giveGift(100)"><div style="font-size:26px;">🦁</div><div style="font-size:12px;font-weight:700;">Leenca (100🪙)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUY COINS MODAL -->
+  <div class="modal-overlay" id="coinModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>🪙 Coins Biti</h4>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('coinModal')">✕</button>
+      </div>
+      <button type="button" class="btn btn-gold" onclick="buyCoins(200)">+200 Coins ($2.99 / 350 ETB)</button>
+    </div>
+  </div>
+
+  <!-- CASH OUT MODAL -->
+  <div class="modal-overlay" id="cashModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>🌍 International & Local Cash-Out</h4>
+        <button type="button" class="btn btn-dark btn-sm" onclick="closeModal('cashModal')">✕</button>
+      </div>
+      <div style="background:var(--input); padding:10px; border-radius:12px; font-size:13px;">
+        Diamonds: <strong style="color:#38bdf8;" id="diaModalTxt">150</strong> =
+        <strong style="color:#34d399;">$<span id="usdModalTxt">3.00</span> USD</strong> /
+        <strong style="color:#fbbf24;"><span id="etbModalTxt">375</span> ETB</strong>
+      </div>
+      <select id="payMethod">
+        <option value="Telebirr">🇪🇹 Telebirr</option>
+        <option value="CBE Bank">🇪🇹 Commercial Bank of Ethiopia (CBE)</option>
+        <option value="PayPal">🌍 PayPal</option>
+        <option value="Wise / Payoneer">🌍 Wise / Payoneer</option>
+        <option value="USDT TRC20">🪙 USDT (TRC20 Crypto)</option>
+        <option value="SWIFT Wire">🏦 International Bank (SWIFT)</option>
+      </select>
+      <input type="text" id="payAccount" placeholder="Lakkoofsa herregaa / Email / Wallet..." />
+      <button type="button" class="btn btn-green" onclick="withdrawCash()">✅ Maallaqa Baafadhu</button>
+    </div>
+  </div>
 </div>
 
 <script>
-  var camStream = null, camF = 'none', camE = 'none', rec = null, chunks = [];
-  var bgImg = null, scene = 'orig';
+  var coins = 300;
+  var diamonds = 150;
+  var stream = null;
+  var animId = null;
+  var camFacing = "user";
+  var curFilter = "normal";
+  var curEffect = "none";
+  var flashBright = false;
+  var recorder = null;
+  var recChunks = [];
+  var isRec = false;
+  var capturedUrl = null;
+  var capturedKind = null;
 
-  function showTab(id, idx) {
-    var tabs = document.querySelectorAll('.tab');
-    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
-    document.getElementById(id).classList.add('active');
-    var btns = document.querySelectorAll('nav button');
-    for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
-    if (btns[idx]) btns[idx].classList.add('active');
+  var subImg = null;
+  var customBg = null;
+  var bgScene = "orig";
+  var talkImage = null;
+  var talkLoopId = null;
+  var talkingNow = false;
+  var speechRec = null;
+  var listening = false;
+
+  function updateWallet() {
+    document.getElementById("coinTxt").innerText = coins;
+    document.getElementById("diaTxt").innerText = diamonds;
+    document.getElementById("diaModalTxt").innerText = diamonds;
+    document.getElementById("usdModalTxt").innerText = (diamonds * 0.02).toFixed(2);
+    document.getElementById("etbModalTxt").innerText = Math.round(diamonds * 2.5);
   }
 
-  async function startCam() {
-    var v = document.getElementById('vid');
-    var c = document.getElementById('camCan');
-    var ctx = c.getContext('2d');
+  function switchScreen(id, btn) {
+    var all = document.querySelectorAll(".screen");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("active");
+    document.getElementById(id).classList.add("active");
+
+    if (btn) {
+      var navs = document.querySelectorAll(".nav-btn");
+      for (var j = 0; j < navs.length; j++) navs[j].classList.remove("active");
+      btn.classList.add("active");
+    }
+  }
+
+  function openCamTab(btn) {
+    switchScreen("camScreen", btn);
+    if (!stream) toggleCamPower();
+  }
+
+  function openModal(id) { updateWallet(); document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  function openGift(name) { document.getElementById("giftCreator").innerText = name; openModal("giftModal"); }
+
+  function toggleLike(btn) {
+    var txt = btn.querySelector(".side-txt");
+    var n = parseInt(txt.innerText, 10);
+    if (btn.classList.contains("liked")) {
+      btn.classList.remove("liked");
+      txt.innerText = n - 1;
+    } else {
+      btn.classList.add("liked");
+      txt.innerText = n + 1;
+    }
+  }
+
+  function speakCaption(text) {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+  }
+
+  function addSlideToFeed(author, caption, sound, kind, url) {
+    var home = document.getElementById("homeScreen");
+    var slide = document.createElement("div");
+    slide.className = "slide";
+    var mediaTag = kind === "video"
+      ? '<video src="' + url + '" class="slide-media" autoplay loop playsinline onclick="this.muted=!this.muted"></video>'
+      : '<img src="' + url + '" class="slide-media" />';
+
+    slide.innerHTML = mediaTag +
+      '<div class="slide-overlay"></div>' +
+      '<div class="tiktok-sidebar">' +
+        '<div class="avatar-ring">A<div class="avatar-plus">+</div></div>' +
+        '<button type="button" class="side-btn" onclick="toggleLike(this)"><div class="side-ico">❤️</div><span class="side-txt">1</span></button>' +
+        '<button type="button" class="side-btn" onclick="speakCaption(\'' + caption.replace(/'/g, "") + '\')"><div class="side-ico" style="background:rgba(37,244,238,0.22);">🗣️</div><span class="side-txt">Dubbisi</span></button>' +
+        '<button type="button" class="side-btn" onclick="openGift(\'' + author + '\')"><div class="side-ico" style="background:rgba(245,158,11,0.25);">🎁</div><span class="side-txt">Gift</span></button>' +
+      '</div>' +
+      '<div class="tiktok-caption">' +
+        '<div class="user-handle">' + author + '</div>' +
+        '<div class="desc-txt">' + caption + '</div>' +
+        '<div class="sound-row">🎵 ' + sound + '</div>' +
+      '</div>';
+
+    home.insertBefore(slide, home.firstChild);
+    home.scrollTop = 0;
+  }
+
+  // PRO CAMERA ENGINE
+  async function toggleCamPower() {
+    var vid = document.getElementById("rawVid");
+    var icon = document.getElementById("camPowerIcon");
+    if (stream) {
+      stream.getTracks().forEach(function(t) { t.stop(); });
+      stream = null;
+      if (animId) cancelAnimationFrame(animId);
+      icon.innerHTML = "📷<span>Bani</span>";
+      return;
+    }
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      v.srcObject = camStream;
-      await v.play();
-      function loop(t) {
-        if (!camStream) return;
-        ctx.save();
-        if (camF === 'beauty') ctx.filter = 'brightness(1.15) saturate(1.25)';
-        else if (camF === 'hd') ctx.filter = 'contrast(1.25) brightness(1.08)';
-        else if (camF === 'bw') ctx.filter = 'grayscale(1) contrast(1.3)';
-        else ctx.filter = 'none';
-        ctx.drawImage(v, 0, 0, c.width, c.height);
-        ctx.restore();
-        ctx.font = '60px sans-serif'; ctx.textAlign = 'center';
-        if (camE === 'crown') ctx.fillText('👑', c.width / 2, 95);
-        if (camE === 'glasses') ctx.fillText('😎', c.width / 2, 175);
-        if (camE === 'spark') ctx.fillText('✨', 70 + Math.sin(t/300)*40, 120);
-        requestAnimationFrame(loop);
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: true });
+      vid.srcObject = stream;
+      await vid.play();
+      icon.innerHTML = "⏹️<span>Cufi</span>";
+      runCamLoop();
+    } catch (e) {
+      alert("Mee kameraa fi maayikroofoonii hayyami!");
+    }
+  }
+
+  async function flipCam() {
+    camFacing = camFacing === "user" ? "environment" : "user";
+    if (stream) {
+      await toggleCamPower();
+      await toggleCamPower();
+    }
+  }
+
+  function toggleFlashOverlay() {
+    flashBright = !flashBright;
+  }
+
+  function pickFilter(f, btn) {
+    curFilter = f;
+    var list = document.querySelectorAll("#filterChips .chip");
+    for (var i = 0; i < list.length; i++) list[i].classList.remove("active");
+    btn.classList.add("active");
+  }
+
+  function pickEffect(ef, btn) {
+    curEffect = ef;
+    var list = document.querySelectorAll("#effectChips .chip");
+    for (var i = 0; i < list.length; i++) list[i].classList.remove("active");
+    btn.classList.add("active");
+  }
+
+  function runCamLoop() {
+    var vid = document.getElementById("rawVid");
+    var canvas = document.getElementById("camCanvas");
+    var ctx = canvas.getContext("2d");
+
+    function frame(now) {
+      if (!stream) return;
+      var t = now / 1000;
+      ctx.save();
+      if (camFacing === "user") {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
       }
-      requestAnimationFrame(loop);
-    } catch (e) { alert('Hayyama kameraa bani!'); }
+
+      var baseBright = flashBright ? 1.25 : 1.0;
+      if (curFilter === "beauty") ctx.filter = "brightness(" + (1.15 * baseBright) + ") contrast(1.06) saturate(1.24)";
+      else if (curFilter === "hd") ctx.filter = "brightness(" + (1.1 * baseBright) + ") contrast(1.28) saturate(1.16)";
+      else if (curFilter === "warm") ctx.filter = "sepia(0.28) brightness(" + (1.12 * baseBright) + ") saturate(1.4)";
+      else if (curFilter === "neon") ctx.filter = "hue-rotate(38deg) saturate(1.65) contrast(1.2)";
+      else if (curFilter === "bw") ctx.filter = "grayscale(1) contrast(1.38) brightness(" + (1.06 * baseBright) + ")";
+      else ctx.filter = flashBright ? "brightness(1.25)" : "none";
+
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      // EFFECTS
+      ctx.save();
+      if (curEffect === "sparkles") {
+        ctx.font = "32px sans-serif";
+        for (var i = 0; i < 7; i++) {
+          var sx = (Math.sin(t * 2.2 + i) * 0.42 + 0.5) * canvas.width;
+          var sy = ((t * 95 + i * 110) % canvas.height);
+          ctx.fillText("✨", sx, sy);
+        }
+      } else if (curEffect === "crown") {
+        ctx.font = "86px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("👑", canvas.width / 2, 185 + Math.sin(t * 4) * 6);
+      } else if (curEffect === "glasses") {
+        ctx.font = "98px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("😎", canvas.width / 2, 315);
+      } else if (curEffect === "hearts") {
+        ctx.font = "34px sans-serif";
+        for (var k = 0; k < 6; k++) {
+          var hx = 45 + k * 72;
+          var hy = canvas.height - ((t * 115 + k * 130) % canvas.height);
+          ctx.fillText("❤️", hx, hy);
+        }
+      } else if (curEffect === "frame") {
+        ctx.strokeStyle = "#fe2c55";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
+        ctx.fillStyle = "#fe2c55";
+        ctx.fillRect(24, 65, 86, 30);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("🔴 LIVE", 36, 85);
+      }
+      ctx.restore();
+
+      animId = requestAnimationFrame(frame);
+    }
+    animId = requestAnimationFrame(frame);
   }
 
-  function snapPhoto() {
-    if (!camStream) return alert('Jalqaba Kameraa Bani tuqi!');
-    var url = document.getElementById('camCan').toDataURL('image/png');
-    document.getElementById('feed').innerHTML = '<div class="card"><img src="' + url + '" style="width:100%;border-radius:10px;"/></div>' + document.getElementById('feed').innerHTML;
-    showTab('home', 0);
+  function takePhoto() {
+    if (!stream) { alert("Jalqaba kameraa bani!"); return; }
+    var canvas = document.getElementById("camCanvas");
+    capturedUrl = canvas.toDataURL("image/png");
+    capturedKind = "image";
+    openCapturePreview('<img src="' + capturedUrl + '" />', "VoxBridge_Photo.png");
   }
 
-  function recVideo() {
-    if (!camStream) return alert('Jalqaba Kameraa Bani tuqi!');
-    var btn = document.getElementById('recBtn');
-    if (rec && rec.state === 'recording') { rec.stop(); btn.innerText = '🎥 Video Waraabi'; return; }
-    var s = document.getElementById('camCan').captureStream(25);
-    rec = new MediaRecorder(s); chunks = [];
-    rec.ondataavailable = function(e) { chunks.push(e.data); };
-    rec.onstop = function() {
-      var url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-      document.getElementById('feed').innerHTML = '<div class="card"><video src="' + url + '" controls autoplay loop style="width:100%;border-radius:10px;"></video></div>' + document.getElementById('feed').innerHTML;
-      showTab('home', 0);
+  function toggleRecord() {
+    if (!stream) { alert("Jalqaba kameraa bani!"); return; }
+    var btn = document.getElementById("recBtn");
+    if (isRec && recorder) {
+      recorder.stop();
+      isRec = false;
+      btn.classList.remove("recording");
+      btn.innerText = "REC";
+      return;
+    }
+    var canvas = document.getElementById("camCanvas");
+    var cStream = canvas.captureStream(30);
+    stream.getAudioTracks().forEach(function(tr) { cStream.addTrack(tr); });
+    recorder = new MediaRecorder(cStream);
+    recChunks = [];
+    recorder.ondataavailable = function(e) { if (e.data.size > 0) recChunks.push(e.data); };
+    recorder.onstop = function() {
+      var blob = new Blob(recChunks, { type: "video/webm" });
+      capturedUrl = URL.createObjectURL(blob);
+      capturedKind = "video";
+      openCapturePreview('<video src="' + capturedUrl + '" autoplay loop controls playsinline></video>', "VoxBridge_Video.webm");
     };
-    rec.start(); btn.innerText = '⏹️ Dhaabi';
+    recorder.start();
+    isRec = true;
+    btn.classList.add("recording");
+    btn.innerText = "STOP";
   }
 
-  function loadBgImg(e) {
+  function openCapturePreview(html, filename) {
+    document.getElementById("previewBox").innerHTML = html;
+    var dl = document.getElementById("dlMediaLink");
+    dl.href = capturedUrl;
+    dl.download = filename;
+    document.getElementById("previewModal").classList.add("open");
+  }
+
+  function closePreview() {
+    document.getElementById("previewModal").classList.remove("open");
+    document.getElementById("previewBox").innerHTML = "";
+  }
+
+  function publishCaptured() {
+    if (!capturedUrl) return;
+    var cap = document.getElementById("postCaptionInput").value.trim() || (capturedKind === "video" ? "VoxBridge Pro Video 🎥✨" : "VoxBridge HD Photo 📸✨");
+    addSlideToFeed("@Ati_Creator", cap, "Original Audio — Ati_Creator", capturedKind, capturedUrl);
+    document.getElementById("postCaptionInput").value = "";
+    closePreview();
+    switchScreen("homeScreen", document.querySelectorAll(".nav-btn")[0]);
+  }
+
+  // BG EDITOR & TALKING VIDEO
+  function setStudioMode(m) {
+    document.getElementById("bgModeCard").style.display = m === "bg" ? "flex" : "none";
+    document.getElementById("talkModeCard").style.display = m === "talk" ? "flex" : "none";
+    document.getElementById("tabBgBtn").className = m === "bg" ? "btn btn-pink btn-sm" : "btn btn-dark btn-sm";
+    document.getElementById("tabTalkBtn").className = m === "talk" ? "btn btn-pink btn-sm" : "btn btn-dark btn-sm";
+  }
+
+  function onLoadSubject(e) {
     var f = e.target.files[0]; if (!f) return;
     var img = new Image();
-    img.onload = function() { bgImg = img; drawBg(); };
+    img.onload = function() { subImg = img; drawBgEditor(); };
     img.src = URL.createObjectURL(f);
   }
 
-  function setScene(s, b) {
-    scene = s;
-    document.querySelectorAll('#bg .chip').forEach(function(x) { x.classList.remove('on'); });
-    b.classList.add('on'); drawBg();
+  function onLoadCustomBg(e) {
+    var f = e.target.files[0]; if (!f) return;
+    var img = new Image();
+    img.onload = function() { customBg = img; bgScene = "custom"; drawBgEditor(); };
+    img.src = URL.createObjectURL(f);
   }
 
-  function drawBg() {
-    if (!bgImg) return;
-    var c = document.getElementById('bgCan'), ctx = c.getContext('2d');
+  function pickBgScene(s, btn) {
+    bgScene = s;
+    var chips = document.querySelectorAll("#bgSceneChips .chip");
+    for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
+    btn.classList.add("active");
+    drawBgEditor();
+  }
+
+  function drawBgEditor() {
+    if (!subImg) return;
+    var c = document.getElementById("bgCanvas");
+    var ctx = c.getContext("2d");
+    var clean = document.getElementById("cleanRange").value;
+    var cut = document.getElementById("cutoutRange").value;
+
     ctx.clearRect(0, 0, c.width, c.height);
-    if (scene === 'neon') { ctx.fillStyle = '#6d28d9'; ctx.fillRect(0,0,c.width,c.height); }
-    else if (scene === 'beach') { ctx.fillStyle = '#f59e0b'; ctx.fillRect(0,0,c.width,c.height); }
-    else if (scene === 'nature') { ctx.fillStyle = '#059669'; ctx.fillRect(0,0,c.width,c.height); }
-    else if (scene === 'blur') { ctx.filter = 'blur(10px)'; ctx.drawImage(bgImg, 0,0,c.width,c.height); ctx.filter = 'none'; }
-    ctx.drawImage(bgImg, scene === 'orig' ? 0 : 25, scene === 'orig' ? 0 : 25, scene === 'orig' ? c.width : c.width - 50, scene === 'orig' ? c.height : c.height - 50);
-    var t = document.getElementById('bgTxt').value;
-    if (t) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(10, c.height - 45, c.width - 20, 32); ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(t, 20, c.height - 24); }
+
+    if (bgScene === "orig") {
+      ctx.drawImage(subImg, 0, 0, c.width, c.height);
+    } else if (bgScene === "blur") {
+      ctx.save(); ctx.filter = "blur(12px) brightness(0.9)";
+      ctx.drawImage(subImg, -15, -15, c.width + 30, c.height + 30); ctx.restore();
+    } else if (bgScene === "custom" && customBg) {
+      ctx.drawImage(customBg, 0, 0, c.width, c.height);
+    } else if (bgScene === "neon") {
+      var g1 = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g1.addColorStop(0, "#1e1b4b"); g1.addColorStop(0.5, "#7c3aed"); g1.addColorStop(1, "#fe2c55");
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, c.width, c.height);
+    } else if (bgScene === "beach") {
+      var g2 = ctx.createLinearGradient(0, 0, 0, c.height);
+      g2.addColorStop(0, "#f59e0b"); g2.addColorStop(0.55, "#fb7185"); g2.addColorStop(1, "#0284c7");
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, c.width, c.height);
+    } else if (bgScene === "city") {
+      var g3 = ctx.createLinearGradient(0, 0, 0, c.height);
+      g3.addColorStop(0, "#0f172a"); g3.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = g3; ctx.fillRect(0, 0, c.width, c.height);
+    } else if (bgScene === "nature") {
+      var g4 = ctx.createLinearGradient(0, 0, 0, c.height);
+      g4.addColorStop(0, "#065f46"); g4.addColorStop(1, "#10b981");
+      ctx.fillStyle = g4; ctx.fillRect(0, 0, c.width, c.height);
+    } else if (bgScene === "white") {
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 0, c.width, c.height);
+    }
+
+    ctx.save();
+    ctx.filter = "brightness(" + clean + "%) contrast(112%) saturate(118%)";
+    if (bgScene !== "orig") {
+      var rx = (c.width * 0.45) * (1 - cut / 260);
+      var ry = (c.height * 0.45) * (1 - cut / 320);
+      ctx.beginPath();
+      ctx.ellipse(c.width / 2, c.height / 2 + 10, rx, ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+    }
+    ctx.drawImage(subImg, 0, 0, c.width, c.height);
+    ctx.restore();
+
+    var txt = document.getElementById("bgCaptionTxt").value.trim();
+    if (txt) {
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      ctx.fillRect(16, c.height - 52, c.width - 32, 34);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 15px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(txt, c.width / 2, c.height - 30);
+    }
   }
 
-  function postBg() {
-    if (!bgImg) return alert('Suuraa filadhu!');
-    var url = document.getElementById('bgCan').toDataURL('image/png');
-    document.getElementById('feed').innerHTML = '<div class="card"><img src="' + url + '" style="width:100%;border-radius:10px;"/></div>' + document.getElementById('feed').innerHTML;
-    showTab('home', 0);
+  function postBgToFeed() {
+    if (!subImg) { alert("Jalqaba suuraa filadhu!"); return; }
+    var url = document.getElementById("bgCanvas").toDataURL("image/png");
+    var cap = document.getElementById("bgCaptionTxt").value.trim() || "HD Background Studio ✨🖼️";
+    addSlideToFeed("@Ati_Creator", cap, "Original Photo", "image", url);
+    switchScreen("homeScreen", document.querySelectorAll(".nav-btn")[0]);
   }
 
-  function speakNow() {
-    var t = document.getElementById('ttsTxt').value;
-    if (t) window.speechSynthesis.speak(new SpeechSynthesisUtterance(t));
+  function saveBgHd() {
+    if (!subImg) return;
+    var a = document.createElement("a");
+    a.download = "VoxBridge_BG_HD.png";
+    a.href = document.getElementById("bgCanvas").toDataURL("image/png");
+    a.click();
   }
 
-  function listenNow() {
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert('Hin deeggaramu');
-    var r = new SR();
-    r.onresult = function(e) { document.getElementById('sttTxt').value = e.results[0][0].transcript; };
-    r.start();
+  function onLoadTalkImg(e) {
+    var f = e.target.files[0]; if (!f) return;
+    var img = new Image();
+    img.onload = function() {
+      talkImage = img;
+      if (talkLoopId) cancelAnimationFrame(talkLoopId);
+      var c = document.getElementById("talkCanvas"), ctx = c.getContext("2d");
+      function loop(now) {
+        if (!talkImage) return;
+        var s = talkingNow ? 1.03 + Math.sin(now / 45) * 0.025 : 1.0;
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, c.width, c.height);
+        var w = c.width * s, h = c.height * s;
+        ctx.drawImage(talkImage, (c.width - w) / 2, (c.height - h) / 2, w, h);
+        talkLoopId = requestAnimationFrame(loop);
+      }
+      talkLoopId = requestAnimationFrame(loop);
+    };
+    img.src = URL.createObjectURL(f);
   }
-</script>
-</body>
-</html>
+
+  function previewTalk() {
+    var t = document.getElementById("talkText").value.trim();
+    if (!t) return;
+    var u = new SpeechSynthesisUtterance(t);
+    u.onstart = function() { talkingNow = true; };
+    u.onend = function() { talkingNow = false; };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  function exportTalkVideo() {
+    if (!talkImage) { alert("Suuraa filadhu!"); return; }
+    var c = document.getElementById("talkCanvas");
+    var st = c.captureStream(30);
+    previewTalk();
+    var rec = new MediaRecorder(st), ch = [];
+    rec.ondataavailable = function(e) { ch.push(e.data); };
+    rec.onstop = function() {
+      var url = URL.createObjectURL(new Blob(ch, { type: "video/webm" }));
+      var cap = document.getElementById("talkText").value.trim() || "AI Talking Video 🎬";
+      addSlideToFeed("@Ati_Creator", cap, "VoxBridge AI Dubbing", "video", url);
+      switchScreen("homeScreen", document.querySelectorAll(".nav-btn")[0]);
+    };
+    rec.start();
+    setTimeout(function() { rec.stop(); }, 4000);
+  }
+
+  // VOICE & WALLET
+  function playTTS() {
+    var t = document.getElementById("ttsInput").value.trim();
+    if (!t) return;
+    var u = new SpeechSynthesisUtterance(t);
+    u.pitch = parseFloat(document.getElementById("voicePitch").value);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  function toggleSpeechRec() {
+    var
