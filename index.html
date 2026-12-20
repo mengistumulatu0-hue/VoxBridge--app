@@ -188,7 +188,6 @@
         </div>
       </div>
 
-      <!-- GREEN GALLOPING HORSE APP PROFILE -->
       <div class="app-profile-avatar" title="VoxBridge Green Galloping Horse">🐎</div>
       <h2>VoxBridge Studio</h2>
       <p id="welcomeUser" style="font-size:13px; color:#6ee7b7; font-weight:700;">
@@ -406,12 +405,115 @@
   </div>
 </div>
 
-<!-- FIREBASE SDK & GLOBAL CLOUD LOGIC -->
+<!-- UNIFIED APP & FIREBASE SCRIPT -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc, query, orderBy, limit, onSnapshot, increment, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+  // UI & NAVIGATION STATE
+  let pageHistory = ["pageHome"];
+  let camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
+  let mediaRec = null, recParts = [], isRecording = false;
+  let subPhoto = null, customBgPhoto = null, bgMode = "orig";
+
+  window.goPage = function(pageId, skipHistory) {
+    if (!skipHistory && pageHistory[pageHistory.length - 1] !== pageId) {
+      pageHistory.push(pageId);
+    }
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(n => {
+      n.classList.toggle("active", n.getAttribute("data-go") === pageId);
+    });
+    window.scrollTo(0, 0);
+  };
+
+  window.closeModals = function() {
+    document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
+  };
+
+  window.goBack = function() {
+    if (document.querySelector(".modal.open")) { window.closeModals(); return; }
+    if (pageHistory.length > 1) {
+      pageHistory.pop();
+      window.goPage(pageHistory[pageHistory.length - 1], true);
+    } else {
+      window.goPage("pageHome", true);
+    }
+  };
+
+  window.globalCancel = function() {
+    if (document.querySelector(".modal.open")) { window.closeModals(); return; }
+    const activePage = document.querySelector(".page.active");
+    if (activePage && activePage.id === "pageCam") { window.cancelCam(); return; }
+    if (activePage && activePage.id === "pageBg") { window.cancelBg(); return; }
+    if (activePage && activePage.id === "pageVoice") { window.cancelVoice(); window.goPage("pageHome"); return; }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.cancelCam = function() {
+    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; }
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    if (camRaf) cancelAnimationFrame(camRaf);
+    document.getElementById("btnStartCam").textContent = "📷 Kameraa Bani / Cufi";
+    document.getElementById("camCaption").value = "";
+    const c = document.getElementById("camCan");
+    c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    window.goPage("pageHome");
+  };
+
+  window.cancelBg = function() {
+    subPhoto = null; customBgPhoto = null; bgMode = "orig";
+    document.getElementById("bgTxt").value = "";
+    document.getElementById("inpSub").value = "";
+    document.getElementById("inpBg").value = "";
+    const c = document.getElementById("bgCan");
+    c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    window.goPage("pageHome");
+  };
+
+  window.cancelVoice = function() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    document.getElementById("ttsBox").value = "";
+    document.getElementById("sttBox").value = "";
+  };
+
+  window.copyAppLink = function() {
+    const url = window.location.origin + window.location.pathname;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => alert("🔗 Linkiin appichaa copy ta'eera:\n" + url))
+        .catch(() => prompt("Linkii appichaa Copy godhi:", url));
+    } else {
+      prompt("Linkii appichaa Copy godhi:", url);
+    }
+  };
+
+  window.readOut = function(txt) {
+    if ("speechSynthesis" in window && txt) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
+    }
+  };
+
+  // BIND NAVIGATION BUTTONS IMMEDIATELY
+  document.querySelectorAll(".nav-item[data-go]").forEach(btn => {
+    btn.addEventListener("click", function() {
+      const target = this.getAttribute("data-go");
+      window.goPage(target);
+      if (target === "pageCam" && !camStream) startStopCam();
+    });
+  });
+
+  document.getElementById("heroOpenCam").addEventListener("click", () => { window.goPage("pageCam"); if (!camStream) startStopCam(); });
+  document.getElementById("heroOpenBg").addEventListener("click", () => window.goPage("pageBg"));
+  document.getElementById("heroOpenVoice").addEventListener("click", () => window.goPage("pageVoice"));
+  document.getElementById("btnAuthTop").addEventListener("click", () => document.getElementById("authModal").classList.add("open"));
+  document.getElementById("btnOpenCoins").addEventListener("click", () => document.getElementById("coinModal").classList.add("open"));
+  document.getElementById("btnOpenCash").addEventListener("click", () => { window.syncWallet(); document.getElementById("cashModal").classList.add("open"); });
+  document.getElementById("navCash").addEventListener("click", () => { window.syncWallet(); document.getElementById("cashModal").classList.add("open"); });
+
+  // FIREBASE INIT
   const firebaseConfig = {
     apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
     authDomain: "voxbridge-studio.firebaseapp.com",
@@ -475,8 +577,8 @@
       const div = document.createElement("div");
       div.className = "card";
 
-      let repostBanner = p.repostedFrom ? '<div class="repost-tag">🔁 Reposted from @' + p.repostedFrom + '</div>' : '';
-      let mediaHtml = p.imageData ? '<img src="' + p.imageData + '" style="width:100%; border-radius:12px;" />' : '';
+      const repostBanner = p.repostedFrom ? '<div class="repost-tag">🔁 Reposted from @' + p.repostedFrom + '</div>' : '';
+      const mediaHtml = p.imageData ? '<img src="' + p.imageData + '" style="width:100%; border-radius:12px;" />' : '';
 
       let commentsHtml = "";
       if (p.comments && p.comments.length > 0) {
@@ -495,4 +597,364 @@
         repostBanner +
         '<div style="display:flex; justify-content:space-between; align-items:center;">' +
           '<span style="font-weight:800; color:#34d399;">🐎 @' + (p.authorName || "Creator") + '</span>' +
-          '<small style="color:#6ee7b7; font-size:10px;">🌍 Global</small>'
+          '<small style="color:#6ee7b7; font-size:10px;">🌍 Global</small>' +
+        '</div>' +
+        mediaHtml +
+        '<p style="font-size:13px;">' + (p.caption || "") + '</p>' +
+        commentsHtml +
+        '<div class="feed-actions">' +
+          '<button type="button" class="act-btn" onclick="likeGlobalPost(\'' + pid + '\')">❤️ ' + (p.likes || 0) + '</button>' +
+          '<button type="button" class="act-btn" onclick="commentGlobalPost(\'' + pid + '\')">💬 Yaada</button>' +
+          '<button type="button" class="act-btn" onclick="readOut(\'' + safeCap + '\')">🗣️ Dubbisi</button>' +
+          '<button type="button" class="act-btn" onclick="openGiftBox(\'' + (p.authorName || "Creator") + '\', \'' + (p.authorUid || "") + '\')">🎁 Gift</button>' +
+        '</div>' +
+        '<div class="feed-actions-2">' +
+          '<button type="button" class="act-btn" onclick="repostGlobalPost(\'' + pid + '\')">🔁 Repost (' + (p.reposts || 0) + ')</button>' +
+          '<button type="button" class="act-btn" onclick="copyPostLink(\'' + pid + '\')">🔗 Copy Link</button>' +
+          rightAction +
+        '</div>';
+      list.appendChild(div);
+    });
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        userName = data.name || user.email.split("@")[0];
+        coins = data.coins ?? 100;
+        diamonds = data.diamonds ?? 10;
+      } else {
+        userName = user.email.split("@")[0];
+        coins = 100;
+        diamonds = 10;
+        await setDoc(doc(db, "users", user.uid), {
+          name: userName, email: user.email, coins, diamonds, createdAt: serverTimestamp()
+        });
+      }
+      document.getElementById("btnAuthTop").textContent = "👤 " + userName;
+      document.getElementById("welcomeUser").textContent = "Baga nagaan dhufte, @" + userName + "! 🐎💚";
+      document.getElementById("btnDoLogout").style.display = "block";
+    } else {
+      userName = "Guest";
+      coins = 0;
+      diamonds = 0;
+      document.getElementById("btnAuthTop").textContent = "👤 Seeni";
+      document.getElementById("welcomeUser").textContent = "Akkaawuntii banadhaa Coins 100 bilisaa argadhaa!";
+      document.getElementById("btnDoLogout").style.display = "none";
+    }
+    window.syncWallet();
+    renderFeedList();
+  });
+
+  // REAL-TIME GLOBAL FEED LISTENER
+  const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
+  onSnapshot(postsQuery, (snapshot) => {
+    latestSnapshot = snapshot;
+    renderFeedList();
+  }, (err) => {
+    document.getElementById("feedStatus").textContent = "Offline / Error";
+  });
+
+  window.publishPostToCloud = async function(imageDataUrl, caption) {
+    if (!currentUser) {
+      alert("Jalqaba akkaawuntii keetiin seeni (👤 Seeni)!");
+      document.getElementById("authModal").classList.add("open");
+      return;
+    }
+    try {
+      await addDoc(collection(db, "posts"), {
+        authorUid: currentUser.uid,
+        authorName: userName,
+        imageData: imageDataUrl || "",
+        caption: caption,
+        likes: 1,
+        reposts: 0,
+        comments: [],
+        createdAt: serverTimestamp()
+      });
+      window.goPage("pageHome");
+    } catch (e) {
+      alert("Maxxansuun hin danda'amne: " + e.message);
+    }
+  };
+
+  window.deleteMyPost = async function(pid) {
+    if (!confirm("Maxxansa kana haquu (Delete) barbaaddaa?")) return;
+    try {
+      await deleteDoc(doc(db, "posts", pid));
+      alert("🗑️ Maxxansi kee haqameera!");
+    } catch (e) {
+      alert("Haquun hin danda'amne: " + e.message);
+    }
+  };
+
+  window.deleteAllMyPosts = async function() {
+    if (!currentUser) {
+      alert("Jalqaba akkaawuntii keetiin seeni!");
+      document.getElementById("authModal").classList.add("open");
+      return;
+    }
+    const myIds = Object.keys(cachedPosts).filter(pid => isPostOwner(cachedPosts[pid]));
+    if (myIds.length === 0) {
+      alert("Maxxansi kee kan haqamu hin argamne.");
+      return;
+    }
+    if (!confirm("Maxxansaalee kee (" + myIds.length + ") hunda haquu barbaaddaa?")) return;
+    for (const pid of myIds) {
+      await deleteDoc(doc(db, "posts", pid));
+    }
+    alert("🗑️ Maxxansaaleen kee hundi haqamaniiru!");
+  };
+
+  window.likeGlobalPost = async function(pid) {
+    await updateDoc(doc(db, "posts", pid), { likes: increment(1) });
+  };
+
+  window.commentGlobalPost = async function(pid) {
+    if (!currentUser) { document.getElementById("authModal").classList.add("open"); return; }
+    const txt = prompt("Yaada kee barreessi (Dhiisuuf Cancel tuqi):");
+    if (!txt || !txt.trim()) return;
+    await updateDoc(doc(db, "posts", pid), {
+      comments: arrayUnion({ user: userName, text: txt.trim() })
+    });
+  };
+
+  window.repostGlobalPost = async function(pid) {
+    if (!currentUser) { document.getElementById("authModal").classList.add("open"); return; }
+    const orig = cachedPosts[pid];
+    if (!orig) return;
+    await updateDoc(doc(db, "posts", pid), { reposts: increment(1) });
+    await addDoc(collection(db, "posts"), {
+      authorUid: currentUser.uid,
+      authorName: userName,
+      repostedFrom: orig.authorName || "Creator",
+      imageData: orig.imageData || "",
+      caption: orig.caption || "",
+      likes: 1,
+      reposts: 0,
+      comments: [],
+      createdAt: serverTimestamp()
+    });
+    alert("🔁 Maxxansi kun fuula kee irratti irra deebi'amee maxxanfameera!");
+  };
+
+  window.copyPostLink = function(pid) {
+    const shareUrl = window.location.origin + window.location.pathname + "?post=" + pid;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => alert("🔗 Linkiin maxxansa kanaa copy ta'eera:\n" + shareUrl))
+        .catch(() => prompt("Linkii kana Copy godhi:", shareUrl));
+    } else {
+      prompt("Linkii kana Copy godhi:", shareUrl);
+    }
+  };
+
+  window.reportGlobalPost = async function(pid) {
+    const reason = prompt("Sababa gabaasa (Report) barreessi (Dhiisuuf Cancel tuqi):");
+    if (!reason || !reason.trim()) return;
+    await addDoc(collection(db, "reports"), {
+      postId: pid,
+      reportedBy: currentUser ? currentUser.email : "Guest",
+      reason: reason.trim(),
+      createdAt: serverTimestamp()
+    });
+    alert("🚩 Gabaasni kee ergameera!");
+  };
+
+  // AUTH HANDLERS
+  document.getElementById("btnDoSignup").addEventListener("click", async () => {
+    const name = document.getElementById("authName").value.trim() || "Creator";
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    if (!email || pass.length < 6) { alert("Email sirrii fi Password qubee 6 ol galchi!"); return; }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name, email, coins: 100, diamonds: 10, createdAt: serverTimestamp()
+      });
+      alert("🎉 Baga gammaddan! Coins 100 fi Diamonds 10 argattaniittu!");
+      window.closeModals();
+    } catch (e) { alert("Dogoggora: " + e.message); }
+  });
+
+  document.getElementById("btnDoLogin").addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    if (!email || !pass) { alert("Email fi Password galchi!"); return; }
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      window.closeModals();
+    } catch (e) { alert("Email ykn Password dogoggora: " + e.message); }
+  });
+
+  document.getElementById("btnDoLogout").addEventListener("click", async () => {
+    await signOut(auth);
+    window.closeModals();
+  });
+
+  window.openGiftBox = function(name, uid) {
+    document.getElementById("giftTarget").textContent = name;
+    giftRecipientUid = uid || null;
+    document.getElementById("giftModal").classList.add("open");
+  };
+
+  window.sendGift = async function(c) {
+    if (!currentUser) { window.closeModals(); document.getElementById("authModal").classList.add("open"); return; }
+    if (coins < c) { window.closeModals(); document.getElementById("coinModal").classList.add("open"); return; }
+    coins -= c;
+    const earnedDiamonds = Math.round(c * 0.7);
+    if (giftRecipientUid && giftRecipientUid !== currentUser.uid) {
+      await updateDoc(doc(db, "users", giftRecipientUid), { diamonds: increment(earnedDiamonds) });
+    } else {
+      diamonds += earnedDiamonds;
+    }
+    window.syncWallet();
+    await saveWalletToCloud();
+    window.closeModals();
+    alert("🎁 Kennaan ergameera!");
+  };
+
+  window.requestCoins = async function(amount, price) {
+    if (!currentUser) { window.closeModals(); document.getElementById("authModal").classList.add("open"); return; }
+    const refId = prompt("Erga gara Telebirr (0930787179) ykn CBE (1000492772503) ergitee booda lakkoofsa mirkaneessaa (Transaction ID) galchi:");
+    if (!refId) return;
+    await addDoc(collection(db, "coin_orders"), {
+      uid: currentUser.uid, email: currentUser.email, name: userName,
+      coinsRequested: amount, price, transactionRef: refId,
+      status: "pending", createdAt: serverTimestamp()
+    });
+    window.closeModals();
+    alert("✅ Gaaffiin kee ergameera!");
+  };
+
+  document.getElementById("btnCashOut").addEventListener("click", async () => {
+    if (!currentUser) { window.closeModals(); document.getElementById("authModal").classList.add("open"); return; }
+    const acc = document.getElementById("payAcc").value.trim();
+    const method = document.getElementById("payType").value;
+    if (!acc || diamonds < 50) {
+      alert("Lakkoofsa herregaa sirrii galchi (Yoo xiqqaate Diamonds 50 qabaachuu qabda)!");
+      return;
+    }
+    const sentDiamonds = diamonds;
+    const etbAmount = Math.round(sentDiamonds * 2.5);
+    await addDoc(collection(db, "cashout_requests"), {
+      uid: currentUser.uid, email: currentUser.email, name: userName,
+      method, account: acc, diamonds: sentDiamonds, etbAmount,
+      status: "pending", createdAt: serverTimestamp()
+    });
+    diamonds = 0;
+    window.syncWallet();
+    await saveWalletToCloud();
+    window.closeModals();
+    alert("✅ Gaaffiin kaffaltii galmaa'eera!");
+  });
+
+  // CAMERA ENGINE
+  async function startStopCam() {
+    const vid = document.getElementById("vidRaw"), btn = document.getElementById("btnStartCam");
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop()); camStream = null;
+      if (camRaf) cancelAnimationFrame(camRaf);
+      btn.textContent = "📷 Kameraa Bani"; return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: true });
+      vid.srcObject = camStream; await vid.play();
+      btn.textContent = "⏹️ Kameraa Cufi"; drawCam();
+    } catch (err) { alert("Mee kameraa fi maayikroofoonii hayyami!"); }
+  }
+
+  document.getElementById("btnStartCam").addEventListener("click", startStopCam);
+  document.getElementById("btnFlip").addEventListener("click", async () => {
+    camFacing = camFacing === "user" ? "environment" : "user";
+    if (camStream) { await startStopCam(); await startStopCam(); }
+  });
+
+  document.querySelectorAll("#filterRow .chip").forEach(ch => {
+    ch.addEventListener("click", function() {
+      camFilter = this.getAttribute("data-f");
+      document.querySelectorAll("#filterRow .chip").forEach(x => x.classList.remove("active"));
+      this.classList.add("active");
+    });
+  });
+
+  document.querySelectorAll("#effectRow .chip").forEach(ch => {
+    ch.addEventListener("click", function() {
+      camEffect = this.getAttribute("data-e");
+      document.querySelectorAll("#effectRow .chip").forEach(x => x.classList.remove("active"));
+      this.classList.add("active");
+    });
+  });
+
+  function drawCam() {
+    const vid = document.getElementById("vidRaw"), can = document.getElementById("camCan"), ctx = can.getContext("2d");
+    function loop(now) {
+      if (!camStream) return;
+      const t = now / 1000;
+      ctx.save();
+      if (camFacing === "user") { ctx.translate(can.width, 0); ctx.scale(-1, 1); }
+      if (camFilter === "beauty") ctx.filter = "brightness(1.15) contrast(1.06) saturate(1.25)";
+      else if (camFilter === "hd") ctx.filter = "brightness(1.1) contrast(1.28) saturate(1.18)";
+      else if (camFilter === "warm") ctx.filter = "sepia(0.28) brightness(1.12) saturate(1.38)";
+      else if (camFilter === "bw") ctx.filter = "grayscale(1) contrast(1.35)";
+      else ctx.filter = "none";
+      ctx.drawImage(vid, 0, 0, can.width, can.height);
+      ctx.restore();
+
+      ctx.save();
+      if (camEffect === "sparkles") {
+        ctx.font = "28px sans-serif";
+        for (let i = 0; i < 6; i++) ctx.fillText("✨", (Math.sin(t * 2 + i) * 0.4 + 0.5) * can.width, ((t * 80 + i * 80) % can.height));
+      } else if (camEffect === "crown") {
+        ctx.font = "72px sans-serif"; ctx.textAlign = "center"; ctx.fillText("👑", can.width / 2, 110 + Math.sin(t * 4) * 5);
+      } else if (camEffect === "glasses") {
+        ctx.font = "84px sans-serif"; ctx.textAlign = "center"; ctx.fillText("😎", can.width / 2, 195);
+      } else if (camEffect === "hearts") {
+        ctx.font = "28px sans-serif";
+        for (let k = 0; k < 5; k++) ctx.fillText("❤️", 40 + k * 65, can.height - ((t * 95 + k * 90) % can.height));
+      }
+      ctx.restore();
+      camRaf = requestAnimationFrame(loop);
+    }
+    camRaf = requestAnimationFrame(loop);
+  }
+
+  document.getElementById("btnSnap").addEventListener("click", () => {
+    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
+    const url = document.getElementById("camCan").toDataURL("image/jpeg", 0.65);
+    const cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Photo 📸✨";
+    window.publishPostToCloud(url, cap);
+  });
+
+  document.getElementById("btnRec").addEventListener("click", function() {
+    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
+    const btn = this;
+    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; btn.textContent = "🎥 Video"; return; }
+    const st = document.getElementById("camCan").captureStream(25);
+    camStream.getAudioTracks().forEach(tr => st.addTrack(tr));
+    mediaRec = new MediaRecorder(st); recParts = [];
+    mediaRec.ondataavailable = e => { if (e.data.size > 0) recParts.push(e.data); };
+    mediaRec.onstop = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
+      a.download = "VoxBridge_Video.webm";
+      a.click();
+      alert("🎥 Viidiyoon kee gara bilbila keetti buufameera!");
+    };
+    mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Save";
+  });
+
+  // BG EDITOR
+  document.getElementById("btnPickSub").addEventListener("click", () => document.getElementById("inpSub").click());
+  document.getElementById("btnPickBg").addEventListener("click", () => document.getElementById("inpBg").click());
+  document.getElementById("inpSub").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const im = new Image(); im.onload = () => { subPhoto = im; renderBg(); }; im.src = URL.createObjectURL(f);
+  });
+  document.getElementById("inpBg").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const im = new Image(); im.onload = () => { customBgPhoto = im; bgMode = "custom"; renderBg(); }; im.src = URL.createObjectURL(f);
+  });
+  document.querySelectorAll("#sceneRow .
