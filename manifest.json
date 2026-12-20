@@ -1,0 +1,19 @@
+{
+  "name": "VoxBridge Studio",
+  "short_name": "VoxBridge",
+  "description": "Green Horse Global Creator, Music & Translation Studio",
+  "start_url": "/VoxBridge--app/",
+  "scope": "/VoxBridge--app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06140e",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "https://em-content.zobj.net/source/apple/391/horse_1f40e.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
