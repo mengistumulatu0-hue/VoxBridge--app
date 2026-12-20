@@ -56,10 +56,10 @@
       text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
     .app-profile-avatar {
-      width: 78px; height: 78px; border-radius: 50%;
+      width: 74px; height: 74px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #34d399, #059669, #064e3b);
       border: 3px solid #6ee7b7; display: flex; align-items: center; justify-content: center;
-      font-size: 42px; box-shadow: 0 0 18px #10b98199;
+      font-size: 40px; box-shadow: 0 0 18px #10b98199;
       animation: gallop 1.4s infinite ease-in-out;
     }
     @keyframes gallop {
@@ -102,7 +102,7 @@
       width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #10b98155;
       background: #0f3324; color: #fff; font-size: 14px;
     }
-    textarea { min-height: 75px; }
+    textarea { min-height: 70px; }
 
     /* FEED ACTIONS */
     .feed-actions {
@@ -194,7 +194,11 @@
         Baga nagaan dhuftan! Akkaawuntii banadhaa Coins 100 bilisaa argadhaa.
       </p>
 
-      <button type="button" class="btn green" onclick="openCamPage()">📹 Kameraa Pro Bani</button>
+      <!-- DIRECT POST GODHI & CAMERA BUTTONS ON SCREEN -->
+      <div class="btn-row">
+        <button type="button" class="btn gold" onclick="focusQuickPost()">✍️ Post Godhi</button>
+        <button type="button" class="btn green" onclick="openCamPage()">📹 Kameraa Pro</button>
+      </div>
       <div class="btn-row">
         <button type="button" class="btn cyan" onclick="goPage('pageBg')">🖼️ BG Edit</button>
         <button type="button" class="btn pink" onclick="goPage('pageVoice')">🎙️ AI Voice</button>
@@ -202,6 +206,21 @@
       <div class="btn-row">
         <button type="button" class="btn dark" onclick="globalCancel()">❌ Cancel</button>
         <button type="button" class="btn danger" onclick="deleteAllMyPosts()">🗑️ Delete Posts</button>
+      </div>
+    </div>
+
+    <!-- QUICK POST BOX ON HOME SCREEN -->
+    <div class="card" id="quickPostCard">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:14px; color:#34d399;">✍️ Waan Haaraa Maxxansi (Post Godhi)</strong>
+        <button type="button" class="cancel-btn" onclick="clearQuickPost()">❌ Cancel</button>
+      </div>
+      <textarea id="quickPostText" placeholder="Yaada kee ykn ergaa kee asitti barreessi..."></textarea>
+      <input type="file" id="quickPostFile" accept="image/*" hidden onchange="previewQuickImg(this)" />
+      <img id="quickPostPreview" style="display:none; width:100%; border-radius:12px; max-height:220px; object-fit:cover;" />
+      <div class="btn-row">
+        <button type="button" class="btn dark" onclick="document.getElementById('quickPostFile').click()">🖼️ Suuraa Filadhu</button>
+        <button type="button" class="btn green" onclick="submitQuickPost()">🚀 Post Godhi</button>
       </div>
     </div>
 
@@ -253,7 +272,7 @@
       <input type="text" id="camCaption" placeholder="✍️ Ibsa suuraa ykn viidiyoo barreessi..." />
 
       <div class="btn-row">
-        <button type="button" class="btn pink" onclick="snapAndPost()">📸 Photo & Post</button>
+        <button type="button" class="btn pink" onclick="snapAndPost()">📸 Post Godhi</button>
         <button type="button" class="btn green" id="btnRec" onclick="toggleRecord()">🎥 Video</button>
       </div>
       <button type="button" class="btn danger" onclick="cancelCam()">❌ Cancel & Haqi</button>
@@ -291,7 +310,7 @@
 
       <input type="text" id="bgTxt" placeholder="✍️ Barreeffama suuraa irra kaai..." oninput="renderBg()" />
       <div class="btn-row">
-        <button type="button" class="btn pink" onclick="postBgPhoto()">🚀 Global Feed Post</button>
+        <button type="button" class="btn pink" onclick="postBgPhoto()">🚀 Post Godhi</button>
         <button type="button" class="btn gold" onclick="saveBgPhoto()">⬇️ Save HD</button>
       </div>
       <button type="button" class="btn danger" onclick="cancelBg()">❌ Cancel & Suuraa Haqi</button>
@@ -405,12 +424,13 @@
   </div>
 </div>
 
-<!-- 1. INSTANT UI ENGINE (NEVER BLOCKED BY NETWORK) -->
+<!-- 1. INSTANT UI & QUICK POST ENGINE -->
 <script>
   var pageHistory = ["pageHome"];
   var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
   var mediaRec = null, recParts = [], isRecording = false;
   var subPhoto = null, customBgPhoto = null, bgMode = "orig";
+  var quickImgData = "";
 
   function goPage(pageId, skipHistory) {
     if (!skipHistory && pageHistory[pageHistory.length - 1] !== pageId) {
@@ -426,6 +446,56 @@
       navs[j].classList.toggle("active", navs[j].getAttribute("data-go") === pageId);
     }
     window.scrollTo(0, 0);
+  }
+
+  function focusQuickPost() {
+    goPage("pageHome");
+    var box = document.getElementById("quickPostText");
+    if (box) { box.scrollIntoView({ behavior: "smooth", block: "center" }); box.focus(); }
+  }
+
+  function previewQuickImg(inp) {
+    var f = inp.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement("canvas");
+        var maxW = 540;
+        var scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        quickImgData = canvas.toDataURL("image/jpeg", 0.7);
+        var prev = document.getElementById("quickPostPreview");
+        prev.src = quickImgData;
+        prev.style.display = "block";
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function clearQuickPost() {
+    quickImgData = "";
+    document.getElementById("quickPostText").value = "";
+    document.getElementById("quickPostFile").value = "";
+    var prev = document.getElementById("quickPostPreview");
+    prev.src = "";
+    prev.style.display = "none";
+  }
+
+  function submitQuickPost() {
+    var txt = document.getElementById("quickPostText").value.trim();
+    if (!txt && !quickImgData) {
+      alert("Mee jalqaba barreeffama barreessi ykn suuraa filadhu!");
+      return;
+    }
+    if (window.publishPostToCloud) {
+      window.publishPostToCloud(quickImgData, txt || "VoxBridge Studio Post 🐎💚");
+      clearQuickPost();
+    }
   }
 
   function openCamPage() {
@@ -464,6 +534,7 @@
     if (active && active.id === "pageCam") { cancelCam(); return; }
     if (active && active.id === "pageBg") { cancelBg(); return; }
     if (active && active.id === "pageVoice") { cancelVoice(); goPage("pageHome"); return; }
+    clearQuickPost();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -846,6 +917,7 @@
           comments: [],
           createdAt: serverTimestamp()
         });
+        alert("🎉 Maxxansi kee milkaa'inaan maxxanfameera!");
         goPage("pageHome");
       } catch (e) {
         alert("Maxxansuun hin danda'amne: " + e.message);
