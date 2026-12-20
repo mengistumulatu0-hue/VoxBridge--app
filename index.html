@@ -18,12 +18,12 @@
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #1e293b;
     }
-    .brand { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+    .brand { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: #fe2c55; box-shadow: -3px 0 0 #25f4ee; }
-    .wallet-row { display: flex; gap: 6px; }
+    .wallet-row { display: flex; gap: 5px; align-items: center; }
     .pill {
       background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 6px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
     /* PAGES */
@@ -66,7 +66,7 @@
     }
     .chip.active { background: #fe2c55; color: #fff; border-color: #fe2c55; }
 
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="email"], input[type="password"], textarea, select {
       width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #334155;
       background: #1e293b; color: #fff; font-size: 14px;
     }
@@ -116,20 +116,21 @@
 <div class="app">
   <!-- TOP BAR -->
   <div class="top">
-    <div class="brand"><span class="dot"></span> VoxBridge Studio <small style="color:#25f4ee;font-size:10px;">v9.0</small></div>
+    <div class="brand"><span class="dot"></span> VoxBridge <small style="color:#25f4ee;font-size:10px;">PRO</small></div>
     <div class="wallet-row">
-      <button type="button" class="pill" id="btnOpenCoins">🪙 <span id="coinVal">300</span></button>
-      <button type="button" class="pill" id="btnOpenCash">💎 <span id="diaVal">150</span></button>
+      <button type="button" class="pill" id="btnOpenCoins">🪙 <span id="coinVal">0</span></button>
+      <button type="button" class="pill" id="btnOpenCash">💎 <span id="diaVal">0</span></button>
+      <button type="button" class="pill" id="btnAuthTop" style="background:#fe2c55;border-color:#fe2c55;">👤 Seeni</button>
     </div>
   </div>
 
   <!-- 1. HOME PAGE -->
   <div id="pageHome" class="page active">
     <div class="hero">
-      <div style="font-size:48px;">🎬✨</div>
+      <div style="font-size:44px;">🎬✨</div>
       <h2>VoxBridge Studio</h2>
-      <p style="font-size:13px; color:#cbd5e1;">
-        Kameraa bareechituu, jijjiirraa duuba suuraa (BG Edit), fi AI Voice asitti fayyadami!
+      <p id="welcomeUser" style="font-size:13px; color:#25f4ee; font-weight:700;">
+        Baga nagaan dhuftan! Akkaawuntii banadhaa Coins bilisaa argadhaa.
       </p>
       <button type="button" class="btn pink" id="heroOpenCam">📹 Kameraa Pro Bani</button>
       <div class="btn-row">
@@ -140,12 +141,12 @@
 
     <div id="feedList" style="display:flex; flex-direction:column; gap:12px;">
       <div class="card">
-        <div style="font-weight:800; color:#25f4ee;">@VoxBridge_Studio</div>
-        <p style="font-size:13px;">Baga gara VoxBridge Studio nagaan dhuftan! Suuraa fi viidiyoo keessan waraabaa maxxansaa.</p>
+        <div style="font-weight:800; color:#25f4ee;">@VoxBridge_Official</div>
+        <p style="font-size:13px;">Baga gara VoxBridge Studio nagaan dhuftan! Suuraa fi viidiyoo keessan waraabaa maxxansaa, kennaa (Gift) waliif ergaa.</p>
         <div class="feed-actions">
           <button type="button" class="act-btn" onclick="likePost(this)">❤️ Like (2450)</button>
           <button type="button" class="act-btn" onclick="readOut('Baga gara VoxBridge Studio nagaan dhuftan!')">🗣️ Dubbisi</button>
-          <button type="button" class="act-btn" onclick="openGiftBox('VoxBridge Studio')">🎁 Gift</button>
+          <button type="button" class="act-btn" onclick="openGiftBox('VoxBridge Official')">🎁 Gift</button>
         </div>
       </div>
     </div>
@@ -250,6 +251,21 @@
   <button type="button" class="nav-item" id="navCash">🌍<span>Wallet</span></button>
 </div>
 
+<!-- AUTH (LOGIN / SIGNUP) MODAL -->
+<div class="modal" id="authModal">
+  <div class="modal-box">
+    <strong id="authTitle">👤 Akkaawuntii VoxBridge Seeni</strong>
+    <p style="font-size:12px; color:#94a3b8;">Galmaa'uun Coins 100 fi Diamonds 10 bilisaa argadhu!</p>
+    <input type="text" id="authName" placeholder="Maqaa kee (Fkn: Abdi)" />
+    <input type="email" id="authEmail" placeholder="Email kee galchi..." />
+    <input type="password" id="authPass" placeholder="Password (yoo xiqqaate qubee/lakkoofsa 6)..." />
+    <button type="button" class="btn pink" id="btnDoSignup">✨ Akkaawuntii Haaraa Banadhu (Sign Up)</button>
+    <button type="button" class="btn cyan" id="btnDoLogin">🔑 Duraan Qaba (Login)</button>
+    <button type="button" class="btn dark" id="btnDoLogout" style="display:none;">🚪 Ba'i (Logout)</button>
+    <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
+  </div>
+</div>
+
 <!-- GIFT MODAL -->
 <div class="modal" id="giftModal">
   <div class="modal-box">
@@ -266,8 +282,12 @@
 <!-- COINS MODAL -->
 <div class="modal" id="coinModal">
   <div class="modal-box">
-    <strong>🪙 Coins Biti</strong>
-    <button type="button" class="btn gold" onclick="addCoins(200)">+200 Coins ($2.99 / 350 ETB)</button>
+    <strong>🪙 Coins Biti (Telebirr / CBE)</strong>
+    <p style="font-size:12px; color:#cbd5e1;">Kaffaltii raawwachuuf lakkoofsa Telebirr/CBE armaan gadiitti ergaa, ID kaffaltii nuuf ergaa:</p>
+    <div style="background:#0f172a; padding:10px; border-radius:10px; font-size:12px; border:1px solid #334155;">
+      📱 Telebirr / CBE: <strong style="color:#25f4ee;">09XXXXXXXX / 1000XXXXXXXX</strong>
+    </div>
+    <button type="button" class="btn gold" onclick="requestCoins(200, '350 ETB')">+200 Coins (350 ETB / $2.99)</button>
     <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
   </div>
 </div>
@@ -276,7 +296,7 @@
 <div class="modal" id="cashModal">
   <div class="modal-box">
     <strong>🌍 International & Local Cash-Out</strong>
-    <p style="font-size:13px;">Diamonds: <strong id="mDia">150</strong> = <strong style="color:#10b981;">$<span id="mUsd">3.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">375</span> ETB</strong></p>
+    <p style="font-size:13px;">Diamonds: <strong id="mDia">0</strong> = <strong style="color:#10b981;">$<span id="mUsd">0.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">0</span> ETB</strong></p>
     <select id="payType">
       <option>🇪🇹 Telebirr</option>
       <option>🇪🇹 CBE Bank</option>
@@ -285,39 +305,194 @@
       <option>🪙 USDT (TRC20)</option>
     </select>
     <input type="text" id="payAcc" placeholder="Lakkoofsa herregaa / Email..." />
-    <button type="button" class="btn green" id="btnCashOut">✅ Maallaqa Baafadhu</button>
+    <button type="button" class="btn green" id="btnCashOut">✅ Gaaffii Maallaqaa Ergi</button>
     <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
   </div>
 </div>
 
-<script>
-  var coins = 300, diamonds = 150;
-  var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
-  var mediaRec = null, recParts = [], isRecording = false;
-  var subPhoto = null, customBgPhoto = null, bgMode = "orig";
+<!-- FIREBASE SDK & APP LOGIC -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  function syncWallet() {
+  const firebaseConfig = {
+    apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
+    authDomain: "voxbridge-studio.firebaseapp.com",
+    projectId: "voxbridge-studio",
+    storageBucket: "voxbridge-studio.firebasestorage.app",
+    messagingSenderId: "310852389364",
+    appId: "1:310852389364:web:189abe2beaaede337791a1"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentUser = null;
+  let userName = "Ati_Creator";
+  let coins = 0;
+  let diamonds = 0;
+
+  window.syncWallet = function() {
     document.getElementById("coinVal").textContent = coins;
     document.getElementById("diaVal").textContent = diamonds;
     document.getElementById("mDia").textContent = diamonds;
     document.getElementById("mUsd").textContent = (diamonds * 0.02).toFixed(2);
     document.getElementById("mEtb").textContent = Math.round(diamonds * 2.5);
+  };
+
+  async function saveWalletToCloud() {
+    if (!currentUser) return;
+    await updateDoc(doc(db, "users", currentUser.uid), {
+      coins: coins,
+      diamonds: diamonds
+    });
   }
 
-  function goPage(pageId) {
-    var pages = document.querySelectorAll(".page");
-    for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
-    document.getElementById(pageId).classList.add("active");
-
-    var navs = document.querySelectorAll(".nav-item");
-    for (var j = 0; j < navs.length; j++) {
-      navs[j].classList.toggle("active", navs[j].getAttribute("data-go") === pageId);
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        userName = data.name || user.email.split("@")[0];
+        coins = data.coins ?? 100;
+        diamonds = data.diamonds ?? 10;
+      } else {
+        userName = user.email.split("@")[0];
+        coins = 100;
+        diamonds = 10;
+        await setDoc(doc(db, "users", user.uid), {
+          name: userName, email: user.email, coins, diamonds, createdAt: serverTimestamp()
+        });
+      }
+      document.getElementById("btnAuthTop").textContent = "👤 " + userName;
+      document.getElementById("welcomeUser").textContent = "Baga nagaan dhufte, @" + userName + "! ✨";
+      document.getElementById("btnDoLogout").style.display = "block";
+    } else {
+      userName = "Guest";
+      coins = 0;
+      diamonds = 0;
+      document.getElementById("btnAuthTop").textContent = "👤 Seeni";
+      document.getElementById("welcomeUser").textContent = "Akkaawuntii banadhaa Coins 100 bilisaa argadhaa!";
+      document.getElementById("btnDoLogout").style.display = "none";
     }
+    syncWallet();
+  });
+
+  document.getElementById("btnDoSignup").addEventListener("click", async () => {
+    const name = document.getElementById("authName").value.trim() || "Creator";
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    if (!email || pass.length < 6) { alert("Email sirrii fi Password qubee 6 ol galchi!"); return; }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "users", cred.user.uid), {
+        name: name, email: email, coins: 100, diamonds: 10, createdAt: serverTimestamp()
+      });
+      alert("🎉 Baga gammaddan! Akkaawuntiin banameera. Coins 100 fi Diamonds 10 argattaniittu!");
+      closeModals();
+    } catch (e) {
+      alert("Dogoggora: " + e.message);
+    }
+  });
+
+  document.getElementById("btnDoLogin").addEventListener("click", async () => {
+    const email = document.getElementById("authEmail").value.trim();
+    const pass = document.getElementById("authPass").value.trim();
+    if (!email || !pass) { alert("Email fi Password galchi!"); return; }
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      alert("✅ Milkaa'inaan seentaniittu!");
+      closeModals();
+    } catch (e) {
+      alert("Email ykn Password dogoggora: " + e.message);
+    }
+  });
+
+  document.getElementById("btnDoLogout").addEventListener("click", async () => {
+    await signOut(auth);
+    closeModals();
+    alert("Akkaawuntii keessaa baataniittu.");
+  });
+
+  window.sendGift = async function(c) {
+    if (!currentUser) { closeModals(); document.getElementById("authModal").classList.add("open"); return; }
+    if (coins < c) { closeModals(); document.getElementById("coinModal").classList.add("open"); return; }
+    coins -= c;
+    diamonds += Math.round(c * 0.7);
+    syncWallet();
+    await saveWalletToCloud();
+    closeModals();
+    alert("🎁 Kennaan ergameera! Diamonds kee kuusaa keessatti dabalamaniiru.");
+  };
+
+  window.requestCoins = async function(amount, price) {
+    if (!currentUser) { closeModals(); document.getElementById("authModal").classList.add("open"); return; }
+    const refId = prompt("Lakkoofsa mirkaneessaa kaffaltii (Transaction ID / SMS Reference) galchi:");
+    if (!refId) return;
+    await addDoc(collection(db, "coin_orders"), {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      name: userName,
+      coinsRequested: amount,
+      price: price,
+      transactionRef: refId,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    closeModals();
+    alert("✅ Gaaffiin kee ergameera! Akkuma mirkanaa'een Coins " + amount + " akkaawuntii keetti ni dabalama.");
+  };
+
+  document.getElementById("btnCashOut").addEventListener("click", async () => {
+    if (!currentUser) { closeModals(); document.getElementById("authModal").classList.add("open"); return; }
+    const acc = document.getElementById("payAcc").value.trim();
+    const method = document.getElementById("payType").value;
+    if (!acc || diamonds < 50) {
+      alert("Lakkoofsa herregaa sirrii galchi (Yoo xiqqaate Diamonds 50 qabaachuu qabda)!");
+      return;
+    }
+    const sentDiamonds = diamonds;
+    const etbAmount = Math.round(sentDiamonds * 2.5);
+    await addDoc(collection(db, "cashout_requests"), {
+      uid: currentUser.uid,
+      email: currentUser.email,
+      name: userName,
+      method: method,
+      account: acc,
+      diamonds: sentDiamonds,
+      etbAmount: etbAmount,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    diamonds = 0;
+    syncWallet();
+    await saveWalletToCloud();
+    closeModals();
+    alert("✅ Gaaffiin kaffaltii (" + sentDiamonds + " Diamonds = " + etbAmount + " ETB) gara " + method + " (" + acc + ") galmaa'eera!");
+  });
+
+  window.getCurrentUserName = () => userName;
+</script>
+
+<!-- UI, CAMERA, BG EDIT & VOICE ENGINE -->
+<script>
+  var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
+  var mediaRec = null, recParts = [], isRecording = false;
+  var subPhoto = null, customBgPhoto = null, bgMode = "orig";
+
+  function goPage(pageId) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(n => {
+      n.classList.toggle("active", n.getAttribute("data-go") === pageId);
+    });
     window.scrollTo(0, 0);
   }
 
-  // NAVIGATION BINDINGS
-  document.querySelectorAll(".nav-item[data-go]").forEach(function(btn) {
+  document.querySelectorAll(".nav-item[data-go]").forEach(btn => {
     btn.addEventListener("click", function() {
       var target = this.getAttribute("data-go");
       goPage(target);
@@ -325,37 +500,17 @@
     });
   });
 
-  document.getElementById("heroOpenCam").addEventListener("click", function() {
-    goPage("pageCam");
-    if (!camStream) startStopCam();
-  });
-  document.getElementById("heroOpenBg").addEventListener("click", function() { goPage("pageBg"); });
-  document.getElementById("heroOpenVoice").addEventListener("click", function() { goPage("pageVoice"); });
+  document.getElementById("heroOpenCam").addEventListener("click", () => { goPage("pageCam"); if (!camStream) startStopCam(); });
+  document.getElementById("heroOpenBg").addEventListener("click", () => goPage("pageBg"));
+  document.getElementById("heroOpenVoice").addEventListener("click", () => goPage("pageVoice"));
 
-  // WALLET & MODALS
-  function closeModals() {
-    document.querySelectorAll(".modal").forEach(function(m) { m.classList.remove("open"); });
-  }
-  document.getElementById("btnOpenCoins").addEventListener("click", function() { document.getElementById("coinModal").classList.add("open"); });
-  document.getElementById("btnOpenCash").addEventListener("click", function() { syncWallet(); document.getElementById("cashModal").classList.add("open"); });
-  document.getElementById("navCash").addEventListener("click", function() { syncWallet(); document.getElementById("cashModal").classList.add("open"); });
+  function closeModals() { document.querySelectorAll(".modal").forEach(m => m.classList.remove("open")); }
+  document.getElementById("btnAuthTop").addEventListener("click", () => document.getElementById("authModal").classList.add("open"));
+  document.getElementById("btnOpenCoins").addEventListener("click", () => document.getElementById("coinModal").classList.add("open"));
+  document.getElementById("btnOpenCash").addEventListener("click", () => { if(window.syncWallet) syncWallet(); document.getElementById("cashModal").classList.add("open"); });
+  document.getElementById("navCash").addEventListener("click", () => { if(window.syncWallet) syncWallet(); document.getElementById("cashModal").classList.add("open"); });
 
-  function addCoins(n) { coins += n; syncWallet(); closeModals(); }
   function openGiftBox(name) { document.getElementById("giftTarget").textContent = name; document.getElementById("giftModal").classList.add("open"); }
-  function sendGift(c) {
-    if (coins < c) { closeModals(); document.getElementById("coinModal").classList.add("open"); return; }
-    coins -= c; diamonds += Math.round(c * 0.7); syncWallet(); closeModals();
-    alert("🎁 Kennaan ergameera!");
-  }
-
-  document.getElementById("btnCashOut").addEventListener("click", function() {
-    var acc = document.getElementById("payAcc").value.trim();
-    if (!acc || diamonds <= 0) { alert("Lakkoofsa herregaa sirrii galchi!"); return; }
-    alert("✅ Milkaaweera! " + diamonds + " Diamonds gara " + document.getElementById("payType").value + " (" + acc + ") ergameera.");
-    diamonds = 0; syncWallet(); closeModals();
-  });
-
-  // FEED HELPERS
   function likePost(btn) { btn.classList.toggle("liked"); }
   function readOut(txt) {
     if ("speechSynthesis" in window) {
@@ -363,102 +518,85 @@
       window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
     }
   }
+
   function pushFeed(mediaHtml, caption) {
+    var uname = window.getCurrentUserName ? window.getCurrentUserName() : "Ati_Creator";
     var div = document.createElement("div");
     div.className = "card";
-    div.innerHTML = '<div style="font-weight:800; color:#25f4ee;">@Ati_Creator • VoxBridge Studio</div>' +
+    div.innerHTML = '<div style="font-weight:800; color:#25f4ee;">@' + uname + ' • VoxBridge Studio</div>' +
       mediaHtml +
       '<p style="font-size:13px;">' + caption + '</p>' +
       '<div class="feed-actions">' +
         '<button type="button" class="act-btn" onclick="likePost(this)">❤️ Like</button>' +
         '<button type="button" class="act-btn" onclick="readOut(\'' + caption.replace(/'/g, "") + '\')">🗣️ Dubbisi</button>' +
-        '<button type="button" class="act-btn" onclick="openGiftBox(\'Ati_Creator\')">🎁 Gift</button>' +
+        '<button type="button" class="act-btn" onclick="openGiftBox(\'' + uname + '\')">🎁 Gift</button>' +
       '</div>';
     var list = document.getElementById("feedList");
     list.insertBefore(div, list.firstChild);
   }
 
-  // CAMERA ENGINE
   async function startStopCam() {
-    var vid = document.getElementById("vidRaw");
-    var btn = document.getElementById("btnStartCam");
+    var vid = document.getElementById("vidRaw"), btn = document.getElementById("btnStartCam");
     if (camStream) {
-      camStream.getTracks().forEach(function(t) { t.stop(); });
-      camStream = null;
+      camStream.getTracks().forEach(t => t.stop()); camStream = null;
       if (camRaf) cancelAnimationFrame(camRaf);
-      btn.textContent = "📷 Kameraa Bani";
-      return;
+      btn.textContent = "📷 Kameraa Bani"; return;
     }
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: true });
-      vid.srcObject = camStream;
-      await vid.play();
-      btn.textContent = "⏹️ Kameraa Cufi";
-      drawCam();
-    } catch (err) {
-      alert("Mee kameraa fi maayikroofoonii hayyami!");
-    }
+      vid.srcObject = camStream; await vid.play();
+      btn.textContent = "⏹️ Kameraa Cufi"; drawCam();
+    } catch (err) { alert("Mee kameraa fi maayikroofoonii hayyami!"); }
   }
 
   document.getElementById("btnStartCam").addEventListener("click", startStopCam);
-  document.getElementById("btnFlip").addEventListener("click", async function() {
+  document.getElementById("btnFlip").addEventListener("click", async () => {
     camFacing = camFacing === "user" ? "environment" : "user";
     if (camStream) { await startStopCam(); await startStopCam(); }
   });
 
-  document.querySelectorAll("#filterRow .chip").forEach(function(ch) {
+  document.querySelectorAll("#filterRow .chip").forEach(ch => {
     ch.addEventListener("click", function() {
       camFilter = this.getAttribute("data-f");
-      document.querySelectorAll("#filterRow .chip").forEach(function(x) { x.classList.remove("active"); });
+      document.querySelectorAll("#filterRow .chip").forEach(x => x.classList.remove("active"));
       this.classList.add("active");
     });
   });
 
-  document.querySelectorAll("#effectRow .chip").forEach(function(ch) {
+  document.querySelectorAll("#effectRow .chip").forEach(ch => {
     ch.addEventListener("click", function() {
       camEffect = this.getAttribute("data-e");
-      document.querySelectorAll("#effectRow .chip").forEach(function(x) { x.classList.remove("active"); });
+      document.querySelectorAll("#effectRow .chip").forEach(x => x.classList.remove("active"));
       this.classList.add("active");
     });
   });
 
   function drawCam() {
-    var vid = document.getElementById("vidRaw");
-    var can = document.getElementById("camCan");
-    var ctx = can.getContext("2d");
-
+    var vid = document.getElementById("vidRaw"), can = document.getElementById("camCan"), ctx = can.getContext("2d");
     function loop(now) {
       if (!camStream) return;
       var t = now / 1000;
       ctx.save();
       if (camFacing === "user") { ctx.translate(can.width, 0); ctx.scale(-1, 1); }
-
       if (camFilter === "beauty") ctx.filter = "brightness(1.15) contrast(1.06) saturate(1.25)";
       else if (camFilter === "hd") ctx.filter = "brightness(1.1) contrast(1.28) saturate(1.18)";
       else if (camFilter === "warm") ctx.filter = "sepia(0.28) brightness(1.12) saturate(1.38)";
       else if (camFilter === "bw") ctx.filter = "grayscale(1) contrast(1.35)";
       else ctx.filter = "none";
-
       ctx.drawImage(vid, 0, 0, can.width, can.height);
       ctx.restore();
 
       ctx.save();
       if (camEffect === "sparkles") {
         ctx.font = "28px sans-serif";
-        for (var i = 0; i < 6; i++) {
-          ctx.fillText("✨", (Math.sin(t * 2 + i) * 0.4 + 0.5) * can.width, ((t * 80 + i * 80) % can.height));
-        }
+        for (var i = 0; i < 6; i++) ctx.fillText("✨", (Math.sin(t * 2 + i) * 0.4 + 0.5) * can.width, ((t * 80 + i * 80) % can.height));
       } else if (camEffect === "crown") {
-        ctx.font = "72px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("👑", can.width / 2, 110 + Math.sin(t * 4) * 5);
+        ctx.font = "72px sans-serif"; ctx.textAlign = "center"; ctx.fillText("👑", can.width / 2, 110 + Math.sin(t * 4) * 5);
       } else if (camEffect === "glasses") {
-        ctx.font = "84px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("😎", can.width / 2, 195);
+        ctx.font = "84px sans-serif"; ctx.textAlign = "center"; ctx.fillText("😎", can.width / 2, 195);
       } else if (camEffect === "hearts") {
         ctx.font = "28px sans-serif";
-        for (var k = 0; k < 5; k++) {
-          ctx.fillText("❤️", 40 + k * 65, can.height - ((t * 95 + k * 90) % can.height));
-        }
+        for (var k = 0; k < 5; k++) ctx.fillText("❤️", 40 + k * 65, can.height - ((t * 95 + k * 90) % can.height));
       }
       ctx.restore();
       camRaf = requestAnimationFrame(loop);
@@ -466,7 +604,7 @@
     camRaf = requestAnimationFrame(loop);
   }
 
-  document.getElementById("btnSnap").addEventListener("click", function() {
+  document.getElementById("btnSnap").addEventListener("click", () => {
     if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
     var url = document.getElementById("camCan").toDataURL("image/png");
     var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Photo 📸✨";
@@ -477,15 +615,12 @@
   document.getElementById("btnRec").addEventListener("click", function() {
     if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
     var btn = this;
-    if (isRecording && mediaRec) {
-      mediaRec.stop(); isRecording = false; btn.textContent = "🎥 Video Waraabi"; return;
-    }
+    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; btn.textContent = "🎥 Video Waraabi"; return; }
     var st = document.getElementById("camCan").captureStream(25);
-    camStream.getAudioTracks().forEach(function(tr) { st.addTrack(tr); });
-    mediaRec = new MediaRecorder(st);
-    recParts = [];
-    mediaRec.ondataavailable = function(e) { if (e.data.size > 0) recParts.push(e.data); };
-    mediaRec.onstop = function() {
+    camStream.getAudioTracks().forEach(tr => st.addTrack(tr));
+    mediaRec = new MediaRecorder(st); recParts = [];
+    mediaRec.ondataavailable = e => { if (e.data.size > 0) recParts.push(e.data); };
+    mediaRec.onstop = () => {
       var url = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
       var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Video 🎥✨";
       pushFeed('<video src="' + url + '" controls autoplay loop playsinline style="width:100%; border-radius:12px;"></video>', cap);
@@ -494,25 +629,21 @@
     mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Post";
   });
 
-  // BG EDITOR
-  document.getElementById("btnPickSub").addEventListener("click", function() { document.getElementById("inpSub").click(); });
-  document.getElementById("btnPickBg").addEventListener("click", function() { document.getElementById("inpBg").click(); });
-
-  document.getElementById("inpSub").addEventListener("change", function(e) {
+  document.getElementById("btnPickSub").addEventListener("click", () => document.getElementById("inpSub").click());
+  document.getElementById("btnPickBg").addEventListener("click", () => document.getElementById("inpBg").click());
+  document.getElementById("inpSub").addEventListener("change", e => {
     var f = e.target.files[0]; if (!f) return;
-    var im = new Image(); im.onload = function() { subPhoto = im; renderBg(); }; im.src = URL.createObjectURL(f);
+    var im = new Image(); im.onload = () => { subPhoto = im; renderBg(); }; im.src = URL.createObjectURL(f);
   });
-  document.getElementById("inpBg").addEventListener("change", function(e) {
+  document.getElementById("inpBg").addEventListener("change", e => {
     var f = e.target.files[0]; if (!f) return;
-    var im = new Image(); im.onload = function() { customBgPhoto = im; bgMode = "custom"; renderBg(); }; im.src = URL.createObjectURL(f);
+    var im = new Image(); im.onload = () => { customBgPhoto = im; bgMode = "custom"; renderBg(); }; im.src = URL.createObjectURL(f);
   });
-
-  document.querySelectorAll("#sceneRow .chip").forEach(function(ch) {
+  document.querySelectorAll("#sceneRow .chip").forEach(ch => {
     ch.addEventListener("click", function() {
       bgMode = this.getAttribute("data-s");
-      document.querySelectorAll("#sceneRow .chip").forEach(function(x) { x.classList.remove("active"); });
-      this.classList.add("active");
-      renderBg();
+      document.querySelectorAll("#sceneRow .chip").forEach(x => x.classList.remove("active"));
+      this.classList.add("active"); renderBg();
     });
   });
   document.getElementById("bgTxt").addEventListener("input", renderBg);
@@ -529,13 +660,11 @@
     else if (bgMode === "nature") { ctx.fillStyle = "#059669"; ctx.fillRect(0, 0, c.width, c.height); }
     else if (bgMode === "white") { ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 0, c.width, c.height); }
 
-    ctx.save();
-    ctx.filter = "brightness(1.1) contrast(1.12)";
+    ctx.save(); ctx.filter = "brightness(1.1) contrast(1.12)";
     if (bgMode !== "orig") {
       ctx.beginPath(); ctx.ellipse(c.width / 2, c.height / 2, c.width * 0.38, c.height * 0.42, 0, 0, Math.PI * 2); ctx.clip();
     }
-    ctx.drawImage(subPhoto, 0, 0, c.width, c.height);
-    ctx.restore();
+    ctx.drawImage(subPhoto, 0, 0, c.width, c.height); ctx.restore();
 
     var t = document.getElementById("bgTxt").value.trim();
     if (t) {
@@ -545,34 +674,26 @@
     }
   }
 
-  document.getElementById("btnPostBg").addEventListener("click", function() {
+  document.getElementById("btnPostBg").addEventListener("click", () => {
     if (!subPhoto) { alert("Jalqaba suuraa filadhu!"); return; }
     var url = document.getElementById("bgCan").toDataURL("image/png");
     pushFeed('<img src="' + url + '" style="width:100%; border-radius:12px;" />', document.getElementById("bgTxt").value.trim() || "VoxBridge Studio Photo 🖼️✨");
     goPage("pageHome");
   });
 
-  document.getElementById("btnSaveBg").addEventListener("click", function() {
+  document.getElementById("btnSaveBg").addEventListener("click", () => {
     if (!subPhoto) return;
-    var a = document.createElement("a"); a.download = "VoxBridge_Studio.png";
-    a.href = document.getElementById("bgCan").toDataURL("image/png"); a.click();
+    var a = document.createElement("a"); a.download = "VoxBridge_Studio.png"; a.href = document.getElementById("bgCan").toDataURL("image/png"); a.click();
   });
 
-  // AI VOICE
-  document.getElementById("btnSpeak").addEventListener("click", function() {
-    var t = document.getElementById("ttsBox").value.trim();
-    if (t) readOut(t);
+  document.getElementById("btnSpeak").addEventListener("click", () => {
+    var t = document.getElementById("ttsBox").value.trim(); if (t) readOut(t);
   });
-
-  document.getElementById("btnListen").addEventListener("click", function() {
+  document.getElementById("btnListen").addEventListener("click", () => {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { alert("Hin deeggaramu"); return; }
-    var r = new SR();
-    r.onresult = function(e) { document.getElementById("sttBox").value = e.results[0][0].transcript; };
-    r.start();
+    var r = new SR(); r.onresult = e => { document.getElementById("sttBox").value = e.results[0][0].transcript; }; r.start();
   });
-
-  syncWallet();
 </script>
 </body>
 </html>
