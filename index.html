@@ -12,18 +12,19 @@
       background: #090d16; display: flex; flex-direction: column; padding-bottom: 74px;
     }
 
-    /* TOP BAR */
+    /* TOP BAR WITH GLOBAL BACK */
     .top {
       position: sticky; top: 0; z-index: 50;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      padding: 10px 12px; background: #0f172a; border-bottom: 1px solid #1e293b; gap: 6px;
     }
-    .brand { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #fe2c55; box-shadow: -3px 0 0 #25f4ee; }
-    .wallet-row { display: flex; gap: 5px; align-items: center; }
+    .top-left { display: flex; align-items: center; gap: 6px; }
+    .brand { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #fe2c55; box-shadow: -3px 0 0 #25f4ee; }
+    .wallet-row { display: flex; gap: 4px; align-items: center; }
     .pill {
       background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 6px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
+      padding: 6px 8px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
     /* PAGES & BACK BAR */
@@ -35,13 +36,13 @@
     }
     .back-btn {
       background: #1e293b; border: 1px solid #334155; color: #25f4ee;
-      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
     /* HERO & FEED CARDS */
     .hero {
       background: linear-gradient(145deg, #1e1b4b, #0f172a);
-      border: 1px solid #312e81; border-radius: 18px; padding: 18px 14px;
+      border: 1px solid #312e81; border-radius: 18px; padding: 16px 14px;
       text-align: center; display: flex; flex-direction: column; gap: 10px;
     }
     .card {
@@ -80,18 +81,25 @@
     }
     textarea { min-height: 75px; }
 
-    /* FEED ACTIONS */
+    /* FEED ACTIONS (2 CLEAN ROWS) */
     .feed-actions {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-top: 4px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding-top: 4px;
+    }
+    .feed-actions-2 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
     }
     .act-btn {
-      flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 8px 6px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
+      background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .act-btn.liked { background: #fe2c55; border-color: #fe2c55; }
+    .act-btn.report-btn { color: #fca5a5; border-color: #7f1d1d; }
     .comment-box {
       background: #0b101b; border-radius: 10px; padding: 8px; font-size: 12px; color: #cbd5e1;
       display: flex; flex-direction: column; gap: 4px;
+    }
+    .repost-tag {
+      font-size: 11px; color: #10b981; font-weight: 800; background: #10b98118;
+      padding: 4px 8px; border-radius: 8px; display: inline-block; width: fit-content;
     }
 
     /* FIXED BOTTOM NAV */
@@ -131,9 +139,12 @@
 <body>
 
 <div class="app">
-  <!-- TOP BAR -->
+  <!-- TOP BAR WITH GLOBAL BACK BUTTON -->
   <div class="top">
-    <div class="brand"><span class="dot"></span> VoxBridge <small style="color:#25f4ee;font-size:10px;">GLOBAL</small></div>
+    <div class="top-left">
+      <button type="button" class="back-btn" id="btnGlobalBack" onclick="goBack()">⬅️ Back</button>
+      <div class="brand"><span class="dot"></span> VoxBridge</div>
+    </div>
     <div class="wallet-row">
       <button type="button" class="pill" id="btnOpenCoins">🪙 <span id="coinVal">0</span></button>
       <button type="button" class="pill" id="btnOpenCash">💎 <span id="diaVal">0</span></button>
@@ -146,7 +157,7 @@
     <div class="hero">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:11px; background:#25f4ee22; color:#25f4ee; padding:4px 10px; border-radius:20px; font-weight:800;">🌍 Global Live Feed</span>
-        <button type="button" class="pill" onclick="shareApp()">🔗 Share App</button>
+        <button type="button" class="pill" onclick="copyAppLink()">🔗 Copy Link</button>
       </div>
       <h2>VoxBridge Studio</h2>
       <p id="welcomeUser" style="font-size:13px; color:#25f4ee; font-weight:700;">
@@ -170,7 +181,7 @@
   <!-- 2. CAMERA PAGE -->
   <div id="pageCam" class="page">
     <div class="page-header">
-      <button type="button" class="back-btn" onclick="goPage('pageHome')">⬅️ Back</button>
+      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
       <strong>📹 VoxBridge Pro Camera</strong>
       <button type="button" class="back-btn" id="btnFlip">🔄 Flip</button>
     </div>
@@ -213,7 +224,7 @@
   <!-- 3. BG EDIT PAGE -->
   <div id="pageBg" class="page">
     <div class="page-header">
-      <button type="button" class="back-btn" onclick="goPage('pageHome')">⬅️ Back</button>
+      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
       <strong>🖼️ Photo BG Editor</strong>
       <span style="width:45px;"></span>
     </div>
@@ -250,7 +261,7 @@
   <!-- 4. AI VOICE PAGE -->
   <div id="pageVoice" class="page">
     <div class="page-header">
-      <button type="button" class="back-btn" onclick="goPage('pageHome')">⬅️ Back</button>
+      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
       <strong>🎙️ VoxBridge AI Voice</strong>
       <span style="width:45px;"></span>
     </div>
@@ -310,7 +321,7 @@
   </div>
 </div>
 
-<!-- COINS MODAL (WITH USER'S TELEBIRR & CBE) -->
+<!-- COINS MODAL (TELEBIRR & CBE) -->
 <div class="modal" id="coinModal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -371,6 +382,7 @@
   let coins = 0;
   let diamonds = 0;
   let giftRecipientUid = null;
+  let cachedPosts = {};
 
   window.syncWallet = function() {
     document.getElementById("coinVal").textContent = coins;
@@ -417,11 +429,12 @@
   });
 
   // REAL-TIME GLOBAL FEED LISTENER
-  const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(25));
+  const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
   onSnapshot(postsQuery, (snapshot) => {
     const list = document.getElementById("feedList");
     const status = document.getElementById("feedStatus");
     list.innerHTML = "";
+    cachedPosts = {};
     status.textContent = snapshot.size + " Maxxansaalee";
 
     if (snapshot.empty) {
@@ -432,13 +445,12 @@
     snapshot.forEach((docSnap) => {
       const p = docSnap.data();
       const pid = docSnap.id;
+      cachedPosts[pid] = p;
       const div = document.createElement("div");
       div.className = "card";
 
-      let mediaHtml = "";
-      if (p.imageData) {
-        mediaHtml = '<img src="' + p.imageData + '" style="width:100%; border-radius:12px;" />';
-      }
+      let repostBanner = p.repostedFrom ? '<div class="repost-tag">🔁 Reposted from @' + p.repostedFrom + '</div>' : '';
+      let mediaHtml = p.imageData ? '<img src="' + p.imageData + '" style="width:100%; border-radius:12px;" />' : '';
 
       let commentsHtml = "";
       if (p.comments && p.comments.length > 0) {
@@ -449,6 +461,7 @@
 
       const safeCap = (p.caption || "").replace(/'/g, "");
       div.innerHTML =
+        repostBanner +
         '<div style="display:flex; justify-content:space-between; align-items:center;">' +
           '<span style="font-weight:800; color:#25f4ee;">@' + (p.authorName || "Creator") + '</span>' +
           '<small style="color:#64748b; font-size:10px;">🌍 Global</small>' +
@@ -461,6 +474,11 @@
           '<button type="button" class="act-btn" onclick="commentGlobalPost(\'' + pid + '\')">💬 Yaada</button>' +
           '<button type="button" class="act-btn" onclick="readOut(\'' + safeCap + '\')">🗣️ Dubbisi</button>' +
           '<button type="button" class="act-btn" onclick="openGiftBox(\'' + (p.authorName || "Creator") + '\', \'' + (p.authorUid || "") + '\')">🎁 Gift</button>' +
+        '</div>' +
+        '<div class="feed-actions-2">' +
+          '<button type="button" class="act-btn" onclick="repostGlobalPost(\'' + pid + '\')">🔁 Repost (' + (p.reposts || 0) + ')</button>' +
+          '<button type="button" class="act-btn" onclick="copyPostLink(\'' + pid + '\')">🔗 Copy Link</button>' +
+          '<button type="button" class="act-btn report-btn" onclick="reportGlobalPost(\'' + pid + '\')">🚩 Report</button>' +
         '</div>';
       list.appendChild(div);
     });
@@ -480,6 +498,7 @@
         imageData: imageDataUrl || "",
         caption: caption,
         likes: 1,
+        reposts: 0,
         comments: [],
         createdAt: serverTimestamp()
       });
@@ -500,6 +519,53 @@
     await updateDoc(doc(db, "posts", pid), {
       comments: arrayUnion({ user: userName, text: txt.trim() })
     });
+  };
+
+  // REPOST TO GLOBAL FEED
+  window.repostGlobalPost = async function(pid) {
+    if (!currentUser) { document.getElementById("authModal").classList.add("open"); return; }
+    const orig = cachedPosts[pid];
+    if (!orig) return;
+    await updateDoc(doc(db, "posts", pid), { reposts: increment(1) });
+    await addDoc(collection(db, "posts"), {
+      authorUid: currentUser.uid,
+      authorName: userName,
+      repostedFrom: orig.authorName || "Creator",
+      imageData: orig.imageData || "",
+      caption: orig.caption || "",
+      likes: 1,
+      reposts: 0,
+      comments: [],
+      createdAt: serverTimestamp()
+    });
+    alert("🔁 Maxxansi kun fuula kee irratti irra deebi'amee maxxanfameera (Reposted)!");
+  };
+
+  // COPY POST LINK
+  window.copyPostLink = function(pid) {
+    const shareUrl = window.location.origin + window.location.pathname + "?post=" + pid;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert("🔗 Linkiin maxxansa kanaa copy ta'eera:\n" + shareUrl);
+      }).catch(() => {
+        prompt("Linkii kana Copy godhi:", shareUrl);
+      });
+    } else {
+      prompt("Linkii kana Copy godhi:", shareUrl);
+    }
+  };
+
+  // REPORT POST TO FIRESTORE
+  window.reportGlobalPost = async function(pid) {
+    const reason = prompt("Sababa gabaasa (Report) barreessi (Fkn: Seera cabsa, Sobaa dha, kkf):");
+    if (!reason || !reason.trim()) return;
+    await addDoc(collection(db, "reports"), {
+      postId: pid,
+      reportedBy: currentUser ? currentUser.email : "Guest",
+      reason: reason.trim(),
+      createdAt: serverTimestamp()
+    });
+    alert("🚩 Gabaasni kee ergameera! Bulchiinsi VoxBridge qoratee tarkaanfii ni fudhata.");
   };
 
   // SIGN UP / LOGIN / LOGOUT
@@ -533,7 +599,7 @@
     closeModals();
   });
 
-  // GIFT TO CREATOR (CREDITS CREATOR IN FIRESTORE)
+  // GIFT TO CREATOR
   window.openGiftBox = function(name, uid) {
     document.getElementById("giftTarget").textContent = name;
     giftRecipientUid = uid || null;
@@ -562,14 +628,9 @@
     const refId = prompt("Erga gara Telebirr (0930787179) ykn CBE (1000492772503) ergitee booda lakkoofsa mirkaneessaa (Transaction ID) galchi:");
     if (!refId) return;
     await addDoc(collection(db, "coin_orders"), {
-      uid: currentUser.uid,
-      email: currentUser.email,
-      name: userName,
-      coinsRequested: amount,
-      price,
-      transactionRef: refId,
-      status: "pending",
-      createdAt: serverTimestamp()
+      uid: currentUser.uid, email: currentUser.email, name: userName,
+      coinsRequested: amount, price, transactionRef: refId,
+      status: "pending", createdAt: serverTimestamp()
     });
     closeModals();
     alert("✅ Gaaffiin kee ergameera! Akkuma mirkanaa'een Coins " + amount + " akkaawuntii keetti ni dabalama.");
@@ -599,19 +660,39 @@
   });
 </script>
 
-<!-- UI, CAMERA, BG EDIT & VOICE ENGINE -->
+<!-- UI, NAVIGATION HISTORY (BACK), CAMERA, BG EDIT & VOICE ENGINE -->
 <script>
+  var pageHistory = ["pageHome"];
   var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
   var mediaRec = null, recParts = [], isRecording = false;
   var subPhoto = null, customBgPhoto = null, bgMode = "orig";
 
-  function goPage(pageId) {
+  function goPage(pageId, skipHistory) {
+    if (!skipHistory && pageHistory[pageHistory.length - 1] !== pageId) {
+      pageHistory.push(pageId);
+    }
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.getElementById(pageId).classList.add("active");
     document.querySelectorAll(".nav-item").forEach(n => {
       n.classList.toggle("active", n.getAttribute("data-go") === pageId);
     });
     window.scrollTo(0, 0);
+  }
+
+  function goBack() {
+    if (document.querySelector(".modal.open")) {
+      closeModals();
+      return;
+    }
+    if (pageHistory.length > 1) {
+      pageHistory.pop();
+      var prev = pageHistory[pageHistory.length - 1];
+      goPage(prev, true);
+    } else if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      goPage("pageHome", true);
+    }
   }
 
   document.querySelectorAll(".nav-item[data-go]").forEach(btn => {
@@ -632,13 +713,14 @@
   document.getElementById("btnOpenCash").addEventListener("click", () => { if(window.syncWallet) syncWallet(); document.getElementById("cashModal").classList.add("open"); });
   document.getElementById("navCash").addEventListener("click", () => { if(window.syncWallet) syncWallet(); document.getElementById("cashModal").classList.add("open"); });
 
-  function shareApp() {
-    var url = window.location.href;
-    if (navigator.share) {
-      navigator.share({ title: "VoxBridge Studio", text: "Appii haaraa VoxBridge Studio irratti na hordofaa!", url: url });
+  function copyAppLink() {
+    var url = window.location.origin + window.location.pathname;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        alert("🔗 Linkiin appichaa copy ta'eera:\n" + url);
+      }).catch(() => prompt("Linkii appichaa Copy godhi:", url));
     } else {
-      navigator.clipboard.writeText(url);
-      alert("🔗 Linkiin appichaa copy ta'eera: " + url);
+      prompt("Linkii appichaa Copy godhi:", url);
     }
   }
 
@@ -718,7 +800,6 @@
     camRaf = requestAnimationFrame(loop);
   }
 
-  // COMPRESSED JPEG FOR FAST GLOBAL CLOUD UPLOAD
   document.getElementById("btnSnap").addEventListener("click", () => {
     if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
     var url = document.getElementById("camCan").toDataURL("image/jpeg", 0.65);
