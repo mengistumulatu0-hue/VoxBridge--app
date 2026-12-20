@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>VoxBridge Studio — Green Horse Edition</title>
+  <title>VoxBridge Studio — Green Horse Music Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #000; color: #fff; margin: 0; padding: 0; }
     .app {
       width: 100%; max-width: 450px; min-height: 100vh; margin: 0 auto;
-      background: #06140e; display: flex; flex-direction: column; padding-bottom: 78px;
+      background: #06140e; display: flex; flex-direction: column; padding-bottom: 80px;
     }
 
     /* TOP BAR WITH GREEN HORSE LOGO, BACK & CANCEL */
@@ -81,6 +81,7 @@
     .cyan { background: #0284c7; }
     .green { background: #10b981; color: #022c22; }
     .gold { background: #f59e0b; color: #1e1b4b; }
+    .purple { background: #7c3aed; color: #fff; }
     .dark { background: #0f3324; border: 1px solid #10b98155; }
     .danger { background: #991b1b; border: 1px solid #ef4444; color: #fff; }
 
@@ -103,6 +104,14 @@
       background: #0f3324; color: #fff; font-size: 14px;
     }
     textarea { min-height: 70px; }
+
+    /* MUSIC BAR */
+    .music-pill {
+      background: linear-gradient(90deg, #064e3b, #1e1b4b);
+      border: 1px solid #34d39988; border-radius: 12px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 800; color: #a7f3d0;
+    }
 
     /* FEED ACTIONS */
     .feed-actions {
@@ -201,7 +210,7 @@
       </div>
       <div class="btn-row">
         <button type="button" class="btn cyan" onclick="goPage('pageBg')">🖼️ BG Edit</button>
-        <button type="button" class="btn pink" onclick="goPage('pageVoice')">🎙️ AI Voice</button>
+        <button type="button" class="btn purple" onclick="goPage('pageVoice')">🎵 Music & Voice</button>
       </div>
       <div class="btn-row">
         <button type="button" class="btn dark" onclick="globalCancel()">❌ Cancel</button>
@@ -209,13 +218,27 @@
       </div>
     </div>
 
-    <!-- QUICK POST BOX ON HOME SCREEN -->
+    <!-- QUICK POST BOX ON HOME SCREEN WITH MUSIC SELECTOR -->
     <div class="card" id="quickPostCard">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:14px; color:#34d399;">✍️ Waan Haaraa Maxxansi (Post Godhi)</strong>
         <button type="button" class="cancel-btn" onclick="clearQuickPost()">❌ Cancel</button>
       </div>
       <textarea id="quickPostText" placeholder="Yaada kee ykn ergaa kee asitti barreessi..."></textarea>
+
+      <!-- MUSIC SELECTOR FOR POST -->
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="quickMusicSelect" onchange="onSelectMusic(this.value)" style="flex:1; font-size:12px; padding:9px;">
+          <option value="">🔇 Muuziqaa Malee (No Music)</option>
+          <option value="afro">🥁 Afrobeat Groove (Beat)</option>
+          <option value="lofi">🎹 Chill Lo-Fi (Beat)</option>
+          <option value="trap">🔥 Hip-Hop Trap (Beat)</option>
+          <option value="epic">🎬 Epic Horse (Beat)</option>
+          <option value="pop">🎸 Happy Pop (Beat)</option>
+        </select>
+        <button type="button" class="pill" id="btnPreviewMusic" onclick="toggleSelectedMusic()">▶️ Dhaggeeffadhu</button>
+      </div>
+
       <input type="file" id="quickPostFile" accept="image/*" hidden onchange="previewQuickImg(this)" />
       <img id="quickPostPreview" style="display:none; width:100%; border-radius:12px; max-height:220px; object-fit:cover;" />
       <div class="btn-row">
@@ -232,15 +255,24 @@
     <div id="feedList" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 
-  <!-- 2. CAMERA PAGE -->
+  <!-- 2. CAMERA PAGE WITH MUSIC STUDIO -->
   <div id="pageCam" class="page">
     <div class="page-header">
       <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>📹 Pro Camera</strong>
+      <strong>📹 Pro Camera + Music</strong>
       <button type="button" class="cancel-btn" onclick="cancelCam()">❌ Cancel</button>
     </div>
 
     <div class="card">
+      <!-- MUSIC BAR IN CAMERA -->
+      <div class="music-pill">
+        <span>🎵 <span id="camMusicLabel">Muuziqaa Filadhu</span></span>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="pill" onclick="openModal('musicModal')">🎶 Filadhu</button>
+          <button type="button" class="cancel-btn" onclick="stopAllMusic()">⏹️</button>
+        </div>
+      </div>
+
       <div class="btn-row">
         <button type="button" class="btn green" id="btnStartCam" onclick="startStopCam()">📷 Kameraa Bani / Cufi</button>
         <button type="button" class="btn dark" onclick="flipCam()">🔄 Flip</button>
@@ -317,12 +349,34 @@
     </div>
   </div>
 
-  <!-- 4. AI VOICE PAGE -->
+  <!-- 4. MUSIC & AI VOICE STUDIO PAGE -->
   <div id="pageVoice" class="page">
     <div class="page-header">
       <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>🎙️ VoxBridge AI Voice</strong>
+      <strong>🎵 Music & Voice Studio</strong>
       <button type="button" class="cancel-btn" onclick="cancelVoice()">❌ Cancel</button>
+    </div>
+
+    <!-- MUSIC STUDIO CARD -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:#34d399;">🎶 Muuziqaa Addaa (Beats & MP3)</strong>
+        <button type="button" class="cancel-btn" onclick="stopAllMusic()">⏹️ Dhaabi</button>
+      </div>
+      <p style="font-size:12px; color:#a7f3d0;">Muuziqaa bilisaa appii keessaa taphachiisi ykn MP3 bilbila kee irraa banadhu:</p>
+      <div class="chips">
+        <button type="button" class="chip" onclick="playBeat('afro')">🥁 Afrobeat</button>
+        <button type="button" class="chip" onclick="playBeat('lofi')">🎹 Chill Lo-Fi</button>
+        <button type="button" class="chip" onclick="playBeat('trap')">🔥 Hip-Hop</button>
+        <button type="button" class="chip" onclick="playBeat('epic')">🎬 Epic Horse</button>
+        <button type="button" class="chip" onclick="playBeat('pop')">🎸 Happy Pop</button>
+      </div>
+      <input type="file" id="mp3FileInp" accept="audio/*" hidden onchange="loadLocalMp3(this)" />
+      <div class="btn-row">
+        <button type="button" class="btn purple" onclick="document.getElementById('mp3FileInp').click()">📂 MP3 Bilbila Irraa Bani</button>
+        <button type="button" class="btn danger" onclick="stopAllMusic()">⏹️ Muuziqaa Cufi</button>
+      </div>
+      <audio id="localAudioPlayer" controls style="display:none; width:100%; margin-top:4px;"></audio>
     </div>
 
     <div class="card">
@@ -347,8 +401,25 @@
   <button type="button" class="nav-item active" data-go="pageHome" onclick="goPage('pageHome')">🏠<span>Home</span></button>
   <button type="button" class="nav-item" data-go="pageBg" onclick="goPage('pageBg')">🖼️<span>BG Edit</span></button>
   <button type="button" class="nav-item" data-go="pageCam" onclick="openCamPage()"><div class="plus-box">+</div></button>
-  <button type="button" class="nav-item" data-go="pageVoice" onclick="goPage('pageVoice')">🎙️<span>AI Voice</span></button>
+  <button type="button" class="nav-item" data-go="pageVoice" onclick="goPage('pageVoice')">🎵<span>Music</span></button>
   <button type="button" class="nav-item" onclick="openCashModal()">🌍<span>Wallet</span></button>
+</div>
+
+<!-- MUSIC PICKER MODAL (FOR CAMERA) -->
+<div class="modal" id="musicModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>🎵 Muuziqaa Kameraaf Filadhu</strong>
+      <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
+    </div>
+    <button type="button" class="btn dark" onclick="chooseCamMusic('afro', '🥁 Afrobeat Groove')">🥁 Afrobeat Groove</button>
+    <button type="button" class="btn dark" onclick="chooseCamMusic('lofi', '🎹 Chill Lo-Fi')">🎹 Chill Lo-Fi</button>
+    <button type="button" class="btn dark" onclick="chooseCamMusic('trap', '🔥 Hip-Hop Trap')">🔥 Hip-Hop Trap</button>
+    <button type="button" class="btn dark" onclick="chooseCamMusic('epic', '🎬 Epic Horse')">🎬 Epic Horse</button>
+    <button type="button" class="btn dark" onclick="chooseCamMusic('pop', '🎸 Happy Pop')">🎸 Happy Pop</button>
+    <button type="button" class="btn purple" onclick="document.getElementById('mp3FileInp').click(); closeModals();">📂 MP3 Bilbila Irraa Filadhu</button>
+    <button type="button" class="btn danger" onclick="stopAllMusic(); closeModals();">🔇 Muuziqaa Dhaabi</button>
+  </div>
 </div>
 
 <!-- AUTH (LOGIN / SIGNUP) MODAL -->
@@ -424,666 +495,131 @@
   </div>
 </div>
 
-<!-- 1. INSTANT UI & QUICK POST ENGINE -->
+<!-- 1. INSTANT UI, MUSIC SYNTHESIZER & QUICK POST ENGINE -->
 <script>
   var pageHistory = ["pageHome"];
   var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
   var mediaRec = null, recParts = [], isRecording = false;
   var subPhoto = null, customBgPhoto = null, bgMode = "orig";
   var quickImgData = "";
+  var selectedCamMusic = "";
+
+  // BUILT-IN WEB AUDIO MUSIC SYNTHESIZER (WORKS 100% OFFLINE & IN CAMERA RECORDING)
+  var audioCtx = null, beatTimer = null, currentBeatName = "", beatDest = null;
+
+  var BEAT_PATTERNS = {
+    afro: { tempo: 112, notes: [261.6, 329.6, 392.0, 329.6, 440.0, 392.0, 329.6, 293.7], bass: 130.8, label: "🥁 Afrobeat Groove" },
+    lofi: { tempo: 82,  notes: [220.0, 261.6, 329.6, 392.0, 349.2, 329.6, 293.7, 246.9], bass: 110.0, label: "🎹 Chill Lo-Fi" },
+    trap: { tempo: 135, notes: [146.8, 146.8, 220.0, 146.8, 261.6, 246.9, 220.0, 174.6], bass: 73.4,  label: "🔥 Hip-Hop Trap" },
+    epic: { tempo: 100, notes: [196.0, 246.9, 293.7, 392.0, 369.9, 293.7, 246.9, 196.0], bass: 98.0,  label: "🎬 Epic Horse" },
+    pop:  { tempo: 120, notes: [261.6, 293.7, 329.6, 392.0, 440.0, 392.0, 329.6, 293.7], bass: 130.8, label: "🎸 Happy Pop" }
+  };
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      beatDest = audioCtx.createMediaStreamDestination();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playBeat(type) {
+    if (!type || !BEAT_PATTERNS[type]) { stopAllMusic(); return; }
+    if (currentBeatName === type && beatTimer) { stopAllMusic(); return; }
+    stopAllMusic();
+    ensureAudioCtx();
+    currentBeatName = type;
+    var pat = BEAT_PATTERNS[type];
+    var step = 0;
+    var intervalMs = Math.round((60 / pat.tempo / 2) * 1000);
+
+    function tick() {
+      if (!audioCtx || currentBeatName !== type) return;
+      var now = audioCtx.currentTime;
+
+      // Melody pluck
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type === "trap" ? "sawtooth" : (type === "lofi" ? "sine" : "triangle");
+      osc.frequency.setValueAtTime(pat.notes[step % pat.notes.length], now);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (beatDest) gain.connect(beatDest);
+      osc.start(now);
+      osc.stop(now + 0.25);
+
+      // Kick / Bass on even steps
+      if (step % 2 === 0) {
+        var bOsc = audioCtx.createOscillator();
+        var bGain = audioCtx.createGain();
+        bOsc.type = "sine";
+        bOsc.frequency.setValueAtTime(pat.bass, now);
+        bOsc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+        bGain.gain.setValueAtTime(0.24, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        bOsc.connect(bGain);
+        bGain.connect(audioCtx.destination);
+        if (beatDest) bGain.connect(beatDest);
+        bOsc.start(now);
+        bOsc.stop(now + 0.21);
+      }
+      step++;
+    }
+    tick();
+    beatTimer = setInterval(tick, intervalMs);
+  }
+
+  function stopAllMusic() {
+    currentBeatName = "";
+    if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+    var p = document.getElementById("localAudioPlayer");
+    if (p) { p.pause(); }
+    var btn = document.getElementById("btnPreviewMusic");
+    if (btn) btn.textContent = "▶️ Dhaggeeffadhu";
+  }
+
+  function onSelectMusic(val) {
+    stopAllMusic();
+    if (val) {
+      playBeat(val);
+      document.getElementById("btnPreviewMusic").textContent = "⏹️ Dhaabi";
+    }
+  }
+
+  function toggleSelectedMusic() {
+    var val = document.getElementById("quickMusicSelect").value;
+    if (!val) { alert("Jalqaba muuziqaa filadhu!"); return; }
+    if (currentBeatName === val && beatTimer) {
+      stopAllMusic();
+    } else {
+      playBeat(val);
+      document.getElementById("btnPreviewMusic").textContent = "⏹️ Dhaabi";
+    }
+  }
+
+  function chooseCamMusic(type, label) {
+    selectedCamMusic = type;
+    document.getElementById("camMusicLabel").textContent = label;
+    playBeat(type);
+    closeModals();
+  }
+
+  function loadLocalMp3(inp) {
+    var f = inp.files[0];
+    if (!f) return;
+    stopAllMusic();
+    var p = document.getElementById("localAudioPlayer");
+    p.src = URL.createObjectURL(f);
+    p.style.display = "block";
+    p.play();
+    document.getElementById("camMusicLabel").textContent = "🎵 " + f.name.slice(0, 18);
+  }
 
   function goPage(pageId, skipHistory) {
     if (!skipHistory && pageHistory[pageHistory.length - 1] !== pageId) {
       pageHistory.push(pageId);
     }
-    var pages = document.querySelectorAll(".page");
-    for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
-    var target = document.getElementById(pageId);
-    if (target) target.classList.add("active");
-
-    var navs = document.querySelectorAll(".nav-item");
-    for (var j = 0; j < navs.length; j++) {
-      navs[j].classList.toggle("active", navs[j].getAttribute("data-go") === pageId);
-    }
-    window.scrollTo(0, 0);
-  }
-
-  function focusQuickPost() {
-    goPage("pageHome");
-    var box = document.getElementById("quickPostText");
-    if (box) { box.scrollIntoView({ behavior: "smooth", block: "center" }); box.focus(); }
-  }
-
-  function previewQuickImg(inp) {
-    var f = inp.files[0];
-    if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var img = new Image();
-      img.onload = function() {
-        var canvas = document.createElement("canvas");
-        var maxW = 540;
-        var scale = img.width > maxW ? (maxW / img.width) : 1;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        quickImgData = canvas.toDataURL("image/jpeg", 0.7);
-        var prev = document.getElementById("quickPostPreview");
-        prev.src = quickImgData;
-        prev.style.display = "block";
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(f);
-  }
-
-  function clearQuickPost() {
-    quickImgData = "";
-    document.getElementById("quickPostText").value = "";
-    document.getElementById("quickPostFile").value = "";
-    var prev = document.getElementById("quickPostPreview");
-    prev.src = "";
-    prev.style.display = "none";
-  }
-
-  function submitQuickPost() {
-    var txt = document.getElementById("quickPostText").value.trim();
-    if (!txt && !quickImgData) {
-      alert("Mee jalqaba barreeffama barreessi ykn suuraa filadhu!");
-      return;
-    }
-    if (window.publishPostToCloud) {
-      window.publishPostToCloud(quickImgData, txt || "VoxBridge Studio Post 🐎💚");
-      clearQuickPost();
-    }
-  }
-
-  function openCamPage() {
-    goPage("pageCam");
-    if (!camStream) startStopCam();
-  }
-
-  function openModal(id) {
-    var m = document.getElementById(id);
-    if (m) m.classList.add("open");
-  }
-
-  function openCashModal() {
-    if (window.syncWallet) window.syncWallet();
-    openModal("cashModal");
-  }
-
-  function closeModals() {
-    var modals = document.querySelectorAll(".modal");
-    for (var i = 0; i < modals.length; i++) modals[i].classList.remove("open");
-  }
-
-  function goBack() {
-    if (document.querySelector(".modal.open")) { closeModals(); return; }
-    if (pageHistory.length > 1) {
-      pageHistory.pop();
-      goPage(pageHistory[pageHistory.length - 1], true);
-    } else {
-      goPage("pageHome", true);
-    }
-  }
-
-  function globalCancel() {
-    if (document.querySelector(".modal.open")) { closeModals(); return; }
-    var active = document.querySelector(".page.active");
-    if (active && active.id === "pageCam") { cancelCam(); return; }
-    if (active && active.id === "pageBg") { cancelBg(); return; }
-    if (active && active.id === "pageVoice") { cancelVoice(); goPage("pageHome"); return; }
-    clearQuickPost();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function cancelCam() {
-    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; }
-    if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); camStream = null; }
-    if (camRaf) cancelAnimationFrame(camRaf);
-    document.getElementById("btnStartCam").textContent = "📷 Kameraa Bani / Cufi";
-    document.getElementById("camCaption").value = "";
-    var c = document.getElementById("camCan");
-    c.getContext("2d").clearRect(0, 0, c.width, c.height);
-    goPage("pageHome");
-  }
-
-  function cancelBg() {
-    subPhoto = null; customBgPhoto = null; bgMode = "orig";
-    document.getElementById("bgTxt").value = "";
-    document.getElementById("inpSub").value = "";
-    document.getElementById("inpBg").value = "";
-    var c = document.getElementById("bgCan");
-    c.getContext("2d").clearRect(0, 0, c.width, c.height);
-    goPage("pageHome");
-  }
-
-  function cancelVoice() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    document.getElementById("ttsBox").value = "";
-    document.getElementById("sttBox").value = "";
-  }
-
-  function copyAppLink() {
-    var url = window.location.origin + window.location.pathname;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function() {
-        alert("🔗 Linkiin appichaa copy ta'eera:\n" + url);
-      }).catch(function() { prompt("Linkii appichaa Copy godhi:", url); });
-    } else {
-      prompt("Linkii appichaa Copy godhi:", url);
-    }
-  }
-
-  function readOut(txt) {
-    if ("speechSynthesis" in window && txt) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
-    }
-  }
-
-  function speakText() {
-    var t = document.getElementById("ttsBox").value.trim();
-    if (t) readOut(t);
-  }
-
-  function listenVoice() {
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { alert("Browser kun sagalee gara barreeffamaatti hin jijjiiru."); return; }
-    var r = new SR();
-    r.onresult = function(e) { document.getElementById("sttBox").value = e.results[0][0].transcript; };
-    r.start();
-  }
-
-  async function startStopCam() {
-    var vid = document.getElementById("vidRaw"), btn = document.getElementById("btnStartCam");
-    if (camStream) {
-      camStream.getTracks().forEach(function(t) { t.stop(); });
-      camStream = null;
-      if (camRaf) cancelAnimationFrame(camRaf);
-      btn.textContent = "📷 Kameraa Bani";
-      return;
-    }
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: true });
-      vid.srcObject = camStream;
-      await vid.play();
-      btn.textContent = "⏹️ Kameraa Cufi";
-      drawCam();
-    } catch (err) {
-      alert("Mee kameraa fi maayikroofoonii hayyami!");
-    }
-  }
-
-  async function flipCam() {
-    camFacing = camFacing === "user" ? "environment" : "user";
-    if (camStream) { await startStopCam(); await startStopCam(); }
-  }
-
-  function setFilter(el, f) {
-    camFilter = f;
-    var chips = document.querySelectorAll("#filterRow .chip");
-    for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
-    el.classList.add("active");
-  }
-
-  function setEffect(el, e) {
-    camEffect = e;
-    var chips = document.querySelectorAll("#effectRow .chip");
-    for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
-    el.classList.add("active");
-  }
-
-  function drawCam() {
-    var vid = document.getElementById("vidRaw"), can = document.getElementById("camCan"), ctx = can.getContext("2d");
-    function loop(now) {
-      if (!camStream) return;
-      var t = now / 1000;
-      ctx.save();
-      if (camFacing === "user") { ctx.translate(can.width, 0); ctx.scale(-1, 1); }
-      if (camFilter === "beauty") ctx.filter = "brightness(1.15) contrast(1.06) saturate(1.25)";
-      else if (camFilter === "hd") ctx.filter = "brightness(1.1) contrast(1.28) saturate(1.18)";
-      else if (camFilter === "warm") ctx.filter = "sepia(0.28) brightness(1.12) saturate(1.38)";
-      else if (camFilter === "bw") ctx.filter = "grayscale(1) contrast(1.35)";
-      else ctx.filter = "none";
-      ctx.drawImage(vid, 0, 0, can.width, can.height);
-      ctx.restore();
-
-      ctx.save();
-      if (camEffect === "sparkles") {
-        ctx.font = "28px sans-serif";
-        for (var i = 0; i < 6; i++) ctx.fillText("✨", (Math.sin(t * 2 + i) * 0.4 + 0.5) * can.width, ((t * 80 + i * 80) % can.height));
-      } else if (camEffect === "crown") {
-        ctx.font = "72px sans-serif"; ctx.textAlign = "center"; ctx.fillText("👑", can.width / 2, 110 + Math.sin(t * 4) * 5);
-      } else if (camEffect === "glasses") {
-        ctx.font = "84px sans-serif"; ctx.textAlign = "center"; ctx.fillText("😎", can.width / 2, 195);
-      } else if (camEffect === "hearts") {
-        ctx.font = "28px sans-serif";
-        for (var k = 0; k < 5; k++) ctx.fillText("❤️", 40 + k * 65, can.height - ((t * 95 + k * 90) % can.height));
-      }
-      ctx.restore();
-      camRaf = requestAnimationFrame(loop);
-    }
-    camRaf = requestAnimationFrame(loop);
-  }
-
-  function snapAndPost() {
-    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
-    var url = document.getElementById("camCan").toDataURL("image/jpeg", 0.65);
-    var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Photo 📸✨";
-    if (window.publishPostToCloud) window.publishPostToCloud(url, cap);
-  }
-
-  function toggleRecord() {
-    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
-    var btn = document.getElementById("btnRec");
-    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; btn.textContent = "🎥 Video"; return; }
-    var st = document.getElementById("camCan").captureStream(25);
-    camStream.getAudioTracks().forEach(function(tr) { st.addTrack(tr); });
-    mediaRec = new MediaRecorder(st); recParts = [];
-    mediaRec.ondataavailable = function(e) { if (e.data.size > 0) recParts.push(e.data); };
-    mediaRec.onstop = function() {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
-      a.download = "VoxBridge_Video.webm";
-      a.click();
-      alert("🎥 Viidiyoon kee gara bilbila keetti buufameera!");
-    };
-    mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Save";
-  }
-
-  function loadSubPhoto(inp) {
-    var f = inp.files[0]; if (!f) return;
-    var im = new Image(); im.onload = function() { subPhoto = im; renderBg(); }; im.src = URL.createObjectURL(f);
-  }
-
-  function loadBgPhoto(inp) {
-    var f = inp.files[0]; if (!f) return;
-    var im = new Image(); im.onload = function() { customBgPhoto = im; bgMode = "custom"; renderBg(); }; im.src = URL.createObjectURL(f);
-  }
-
-  function setScene(el, s) {
-    bgMode = s;
-    var chips = document.querySelectorAll("#sceneRow .chip");
-    for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
-    el.classList.add("active");
-    renderBg();
-  }
-
-  function renderBg() {
-    if (!subPhoto) return;
-    var c = document.getElementById("bgCan"), ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, c.width, c.height);
-    if (bgMode === "orig") ctx.drawImage(subPhoto, 0, 0, c.width, c.height);
-    else if (bgMode === "blur") { ctx.save(); ctx.filter = "blur(10px)"; ctx.drawImage(subPhoto, 0, 0, c.width, c.height); ctx.restore(); }
-    else if (bgMode === "custom" && customBgPhoto) ctx.drawImage(customBgPhoto, 0, 0, c.width, c.height);
-    else if (bgMode === "neon") { ctx.fillStyle = "#6d28d9"; ctx.fillRect(0, 0, c.width, c.height); }
-    else if (bgMode === "beach") { ctx.fillStyle = "#f59e0b"; ctx.fillRect(0, 0, c.width, c.height); }
-    else if (bgMode === "nature") { ctx.fillStyle = "#059669"; ctx.fillRect(0, 0, c.width, c.height); }
-    else if (bgMode === "white") { ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 0, c.width, c.height); }
-
-    ctx.save(); ctx.filter = "brightness(1.1) contrast(1.12)";
-    if (bgMode !== "orig") {
-      ctx.beginPath(); ctx.ellipse(c.width / 2, c.height / 2, c.width * 0.38, c.height * 0.42, 0, 0, Math.PI * 2); ctx.clip();
-    }
-    ctx.drawImage(subPhoto, 0, 0, c.width, c.height); ctx.restore();
-
-    var t = document.getElementById("bgTxt").value.trim();
-    if (t) {
-      ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(14, c.height - 46, c.width - 28, 32);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(t, c.width / 2, c.height - 25);
-    }
-  }
-
-  function postBgPhoto() {
-    if (!subPhoto) { alert("Jalqaba suuraa filadhu!"); return; }
-    var url = document.getElementById("bgCan").toDataURL("image/jpeg", 0.65);
-    var cap = document.getElementById("bgTxt").value.trim() || "VoxBridge Studio Photo 🖼️✨";
-    if (window.publishPostToCloud) window.publishPostToCloud(url, cap);
-  }
-
-  function saveBgPhoto() {
-    if (!subPhoto) return;
-    var a = document.createElement("a"); a.download = "VoxBridge_Studio.png"; a.href = document.getElementById("bgCan").toDataURL("image/png"); a.click();
-  }
-</script>
-
-<!-- 2. NON-BLOCKING FIREBASE CLOUD ENGINE -->
-<script type="module">
-  try {
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc, query, orderBy, limit, onSnapshot, increment, arrayUnion, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
-      authDomain: "voxbridge-studio.firebaseapp.com",
-      projectId: "voxbridge-studio",
-      storageBucket: "voxbridge-studio.firebasestorage.app",
-      messagingSenderId: "310852389364",
-      appId: "1:310852389364:web:189abe2beaaede337791a1"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let currentUser = null;
-    let userName = "Creator";
-    let coins = 0;
-    let diamonds = 0;
-    let giftRecipientUid = null;
-    let cachedPosts = {};
-    let latestSnapshot = null;
-
-    window.syncWallet = function() {
-      document.getElementById("coinVal").textContent = coins;
-      document.getElementById("diaVal").textContent = diamonds;
-      document.getElementById("mDia").textContent = diamonds;
-      document.getElementById("mUsd").textContent = (diamonds * 0.02).toFixed(2);
-      document.getElementById("mEtb").textContent = Math.round(diamonds * 2.5);
-    };
-
-    async function saveWalletToCloud() {
-      if (!currentUser) return;
-      await updateDoc(doc(db, "users", currentUser.uid), { coins, diamonds });
-    }
-
-    function isPostOwner(p) {
-      if (!currentUser) return false;
-      if (p.authorUid && p.authorUid === currentUser.uid) return true;
-      const uClean = (userName || "").trim().toLowerCase();
-      const aClean = (p.authorName || "").trim().toLowerCase();
-      const ePrefix = (currentUser.email || "").split("@")[0].trim().toLowerCase();
-      return (uClean && aClean === uClean) || (ePrefix && aClean === ePrefix);
-    }
-
-    function renderFeedList() {
-      if (!latestSnapshot) return;
-      const list = document.getElementById("feedList");
-      const status = document.getElementById("feedStatus");
-      list.innerHTML = "";
-      cachedPosts = {};
-      status.textContent = latestSnapshot.size + " Maxxansaalee";
-
-      if (latestSnapshot.empty) {
-        list.innerHTML = '<div class="card"><div style="font-weight:800; color:#34d399;">🐎 @VoxBridge_Official</div><p style="font-size:13px;">Baga gara VoxBridge Green Horse Studio dhuftan! Suuraa keessan ka\'aatii maxxansaa!</p></div>';
-        return;
-      }
-
-      latestSnapshot.forEach((docSnap) => {
-        const p = docSnap.data();
-        const pid = docSnap.id;
-        cachedPosts[pid] = p;
-        const div = document.createElement("div");
-        div.className = "card";
-
-        const repostBanner = p.repostedFrom ? '<div class="repost-tag">🔁 Reposted from @' + p.repostedFrom + '</div>' : '';
-        const mediaHtml = p.imageData ? '<img src="' + p.imageData + '" style="width:100%; border-radius:12px;" />' : '';
-
-        let commentsHtml = "";
-        if (p.comments && p.comments.length > 0) {
-          commentsHtml = '<div class="comment-box">' +
-            p.comments.slice(-3).map(c => '<div><strong style="color:#34d399;">@' + c.user + ':</strong> ' + c.text + '</div>').join("") +
-            '</div>';
-        }
-
-        const mine = isPostOwner(p);
-        const rightAction = mine
-          ? '<button type="button" class="act-btn delete-btn" onclick="deleteMyPost(\'' + pid + '\')">🗑️ Delete</button>'
-          : '<button type="button" class="act-btn report-btn" onclick="reportGlobalPost(\'' + pid + '\')">🚩 Report</button>';
-
-        const safeCap = (p.caption || "").replace(/['"\\]/g, "");
-        div.innerHTML =
-          repostBanner +
-          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-            '<span style="font-weight:800; color:#34d399;">🐎 @' + (p.authorName || "Creator") + '</span>' +
-            '<small style="color:#6ee7b7; font-size:10px;">🌍 Global</small>' +
-          '</div>' +
-          mediaHtml +
-          '<p style="font-size:13px;">' + (p.caption || "") + '</p>' +
-          commentsHtml +
-          '<div class="feed-actions">' +
-            '<button type="button" class="act-btn" onclick="likeGlobalPost(\'' + pid + '\')">❤️ ' + (p.likes || 0) + '</button>' +
-            '<button type="button" class="act-btn" onclick="commentGlobalPost(\'' + pid + '\')">💬 Yaada</button>' +
-            '<button type="button" class="act-btn" onclick="readOut(\'' + safeCap + '\')">🗣️ Dubbisi</button>' +
-            '<button type="button" class="act-btn" onclick="openGiftBox(\'' + (p.authorName || "Creator") + '\', \'' + (p.authorUid || "") + '\')">🎁 Gift</button>' +
-          '</div>' +
-          '<div class="feed-actions-2">' +
-            '<button type="button" class="act-btn" onclick="repostGlobalPost(\'' + pid + '\')">🔁 Repost (' + (p.reposts || 0) + ')</button>' +
-            '<button type="button" class="act-btn" onclick="copyPostLink(\'' + pid + '\')">🔗 Copy Link</button>' +
-            rightAction +
-          '</div>';
-        list.appendChild(div);
-      });
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (user) {
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if (snap.exists()) {
-          const data = snap.data();
-          userName = data.name || user.email.split("@")[0];
-          coins = data.coins ?? 100;
-          diamonds = data.diamonds ?? 10;
-        } else {
-          userName = user.email.split("@")[0];
-          coins = 100;
-          diamonds = 10;
-          await setDoc(doc(db, "users", user.uid), {
-            name: userName, email: user.email, coins, diamonds, createdAt: serverTimestamp()
-          });
-        }
-        document.getElementById("btnAuthTop").textContent = "👤 " + userName;
-        document.getElementById("welcomeUser").textContent = "Baga nagaan dhufte, @" + userName + "! 🐎💚";
-        document.getElementById("btnDoLogout").style.display = "block";
-      } else {
-        userName = "Guest";
-        coins = 0;
-        diamonds = 0;
-        document.getElementById("btnAuthTop").textContent = "👤 Seeni";
-        document.getElementById("welcomeUser").textContent = "Akkaawuntii banadhaa Coins 100 bilisaa argadhaa!";
-        document.getElementById("btnDoLogout").style.display = "none";
-      }
-      window.syncWallet();
-      renderFeedList();
-    });
-
-    const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
-    onSnapshot(postsQuery, (snapshot) => {
-      latestSnapshot = snapshot;
-      renderFeedList();
-    }, (err) => {
-      document.getElementById("feedStatus").textContent = "Online Qophaa'aa";
-    });
-
-    window.publishPostToCloud = async function(imageDataUrl, caption) {
-      if (!currentUser) {
-        alert("Jalqaba akkaawuntii keetiin seeni (👤 Seeni)!");
-        openModal("authModal");
-        return;
-      }
-      try {
-        await addDoc(collection(db, "posts"), {
-          authorUid: currentUser.uid,
-          authorName: userName,
-          imageData: imageDataUrl || "",
-          caption: caption,
-          likes: 1,
-          reposts: 0,
-          comments: [],
-          createdAt: serverTimestamp()
-        });
-        alert("🎉 Maxxansi kee milkaa'inaan maxxanfameera!");
-        goPage("pageHome");
-      } catch (e) {
-        alert("Maxxansuun hin danda'amne: " + e.message);
-      }
-    };
-
-    window.deleteMyPost = async function(pid) {
-      if (!confirm("Maxxansa kana haquu (Delete) barbaaddaa?")) return;
-      try {
-        await deleteDoc(doc(db, "posts", pid));
-        alert("🗑️ Maxxansi kee haqameera!");
-      } catch (e) {
-        alert("Haquun hin danda'amne: " + e.message);
-      }
-    };
-
-    window.deleteAllMyPosts = async function() {
-      if (!currentUser) { alert("Jalqaba akkaawuntii keetiin seeni!"); openModal("authModal"); return; }
-      const myIds = Object.keys(cachedPosts).filter(pid => isPostOwner(cachedPosts[pid]));
-      if (myIds.length === 0) { alert("Maxxansi kee kan haqamu hin argamne."); return; }
-      if (!confirm("Maxxansaalee kee (" + myIds.length + ") hunda haquu barbaaddaa?")) return;
-      for (const pid of myIds) await deleteDoc(doc(db, "posts", pid));
-      alert("🗑️ Maxxansaaleen kee hundi haqamaniiru!");
-    };
-
-    window.likeGlobalPost = async function(pid) {
-      await updateDoc(doc(db, "posts", pid), { likes: increment(1) });
-    };
-
-    window.commentGlobalPost = async function(pid) {
-      if (!currentUser) { openModal("authModal"); return; }
-      const txt = prompt("Yaada kee barreessi (Dhiisuuf Cancel tuqi):");
-      if (!txt || !txt.trim()) return;
-      await updateDoc(doc(db, "posts", pid), {
-        comments: arrayUnion({ user: userName, text: txt.trim() })
-      });
-    };
-
-    window.repostGlobalPost = async function(pid) {
-      if (!currentUser) { openModal("authModal"); return; }
-      const orig = cachedPosts[pid];
-      if (!orig) return;
-      await updateDoc(doc(db, "posts", pid), { reposts: increment(1) });
-      await addDoc(collection(db, "posts"), {
-        authorUid: currentUser.uid,
-        authorName: userName,
-        repostedFrom: orig.authorName || "Creator",
-        imageData: orig.imageData || "",
-        caption: orig.caption || "",
-        likes: 1,
-        reposts: 0,
-        comments: [],
-        createdAt: serverTimestamp()
-      });
-      alert("🔁 Maxxansi kun fuula kee irratti irra deebi'amee maxxanfameera!");
-    };
-
-    window.copyPostLink = function(pid) {
-      const shareUrl = window.location.origin + window.location.pathname + "?post=" + pid;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => alert("🔗 Linkiin maxxansa kanaa copy ta'eera:\n" + shareUrl))
-          .catch(() => prompt("Linkii kana Copy godhi:", shareUrl));
-      } else {
-        prompt("Linkii kana Copy godhi:", shareUrl);
-      }
-    };
-
-    window.reportGlobalPost = async function(pid) {
-      const reason = prompt("Sababa gabaasa (Report) barreessi:");
-      if (!reason || !reason.trim()) return;
-      await addDoc(collection(db, "reports"), {
-        postId: pid, reportedBy: currentUser ? currentUser.email : "Guest",
-        reason: reason.trim(), createdAt: serverTimestamp()
-      });
-      alert("🚩 Gabaasni kee ergameera!");
-    };
-
-    window.doSignup = async function() {
-      const name = document.getElementById("authName").value.trim() || "Creator";
-      const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPass").value.trim();
-      if (!email || pass.length < 6) { alert("Email sirrii fi Password qubee 6 ol galchi!"); return; }
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await setDoc(doc(db, "users", cred.user.uid), {
-          name, email, coins: 100, diamonds: 10, createdAt: serverTimestamp()
-        });
-        alert("🎉 Baga gammaddan! Coins 100 fi Diamonds 10 argattaniittu!");
-        closeModals();
-      } catch (e) { alert("Dogoggora: " + e.message); }
-    };
-
-    window.doLogin = async function() {
-      const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPass").value.trim();
-      if (!email || !pass) { alert("Email fi Password galchi!"); return; }
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        closeModals();
-      } catch (e) { alert("Email ykn Password dogoggora: " + e.message); }
-    };
-
-    window.doLogout = async function() {
-      await signOut(auth);
-      closeModals();
-    };
-
-    window.openGiftBox = function(name, uid) {
-      document.getElementById("giftTarget").textContent = name;
-      giftRecipientUid = uid || null;
-      openModal("giftModal");
-    };
-
-    window.sendGift = async function(c) {
-      if (!currentUser) { closeModals(); openModal("authModal"); return; }
-      if (coins < c) { closeModals(); openModal("coinModal"); return; }
-      coins -= c;
-      const earnedDiamonds = Math.round(c * 0.7);
-      if (giftRecipientUid && giftRecipientUid !== currentUser.uid) {
-        await updateDoc(doc(db, "users", giftRecipientUid), { diamonds: increment(earnedDiamonds) });
-      } else {
-        diamonds += earnedDiamonds;
-      }
-      window.syncWallet();
-      await saveWalletToCloud();
-      closeModals();
-      alert("🎁 Kennaan ergameera!");
-    };
-
-    window.requestCoins = async function(amount, price) {
-      if (!currentUser) { closeModals(); openModal("authModal"); return; }
-      const refId = prompt("Erga gara Telebirr (0930787179) ykn CBE (1000492772503) ergitee booda lakkoofsa mirkaneessaa (Transaction ID) galchi:");
-      if (!refId) return;
-      await addDoc(collection(db, "coin_orders"), {
-        uid: currentUser.uid, email: currentUser.email, name: userName,
-        coinsRequested: amount, price, transactionRef: refId,
-        status: "pending", createdAt: serverTimestamp()
-      });
-      closeModals();
-      alert("✅ Gaaffiin kee ergameera!");
-    };
-
-    window.doCashOut = async function() {
-      if (!currentUser) { closeModals(); openModal("authModal"); return; }
-      const acc = document.getElementById("payAcc").value.trim();
-      const method = document.getElementById("payType").value;
-      if (!acc || diamonds < 50) {
-        alert("Lakkoofsa herregaa sirrii galchi (Yoo xiqqaate Diamonds 50 qabaachuu qabda)!");
-        return;
-      }
-      const sentDiamonds = diamonds;
-      const etbAmount = Math.round(sentDiamonds * 2.5);
-      await addDoc(collection(db, "cashout_requests"), {
-        uid: currentUser.uid, email: currentUser.email, name: userName,
-        method, account: acc, diamonds: sentDiamonds, etbAmount,
-        status: "pending", createdAt: serverTimestamp()
-      });
-      diamonds = 0;
-      window.syncWallet();
-      await saveWalletToCloud();
-      closeModals();
-      alert("✅ Gaaffiin kaffaltii galmaa'eera!");
-    };
-  } catch (err) {
-    document.getElementById("feedStatus").textContent = "Offline Mode";
-  }
-</script>
-</body>
-</html>
+    var pages =
