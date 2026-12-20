@@ -3,28 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxBridge Studio — Global Creator App</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>VoxBridge Studio — Green Horse Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #000; color: #fff; margin: 0; padding: 0; }
     .app {
       width: 100%; max-width: 450px; min-height: 100vh; margin: 0 auto;
-      background: #090d16; display: flex; flex-direction: column; padding-bottom: 74px;
+      background: #06140e; display: flex; flex-direction: column; padding-bottom: 74px;
     }
 
-    /* TOP BAR WITH GLOBAL BACK */
+    /* TOP BAR WITH GREEN HORSE LOGO, BACK & CANCEL */
     .top {
       position: sticky; top: 0; z-index: 50;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; background: #0f172a; border-bottom: 1px solid #1e293b; gap: 6px;
+      padding: 8px 10px; background: #072216; border-bottom: 1px solid #10b98144; gap: 4px;
     }
-    .top-left { display: flex; align-items: center; gap: 6px; }
-    .brand { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 5px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #fe2c55; box-shadow: -3px 0 0 #25f4ee; }
-    .wallet-row { display: flex; gap: 4px; align-items: center; }
+    .top-left { display: flex; align-items: center; gap: 4px; }
+    .brand { font-weight: 900; font-size: 13px; display: flex; align-items: center; gap: 5px; color: #34d399; }
+    .horse-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #047857);
+      border: 1.5px solid #6ee7b7; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; box-shadow: 0 0 8px #10b98188;
+    }
+    .wallet-row { display: flex; gap: 3px; align-items: center; }
     .pill {
-      background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 6px 8px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
+      background: #0b2e20; border: 1px solid #10b98155; color: #fff;
+      padding: 5px 7px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer;
     }
 
     /* PAGES & BACK/CANCEL BAR */
@@ -32,57 +38,69 @@
     .page.active { display: flex; }
     .page-header {
       display: flex; align-items: center; justify-content: space-between;
-      background: #131a29; padding: 10px 12px; border-radius: 14px; border: 1px solid #26334d;
+      background: #0b2419; padding: 10px 12px; border-radius: 14px; border: 1px solid #10b98144;
     }
     .back-btn {
-      background: #1e293b; border: 1px solid #334155; color: #25f4ee;
-      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      background: #064e3b; border: 1px solid #10b981; color: #a7f3d0;
+      padding: 5px 8px; border-radius: 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .cancel-btn {
       background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca;
-      padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 5px 8px; border-radius: 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* HERO & FEED CARDS */
+    /* HERO WITH LARGE GREEN GALLOPING HORSE PROFILE */
     .hero {
-      background: linear-gradient(145deg, #1e1b4b, #0f172a);
-      border: 1px solid #312e81; border-radius: 18px; padding: 16px 14px;
-      text-align: center; display: flex; flex-direction: column; gap: 10px;
+      background: linear-gradient(145deg, #064e3b, #071e14);
+      border: 1px solid #10b98166; border-radius: 18px; padding: 16px 14px;
+      text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
+    .app-profile-avatar {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #34d399, #059669, #064e3b);
+      border: 3px solid #6ee7b7; display: flex; align-items: center; justify-content: center;
+      font-size: 42px; box-shadow: 0 0 18px #10b98199;
+      animation: gallop 1.4s infinite ease-in-out;
+    }
+    @keyframes gallop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-4deg); }
+    }
+
     .card {
-      background: #131a29; border: 1px solid #26334d; border-radius: 16px;
+      background: #0b2218; border: 1px solid #10b98144; border-radius: 16px;
       padding: 12px; display: flex; flex-direction: column; gap: 10px; position: relative;
     }
     .btn {
       padding: 12px 14px; border-radius: 12px; border: none; font-weight: 800;
       font-size: 14px; color: #fff; cursor: pointer; text-align: center; display: block; width: 100%;
     }
-    .btn-row { display: flex; gap: 8px; }
+    .btn-row { display: flex; gap: 8px; width: 100%; }
     .btn-row .btn { flex: 1; font-size: 13px; padding: 10px; }
     .pink { background: #fe2c55; }
     .cyan { background: #0284c7; }
     .green { background: #10b981; color: #022c22; }
     .gold { background: #f59e0b; color: #1e1b4b; }
-    .dark { background: #1e293b; border: 1px solid #334155; }
+    .dark { background: #0f3324; border: 1px solid #10b98155; }
     .danger { background: #991b1b; border: 1px solid #ef4444; color: #fff; }
 
     /* CAMERA & CANVAS */
     .cam-box {
       position: relative; width: 100%; border-radius: 16px; overflow: hidden;
-      background: #000; border: 2px solid #26334d;
+      background: #000; border: 2px solid #10b98155;
     }
     canvas { width: 100%; height: auto; display: block; background: #000; }
 
     .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
     .chip {
-      padding: 8px 12px; border-radius: 20px; background: #1e293b; color: #cbd5e1;
-      border: 1px solid #334155; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+      padding: 8px 12px; border-radius: 20px; background: #0f3324; color: #d1fae5;
+      border: 1px solid #10b98144; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
-    .chip.active { background: #fe2c55; color: #fff; border-color: #fe2c55; }
+    .chip.active { background: #10b981; color: #022c22; border-color: #34d399; }
 
     input[type="text"], input[type="email"], input[type="password"], textarea, select {
-      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #334155;
-      background: #1e293b; color: #fff; font-size: 14px;
+      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #10b98155;
+      background: #0f3324; color: #fff; font-size: 14px;
     }
     textarea { min-height: 75px; }
 
@@ -94,34 +112,35 @@
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
     }
     .act-btn {
-      background: #1e293b; border: 1px solid #334155; color: #fff;
+      background: #0f3324; border: 1px solid #10b98144; color: #fff;
       padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
     }
+    .act-btn.delete-btn { background: #991b1b; color: #fff; border-color: #ef4444; font-weight: 900; }
     .act-btn.report-btn { color: #fca5a5; border-color: #7f1d1d; }
     .comment-box {
-      background: #0b101b; border-radius: 10px; padding: 8px; font-size: 12px; color: #cbd5e1;
+      background: #05120c; border-radius: 10px; padding: 8px; font-size: 12px; color: #d1fae5;
       display: flex; flex-direction: column; gap: 4px;
     }
     .repost-tag {
-      font-size: 11px; color: #10b981; font-weight: 800; background: #10b98118;
+      font-size: 11px; color: #34d399; font-weight: 800; background: #10b98122;
       padding: 4px 8px; border-radius: 8px; display: inline-block; width: fit-content;
     }
 
     /* FIXED BOTTOM NAV */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; max-width: 450px; margin: 0 auto;
-      height: 64px; background: #000; border-top: 1px solid #1e293b;
+      height: 64px; background: #04100b; border-top: 1px solid #10b98144;
       display: flex; z-index: 9999;
     }
     .nav-item {
-      flex: 1; background: none; border: none; color: #94a3b8;
+      flex: 1; background: none; border: none; color: #6ee7b7;
       font-size: 11px; font-weight: 800; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
     .nav-item.active { color: #fff; }
     .plus-box {
-      background: #fff; color: #000; padding: 3px 14px; border-radius: 8px;
-      font-size: 18px; font-weight: 900; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
+      background: #10b981; color: #022c22; padding: 3px 14px; border-radius: 8px;
+      font-size: 18px; font-weight: 900; box-shadow: -3px 0 0 #6ee7b7, 3px 0 0 #fe2c55;
     }
 
     /* MODAL */
@@ -131,12 +150,12 @@
     }
     .modal.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 400px; background: #131a29; border: 1px solid #334155;
+      width: 100%; max-width: 400px; background: #0b2218; border: 1px solid #10b98166;
       border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px;
       max-height: 90vh; overflow-y: auto;
     }
     .pay-card {
-      background: #0f172a; border: 1px solid #25f4ee; border-radius: 12px;
+      background: #06140e; border: 1px solid #10b981; border-radius: 12px;
       padding: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px;
     }
   </style>
@@ -144,40 +163,52 @@
 <body>
 
 <div class="app">
-  <!-- TOP BAR WITH GLOBAL BACK BUTTON -->
+  <!-- TOP BAR WITH GREEN GALLOPING HORSE, BACK & CANCEL -->
   <div class="top">
     <div class="top-left">
-      <button type="button" class="back-btn" id="btnGlobalBack" onclick="goBack()">⬅️ Back</button>
-      <div class="brand"><span class="dot"></span> VoxBridge</div>
+      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
+      <button type="button" class="cancel-btn" onclick="globalCancel()">❌ Cancel</button>
+      <div class="brand"><span class="horse-badge">🐎</span> VoxBridge</div>
     </div>
     <div class="wallet-row">
       <button type="button" class="pill" id="btnOpenCoins">🪙 <span id="coinVal">0</span></button>
       <button type="button" class="pill" id="btnOpenCash">💎 <span id="diaVal">0</span></button>
-      <button type="button" class="pill" id="btnAuthTop" style="background:#fe2c55;border-color:#fe2c55;">👤 Seeni</button>
+      <button type="button" class="pill" id="btnAuthTop" style="background:#10b981;color:#022c22;border-color:#34d399;">👤 Seeni</button>
     </div>
   </div>
 
-  <!-- 1. HOME PAGE (GLOBAL FEED) -->
+  <!-- 1. HOME PAGE (GREEN HORSE PROFILE, CANCEL & DELETE) -->
   <div id="pageHome" class="page active">
     <div class="hero">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:11px; background:#25f4ee22; color:#25f4ee; padding:4px 10px; border-radius:20px; font-weight:800;">🌍 Global Live Feed</span>
-        <button type="button" class="pill" onclick="copyAppLink()">🔗 Copy Link</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+        <span style="font-size:11px; background:#10b98133; color:#6ee7b7; padding:4px 10px; border-radius:20px; font-weight:800;">🐎 Green Horse Studio</span>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="pill" onclick="copyAppLink()">🔗 Copy Link</button>
+          <button type="button" class="cancel-btn" onclick="globalCancel()">❌ Cancel</button>
+        </div>
       </div>
+
+      <!-- GREEN GALLOPING HORSE APP PROFILE -->
+      <div class="app-profile-avatar" title="VoxBridge Green Galloping Horse">🐎</div>
       <h2>VoxBridge Studio</h2>
-      <p id="welcomeUser" style="font-size:13px; color:#25f4ee; font-weight:700;">
+      <p id="welcomeUser" style="font-size:13px; color:#6ee7b7; font-weight:700;">
         Baga nagaan dhuftan! Akkaawuntii banadhaa Coins 100 bilisaa argadhaa.
       </p>
-      <button type="button" class="btn pink" id="heroOpenCam">📹 Kameraa Pro Bani</button>
+
+      <button type="button" class="btn green" id="heroOpenCam">📹 Kameraa Pro Bani</button>
       <div class="btn-row">
         <button type="button" class="btn cyan" id="heroOpenBg">🖼️ BG Edit</button>
-        <button type="button" class="btn green" id="heroOpenVoice">🎙️ AI Voice</button>
+        <button type="button" class="btn pink" id="heroOpenVoice">🎙️ AI Voice</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn dark" onclick="globalCancel()">❌ Cancel</button>
+        <button type="button" class="btn danger" onclick="deleteAllMyPosts()">🗑️ Delete Posts</button>
       </div>
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;">
-      <strong style="font-size:14px;">🔥 Maxxansaalee Haaraa (Online)</strong>
-      <small id="feedStatus" style="color:#94a3b8; font-size:11px;">Fe'amaa jira...</small>
+      <strong style="font-size:14px; color:#6ee7b7;">🔥 Maxxansaalee Haaraa (Online)</strong>
+      <small id="feedStatus" style="color:#a7f3d0; font-size:11px;">Fe'amaa jira...</small>
     </div>
 
     <div id="feedList" style="display:flex; flex-direction:column; gap:12px;"></div>
@@ -193,7 +224,7 @@
 
     <div class="card">
       <div class="btn-row">
-        <button type="button" class="btn cyan" id="btnStartCam">📷 Kameraa Bani / Cufi</button>
+        <button type="button" class="btn green" id="btnStartCam">📷 Kameraa Bani / Cufi</button>
         <button type="button" class="btn dark" id="btnFlip">🔄 Flip</button>
       </div>
 
@@ -202,7 +233,7 @@
         <canvas id="camCan" width="360" height="440"></canvas>
       </div>
 
-      <div style="font-size:11px; color:#94a3b8; font-weight:700;">Filters:</div>
+      <div style="font-size:11px; color:#a7f3d0; font-weight:700;">Filters:</div>
       <div class="chips" id="filterRow">
         <button type="button" class="chip active" data-f="normal">Normal</button>
         <button type="button" class="chip" data-f="beauty">✨ Beauty</button>
@@ -211,7 +242,7 @@
         <button type="button" class="chip" data-f="bw">🎬 B&W</button>
       </div>
 
-      <div style="font-size:11px; color:#94a3b8; font-weight:700;">Effects:</div>
+      <div style="font-size:11px; color:#a7f3d0; font-weight:700;">Effects:</div>
       <div class="chips" id="effectRow">
         <button type="button" class="chip active" data-e="none">No Effect</button>
         <button type="button" class="chip" data-e="sparkles">✨ Sparkles</button>
@@ -240,7 +271,7 @@
 
     <div class="card">
       <div class="btn-row">
-        <button type="button" class="btn cyan" id="btnPickSub">👤 Suuraa Filadhu</button>
+        <button type="button" class="btn green" id="btnPickSub">👤 Suuraa Filadhu</button>
         <button type="button" class="btn dark" id="btnPickBg">🌄 Background</button>
       </div>
       <input type="file" id="inpSub" accept="image/*" hidden />
@@ -280,7 +311,7 @@
       <strong>🗣️ Barreeffama ➔ Sagalee (Text to Speech)</strong>
       <textarea id="ttsBox" placeholder="Barreeffama barreessi..."></textarea>
       <div class="btn-row">
-        <button type="button" class="btn pink" id="btnSpeak">🔊 Dubbisi</button>
+        <button type="button" class="btn green" id="btnSpeak">🔊 Dubbisi</button>
         <button type="button" class="btn danger" onclick="cancelVoice()">❌ Cancel / Dhaabi</button>
       </div>
     </div>
@@ -306,14 +337,14 @@
 <div class="modal" id="authModal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong id="authTitle">👤 Akkaawuntii VoxBridge</strong>
+      <strong id="authTitle">🐎 Akkaawuntii VoxBridge</strong>
       <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
     </div>
-    <p style="font-size:12px; color:#94a3b8;">Galmaa'uun Coins 100 fi Diamonds 10 bilisaa argadhu!</p>
+    <p style="font-size:12px; color:#a7f3d0;">Galmaa'uun Coins 100 fi Diamonds 10 bilisaa argadhu!</p>
     <input type="text" id="authName" placeholder="Maqaa kee (Fkn: Menge)" />
     <input type="email" id="authEmail" placeholder="Email kee galchi..." />
     <input type="password" id="authPass" placeholder="Password (yoo xiqqaate qubee/lakkoofsa 6)..." />
-    <button type="button" class="btn pink" id="btnDoSignup">✨ Akkaawuntii Haaraa Banadhu (Sign Up)</button>
+    <button type="button" class="btn green" id="btnDoSignup">✨ Akkaawuntii Haaraa Banadhu (Sign Up)</button>
     <button type="button" class="btn cyan" id="btnDoLogin">🔑 Duraan Qaba (Login)</button>
     <button type="button" class="btn dark" id="btnDoLogout" style="display:none;">🚪 Ba'i (Logout)</button>
     <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel (Cufi)</button>
@@ -330,7 +361,7 @@
     <div class="btn-row">
       <button type="button" class="btn dark" onclick="sendGift(10)">🌹 10🪙</button>
       <button type="button" class="btn dark" onclick="sendGift(30)">☕ 30🪙</button>
-      <button type="button" class="btn dark" onclick="sendGift(100)">🦁 100🪙</button>
+      <button type="button" class="btn dark" onclick="sendGift(100)">🐎 100🪙</button>
     </div>
     <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel</button>
   </div>
@@ -343,13 +374,13 @@
       <strong>🪙 Coins Biti (Telebirr / CBE)</strong>
       <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
     </div>
-    <p style="font-size:12px; color:#cbd5e1;">Kaffaltii lakkoofsa Telebirr ykn CBE armaan gadiitti ergaa, lakkoofsa mirkaneessaa (Transaction ID) nuuf ergaa:</p>
+    <p style="font-size:12px; color:#d1fae5;">Kaffaltii lakkoofsa Telebirr ykn CBE armaan gadiitti ergaa, lakkoofsa mirkaneessaa (Transaction ID) nuuf ergaa:</p>
     <div class="pay-card">
-      <div>📱 <strong>Telebirr:</strong> <span style="color:#25f4ee; font-weight:900;">0930787179</span></div>
+      <div>📱 <strong>Telebirr:</strong> <span style="color:#34d399; font-weight:900;">0930787179</span></div>
       <div>🏦 <strong>CBE Bank:</strong> <span style="color:#fbbf24; font-weight:900;">1000492772503</span></div>
     </div>
     <button type="button" class="btn gold" onclick="requestCoins(200, '350 ETB')">+200 Coins (350 ETB / $2.99)</button>
-    <button type="button" class="btn pink" onclick="requestCoins(600, '950 ETB')">+600 Coins (950 ETB / $7.99)</button>
+    <button type="button" class="btn green" onclick="requestCoins(600, '950 ETB')">+600 Coins (950 ETB / $7.99)</button>
     <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel</button>
   </div>
 </div>
@@ -361,7 +392,7 @@
       <strong>🌍 International & Local Cash-Out</strong>
       <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
     </div>
-    <p style="font-size:13px;">Diamonds: <strong id="mDia">0</strong> = <strong style="color:#10b981;">$<span id="mUsd">0.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">0</span> ETB</strong></p>
+    <p style="font-size:13px;">Diamonds: <strong id="mDia">0</strong> = <strong style="color:#34d399;">$<span id="mUsd">0.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">0</span> ETB</strong></p>
     <select id="payType">
       <option>🇪🇹 Telebirr</option>
       <option>🇪🇹 CBE Bank</option>
@@ -400,6 +431,7 @@
   let diamonds = 0;
   let giftRecipientUid = null;
   let cachedPosts = {};
+  let latestSnapshot = null;
 
   window.syncWallet = function() {
     document.getElementById("coinVal").textContent = coins;
@@ -414,52 +446,29 @@
     await updateDoc(doc(db, "users", currentUser.uid), { coins, diamonds });
   }
 
-  onAuthStateChanged(auth, async (user) => {
-    currentUser = user;
-    if (user) {
-      const snap = await getDoc(doc(db, "users", user.uid));
-      if (snap.exists()) {
-        const data = snap.data();
-        userName = data.name || user.email.split("@")[0];
-        coins = data.coins ?? 100;
-        diamonds = data.diamonds ?? 10;
-      } else {
-        userName = user.email.split("@")[0];
-        coins = 100;
-        diamonds = 10;
-        await setDoc(doc(db, "users", user.uid), {
-          name: userName, email: user.email, coins, diamonds, createdAt: serverTimestamp()
-        });
-      }
-      document.getElementById("btnAuthTop").textContent = "👤 " + userName;
-      document.getElementById("welcomeUser").textContent = "Baga nagaan dhufte, @" + userName + "! 🌍✨";
-      document.getElementById("btnDoLogout").style.display = "block";
-    } else {
-      userName = "Guest";
-      coins = 0;
-      diamonds = 0;
-      document.getElementById("btnAuthTop").textContent = "👤 Seeni";
-      document.getElementById("welcomeUser").textContent = "Akkaawuntii banadhaa Coins 100 bilisaa argadhaa!";
-      document.getElementById("btnDoLogout").style.display = "none";
-    }
-    syncWallet();
-  });
+  function isPostOwner(p) {
+    if (!currentUser) return false;
+    if (p.authorUid && p.authorUid === currentUser.uid) return true;
+    const uClean = (userName || "").trim().toLowerCase();
+    const aClean = (p.authorName || "").trim().toLowerCase();
+    const ePrefix = (currentUser.email || "").split("@")[0].trim().toLowerCase();
+    return (uClean && aClean === uClean) || (ePrefix && aClean === ePrefix);
+  }
 
-  // REAL-TIME GLOBAL FEED LISTENER
-  const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
-  onSnapshot(postsQuery, (snapshot) => {
+  function renderFeedList() {
+    if (!latestSnapshot) return;
     const list = document.getElementById("feedList");
     const status = document.getElementById("feedStatus");
     list.innerHTML = "";
     cachedPosts = {};
-    status.textContent = snapshot.size + " Maxxansaalee";
+    status.textContent = latestSnapshot.size + " Maxxansaalee";
 
-    if (snapshot.empty) {
-      list.innerHTML = '<div class="card"><div style="font-weight:800; color:#25f4ee;">@VoxBridge_Official</div><p style="font-size:13px;">Baga gara VoxBridge Global Studio dhuftan! Suuraa keessan ka\'aatii maxxansaa — namni addunyaa guutuu ni arga!</p></div>';
+    if (latestSnapshot.empty) {
+      list.innerHTML = '<div class="card"><div style="font-weight:800; color:#34d399;">🐎 @VoxBridge_Official</div><p style="font-size:13px;">Baga gara VoxBridge Green Horse Studio dhuftan! Suuraa keessan ka\'aatii maxxansaa!</p></div>';
       return;
     }
 
-    snapshot.forEach((docSnap) => {
+    latestSnapshot.forEach((docSnap) => {
       const p = docSnap.data();
       const pid = docSnap.id;
       cachedPosts[pid] = p;
@@ -472,73 +481,18 @@
       let commentsHtml = "";
       if (p.comments && p.comments.length > 0) {
         commentsHtml = '<div class="comment-box">' +
-          p.comments.slice(-3).map(c => '<div><strong style="color:#25f4ee;">@' + c.user + ':</strong> ' + c.text + '</div>').join("") +
+          p.comments.slice(-3).map(c => '<div><strong style="color:#34d399;">@' + c.user + ':</strong> ' + c.text + '</div>').join("") +
           '</div>';
       }
 
-      const isMine = currentUser && p.authorUid === currentUser.uid;
-      const rightAction = isMine
-        ? '<button type="button" class="act-btn report-btn" onclick="deleteMyPost(\'' + pid + '\')">🗑️ Delete</button>'
+      const mine = isPostOwner(p);
+      const rightAction = mine
+        ? '<button type="button" class="act-btn delete-btn" onclick="deleteMyPost(\'' + pid + '\')">🗑️ Delete</button>'
         : '<button type="button" class="act-btn report-btn" onclick="reportGlobalPost(\'' + pid + '\')">🚩 Report</button>';
 
-      const safeCap = (p.caption || "").replace(/'/g, "");
+      const safeCap = (p.caption || "").replace(/['"\\]/g, "");
       div.innerHTML =
         repostBanner +
         '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-          '<span style="font-weight:800; color:#25f4ee;">@' + (p.authorName || "Creator") + '</span>' +
-          '<small style="color:#64748b; font-size:10px;">🌍 Global</small>' +
-        '</div>' +
-        mediaHtml +
-        '<p style="font-size:13px;">' + (p.caption || "") + '</p>' +
-        commentsHtml +
-        '<div class="feed-actions">' +
-          '<button type="button" class="act-btn" onclick="likeGlobalPost(\'' + pid + '\')">❤️ ' + (p.likes || 0) + '</button>' +
-          '<button type="button" class="act-btn" onclick="commentGlobalPost(\'' + pid + '\')">💬 Yaada</button>' +
-          '<button type="button" class="act-btn" onclick="readOut(\'' + safeCap + '\')">🗣️ Dubbisi</button>' +
-          '<button type="button" class="act-btn" onclick="openGiftBox(\'' + (p.authorName || "Creator") + '\', \'' + (p.authorUid || "") + '\')">🎁 Gift</button>' +
-        '</div>' +
-        '<div class="feed-actions-2">' +
-          '<button type="button" class="act-btn" onclick="repostGlobalPost(\'' + pid + '\')">🔁 Repost (' + (p.reposts || 0) + ')</button>' +
-          '<button type="button" class="act-btn" onclick="copyPostLink(\'' + pid + '\')">🔗 Copy Link</button>' +
-          rightAction +
-        '</div>';
-      list.appendChild(div);
-    });
-  });
-
-  // PUBLISH TO GLOBAL CLOUD FEED
-  window.publishPostToCloud = async function(imageDataUrl, caption) {
-    if (!currentUser) {
-      alert("Jalqaba akkaawuntii keetiin seeni (👤 Seeni)!");
-      document.getElementById("authModal").classList.add("open");
-      return;
-    }
-    try {
-      await addDoc(collection(db, "posts"), {
-        authorUid: currentUser.uid,
-        authorName: userName,
-        imageData: imageDataUrl || "",
-        caption: caption,
-        likes: 1,
-        reposts: 0,
-        comments: [],
-        createdAt: serverTimestamp()
-      });
-      goPage("pageHome");
-    } catch (e) {
-      alert("Maxxansuun hin danda'amne: " + e.message);
-    }
-  };
-
-  // DELETE OWN POST
-  window.deleteMyPost = async function(pid) {
-    if (!confirm("Maxxansa kana haquu (Delete) barbaaddaa?")) return;
-    await deleteDoc(doc(db, "posts", pid));
-    alert("🗑️ Maxxansi kee haqameera!");
-  };
-
-  window.likeGlobalPost = async function(pid) {
-    await updateDoc(doc(db, "posts", pid), { likes: increment(1) });
-  };
-
-  window.commentGlobalPost =
+          '<span style="font-weight:800; color:#34d399;">🐎 @' + (p.authorName || "Creator") + '</span>' +
+          '<small style="color:#6ee7b7; font-size:10px;">🌍 Global</small>'
