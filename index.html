@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxBridge Studio</title>
+  <title>VoxBridge Studio — Global Creator App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #000; color: #fff; margin: 0; padding: 0; }
     .app {
       width: 100%; max-width: 450px; min-height: 100vh; margin: 0 auto;
-      background: #090d16; display: flex; flex-direction: column; padding-bottom: 72px;
+      background: #090d16; display: flex; flex-direction: column; padding-bottom: 74px;
     }
 
     /* TOP BAR */
@@ -26,15 +26,23 @@
       padding: 6px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* PAGES */
+    /* PAGES & BACK BAR */
     .page { display: none; padding: 14px; flex-direction: column; gap: 12px; }
     .page.active { display: flex; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #131a29; padding: 10px 12px; border-radius: 14px; border: 1px solid #26334d;
+    }
+    .back-btn {
+      background: #1e293b; border: 1px solid #334155; color: #25f4ee;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
 
     /* HERO & FEED CARDS */
     .hero {
       background: linear-gradient(145deg, #1e1b4b, #0f172a);
-      border: 1px solid #312e81; border-radius: 18px; padding: 22px 16px;
-      text-align: center; display: flex; flex-direction: column; gap: 12px;
+      border: 1px solid #312e81; border-radius: 18px; padding: 18px 14px;
+      text-align: center; display: flex; flex-direction: column; gap: 10px;
     }
     .card {
       background: #131a29; border: 1px solid #26334d; border-radius: 16px;
@@ -74,13 +82,17 @@
 
     /* FEED ACTIONS */
     .feed-actions {
-      display: flex; justify-content: space-between; align-items: center; padding-top: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-top: 4px;
     }
     .act-btn {
-      background: #1e293b; border: 1px solid #334155; color: #fff;
-      padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+      flex: 1; background: #1e293b; border: 1px solid #334155; color: #fff;
+      padding: 8px 6px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
     }
     .act-btn.liked { background: #fe2c55; border-color: #fe2c55; }
+    .comment-box {
+      background: #0b101b; border-radius: 10px; padding: 8px; font-size: 12px; color: #cbd5e1;
+      display: flex; flex-direction: column; gap: 4px;
+    }
 
     /* FIXED BOTTOM NAV */
     .bottom-nav {
@@ -107,7 +119,12 @@
     .modal.open { display: flex; }
     .modal-box {
       width: 100%; max-width: 400px; background: #131a29; border: 1px solid #334155;
-      border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .pay-card {
+      background: #0f172a; border: 1px solid #25f4ee; border-radius: 12px;
+      padding: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px;
     }
   </style>
 </head>
@@ -116,7 +133,7 @@
 <div class="app">
   <!-- TOP BAR -->
   <div class="top">
-    <div class="brand"><span class="dot"></span> VoxBridge <small style="color:#25f4ee;font-size:10px;">PRO</small></div>
+    <div class="brand"><span class="dot"></span> VoxBridge <small style="color:#25f4ee;font-size:10px;">GLOBAL</small></div>
     <div class="wallet-row">
       <button type="button" class="pill" id="btnOpenCoins">🪙 <span id="coinVal">0</span></button>
       <button type="button" class="pill" id="btnOpenCash">💎 <span id="diaVal">0</span></button>
@@ -124,13 +141,16 @@
     </div>
   </div>
 
-  <!-- 1. HOME PAGE -->
+  <!-- 1. HOME PAGE (GLOBAL FEED) -->
   <div id="pageHome" class="page active">
     <div class="hero">
-      <div style="font-size:44px;">🎬✨</div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; background:#25f4ee22; color:#25f4ee; padding:4px 10px; border-radius:20px; font-weight:800;">🌍 Global Live Feed</span>
+        <button type="button" class="pill" onclick="shareApp()">🔗 Share App</button>
+      </div>
       <h2>VoxBridge Studio</h2>
       <p id="welcomeUser" style="font-size:13px; color:#25f4ee; font-weight:700;">
-        Baga nagaan dhuftan! Akkaawuntii banadhaa Coins bilisaa argadhaa.
+        Baga nagaan dhuftan! Akkaawuntii banadhaa Coins 100 bilisaa argadhaa.
       </p>
       <button type="button" class="btn pink" id="heroOpenCam">📹 Kameraa Pro Bani</button>
       <div class="btn-row">
@@ -139,32 +159,28 @@
       </div>
     </div>
 
-    <div id="feedList" style="display:flex; flex-direction:column; gap:12px;">
-      <div class="card">
-        <div style="font-weight:800; color:#25f4ee;">@VoxBridge_Official</div>
-        <p style="font-size:13px;">Baga gara VoxBridge Studio nagaan dhuftan! Suuraa fi viidiyoo keessan waraabaa maxxansaa, kennaa (Gift) waliif ergaa.</p>
-        <div class="feed-actions">
-          <button type="button" class="act-btn" onclick="likePost(this)">❤️ Like (2450)</button>
-          <button type="button" class="act-btn" onclick="readOut('Baga gara VoxBridge Studio nagaan dhuftan!')">🗣️ Dubbisi</button>
-          <button type="button" class="act-btn" onclick="openGiftBox('VoxBridge Official')">🎁 Gift</button>
-        </div>
-      </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;">
+      <strong style="font-size:14px;">🔥 Maxxansaalee Haaraa (Online)</strong>
+      <small id="feedStatus" style="color:#94a3b8; font-size:11px;">Fe'amaa jira...</small>
     </div>
+
+    <div id="feedList" style="display:flex; flex-direction:column; gap:12px;"></div>
   </div>
 
   <!-- 2. CAMERA PAGE -->
   <div id="pageCam" class="page">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>📹 VoxBridge Pro Camera</strong>
-        <button type="button" class="act-btn" id="btnFlip">🔄 Flip</button>
-      </div>
+    <div class="page-header">
+      <button type="button" class="back-btn" onclick="goPage('pageHome')">⬅️ Back</button>
+      <strong>📹 VoxBridge Pro Camera</strong>
+      <button type="button" class="back-btn" id="btnFlip">🔄 Flip</button>
+    </div>
 
+    <div class="card">
       <button type="button" class="btn cyan" id="btnStartCam">📷 Kameraa Bani / Cufi</button>
 
       <div class="cam-box">
         <video id="vidRaw" autoplay playsinline muted style="display:none;"></video>
-        <canvas id="camCan" width="360" height="460"></canvas>
+        <canvas id="camCan" width="360" height="440"></canvas>
       </div>
 
       <div style="font-size:11px; color:#94a3b8; font-weight:700;">Filters:</div>
@@ -188,7 +204,7 @@
       <input type="text" id="camCaption" placeholder="✍️ Ibsa suuraa ykn viidiyoo barreessi..." />
 
       <div class="btn-row">
-        <button type="button" class="btn pink" id="btnSnap">📸 Photo Ka'i</button>
+        <button type="button" class="btn pink" id="btnSnap">📸 Photo Ka'i & Post</button>
         <button type="button" class="btn green" id="btnRec">🎥 Video Waraabi</button>
       </div>
     </div>
@@ -196,8 +212,13 @@
 
   <!-- 3. BG EDIT PAGE -->
   <div id="pageBg" class="page">
+    <div class="page-header">
+      <button type="button" class="back-btn" onclick="goPage('pageHome')">⬅️ Back</button>
+      <strong>🖼️ Photo BG Editor</strong>
+      <span style="width:45px;"></span>
+    </div>
+
     <div class="card">
-      <strong>🖼️ Photo Background Jijjiiri & Qulqulleessi</strong>
       <div class="btn-row">
         <button type="button" class="btn cyan" id="btnPickSub">👤 Suuraa Kee Filadhu</button>
         <button type="button" class="btn dark" id="btnPickBg">🌄 Background Biroo</button>
@@ -220,7 +241,7 @@
 
       <input type="text" id="bgTxt" placeholder="✍️ Barreeffama suuraa irra kaai..." />
       <div class="btn-row">
-        <button type="button" class="btn pink" id="btnPostBg">🚀 Feed Irratti Maxxansi</button>
+        <button type="button" class="btn pink" id="btnPostBg">🚀 Global Feed Irratti Maxxansi</button>
         <button type="button" class="btn gold" id="btnSaveBg">⬇️ Save HD</button>
       </div>
     </div>
@@ -228,6 +249,12 @@
 
   <!-- 4. AI VOICE PAGE -->
   <div id="pageVoice" class="page">
+    <div class="page-header">
+      <button type="button" class="back-btn" onclick="goPage('pageHome')">⬅️ Back</button>
+      <strong>🎙️ VoxBridge AI Voice</strong>
+      <span style="width:45px;"></span>
+    </div>
+
     <div class="card">
       <strong>🗣️ Barreeffama ➔ Sagalee (Text to Speech)</strong>
       <textarea id="ttsBox" placeholder="Barreeffama barreessi..."></textarea>
@@ -254,48 +281,59 @@
 <!-- AUTH (LOGIN / SIGNUP) MODAL -->
 <div class="modal" id="authModal">
   <div class="modal-box">
-    <strong id="authTitle">👤 Akkaawuntii VoxBridge Seeni</strong>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong id="authTitle">👤 Akkaawuntii VoxBridge</strong>
+      <button type="button" class="back-btn" onclick="closeModals()">⬅️ Back</button>
+    </div>
     <p style="font-size:12px; color:#94a3b8;">Galmaa'uun Coins 100 fi Diamonds 10 bilisaa argadhu!</p>
-    <input type="text" id="authName" placeholder="Maqaa kee (Fkn: Abdi)" />
+    <input type="text" id="authName" placeholder="Maqaa kee (Fkn: Menge)" />
     <input type="email" id="authEmail" placeholder="Email kee galchi..." />
     <input type="password" id="authPass" placeholder="Password (yoo xiqqaate qubee/lakkoofsa 6)..." />
     <button type="button" class="btn pink" id="btnDoSignup">✨ Akkaawuntii Haaraa Banadhu (Sign Up)</button>
     <button type="button" class="btn cyan" id="btnDoLogin">🔑 Duraan Qaba (Login)</button>
     <button type="button" class="btn dark" id="btnDoLogout" style="display:none;">🚪 Ba'i (Logout)</button>
-    <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
   </div>
 </div>
 
 <!-- GIFT MODAL -->
 <div class="modal" id="giftModal">
   <div class="modal-box">
-    <strong>🎁 Kennaa Ergi (<span id="giftTarget">Creator</span>)</strong>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>🎁 Kennaa Ergi (<span id="giftTarget">Creator</span>)</strong>
+      <button type="button" class="back-btn" onclick="closeModals()">⬅️ Back</button>
+    </div>
     <div class="btn-row">
       <button type="button" class="btn dark" onclick="sendGift(10)">🌹 10🪙</button>
       <button type="button" class="btn dark" onclick="sendGift(30)">☕ 30🪙</button>
       <button type="button" class="btn dark" onclick="sendGift(100)">🦁 100🪙</button>
     </div>
-    <button type="button" class="btn pink" onclick="closeModals()">Cufi</button>
   </div>
 </div>
 
-<!-- COINS MODAL -->
+<!-- COINS MODAL (WITH USER'S TELEBIRR & CBE) -->
 <div class="modal" id="coinModal">
   <div class="modal-box">
-    <strong>🪙 Coins Biti (Telebirr / CBE)</strong>
-    <p style="font-size:12px; color:#cbd5e1;">Kaffaltii raawwachuuf lakkoofsa Telebirr/CBE armaan gadiitti ergaa, ID kaffaltii nuuf ergaa:</p>
-    <div style="background:#0f172a; padding:10px; border-radius:10px; font-size:12px; border:1px solid #334155;">
-      📱 Telebirr / CBE: <strong style="color:#25f4ee;">09XXXXXXXX / 1000XXXXXXXX</strong>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>🪙 Coins Biti (Telebirr / CBE)</strong>
+      <button type="button" class="back-btn" onclick="closeModals()">⬅️ Back</button>
+    </div>
+    <p style="font-size:12px; color:#cbd5e1;">Kaffaltii lakkoofsa Telebirr ykn CBE armaan gadiitti ergaa, lakkoofsa mirkaneessaa (Transaction ID) nuuf ergaa:</p>
+    <div class="pay-card">
+      <div>📱 <strong>Telebirr:</strong> <span style="color:#25f4ee; font-weight:900;">0930787179</span></div>
+      <div>🏦 <strong>CBE Bank:</strong> <span style="color:#fbbf24; font-weight:900;">1000492772503</span></div>
     </div>
     <button type="button" class="btn gold" onclick="requestCoins(200, '350 ETB')">+200 Coins (350 ETB / $2.99)</button>
-    <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
+    <button type="button" class="btn pink" onclick="requestCoins(600, '950 ETB')">+600 Coins (950 ETB / $7.99)</button>
   </div>
 </div>
 
 <!-- WALLET MODAL -->
 <div class="modal" id="cashModal">
   <div class="modal-box">
-    <strong>🌍 International & Local Cash-Out</strong>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>🌍 International & Local Cash-Out</strong>
+      <button type="button" class="back-btn" onclick="closeModals()">⬅️ Back</button>
+    </div>
     <p style="font-size:13px;">Diamonds: <strong id="mDia">0</strong> = <strong style="color:#10b981;">$<span id="mUsd">0.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">0</span> ETB</strong></p>
     <select id="payType">
       <option>🇪🇹 Telebirr</option>
@@ -306,15 +344,14 @@
     </select>
     <input type="text" id="payAcc" placeholder="Lakkoofsa herregaa / Email..." />
     <button type="button" class="btn green" id="btnCashOut">✅ Gaaffii Maallaqaa Ergi</button>
-    <button type="button" class="btn dark" onclick="closeModals()">Cufi</button>
   </div>
 </div>
 
-<!-- FIREBASE SDK & APP LOGIC -->
+<!-- FIREBASE SDK & GLOBAL CLOUD LOGIC -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, query, orderBy, limit, onSnapshot, increment, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
@@ -330,9 +367,10 @@
   const db = getFirestore(app);
 
   let currentUser = null;
-  let userName = "Ati_Creator";
+  let userName = "Creator";
   let coins = 0;
   let diamonds = 0;
+  let giftRecipientUid = null;
 
   window.syncWallet = function() {
     document.getElementById("coinVal").textContent = coins;
@@ -344,10 +382,7 @@
 
   async function saveWalletToCloud() {
     if (!currentUser) return;
-    await updateDoc(doc(db, "users", currentUser.uid), {
-      coins: coins,
-      diamonds: diamonds
-    });
+    await updateDoc(doc(db, "users", currentUser.uid), { coins, diamonds });
   }
 
   onAuthStateChanged(auth, async (user) => {
@@ -368,7 +403,7 @@
         });
       }
       document.getElementById("btnAuthTop").textContent = "👤 " + userName;
-      document.getElementById("welcomeUser").textContent = "Baga nagaan dhufte, @" + userName + "! ✨";
+      document.getElementById("welcomeUser").textContent = "Baga nagaan dhufte, @" + userName + "! 🌍✨";
       document.getElementById("btnDoLogout").style.display = "block";
     } else {
       userName = "Guest";
@@ -381,6 +416,93 @@
     syncWallet();
   });
 
+  // REAL-TIME GLOBAL FEED LISTENER
+  const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(25));
+  onSnapshot(postsQuery, (snapshot) => {
+    const list = document.getElementById("feedList");
+    const status = document.getElementById("feedStatus");
+    list.innerHTML = "";
+    status.textContent = snapshot.size + " Maxxansaalee";
+
+    if (snapshot.empty) {
+      list.innerHTML = '<div class="card"><div style="font-weight:800; color:#25f4ee;">@VoxBridge_Official</div><p style="font-size:13px;">Baga gara VoxBridge Global Studio dhuftan! Suuraa keessan ka\'aatii maxxansaa — namni addunyaa guutuu ni arga!</p></div>';
+      return;
+    }
+
+    snapshot.forEach((docSnap) => {
+      const p = docSnap.data();
+      const pid = docSnap.id;
+      const div = document.createElement("div");
+      div.className = "card";
+
+      let mediaHtml = "";
+      if (p.imageData) {
+        mediaHtml = '<img src="' + p.imageData + '" style="width:100%; border-radius:12px;" />';
+      }
+
+      let commentsHtml = "";
+      if (p.comments && p.comments.length > 0) {
+        commentsHtml = '<div class="comment-box">' +
+          p.comments.slice(-3).map(c => '<div><strong style="color:#25f4ee;">@' + c.user + ':</strong> ' + c.text + '</div>').join("") +
+          '</div>';
+      }
+
+      const safeCap = (p.caption || "").replace(/'/g, "");
+      div.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<span style="font-weight:800; color:#25f4ee;">@' + (p.authorName || "Creator") + '</span>' +
+          '<small style="color:#64748b; font-size:10px;">🌍 Global</small>' +
+        '</div>' +
+        mediaHtml +
+        '<p style="font-size:13px;">' + (p.caption || "") + '</p>' +
+        commentsHtml +
+        '<div class="feed-actions">' +
+          '<button type="button" class="act-btn" onclick="likeGlobalPost(\'' + pid + '\')">❤️ ' + (p.likes || 0) + '</button>' +
+          '<button type="button" class="act-btn" onclick="commentGlobalPost(\'' + pid + '\')">💬 Yaada</button>' +
+          '<button type="button" class="act-btn" onclick="readOut(\'' + safeCap + '\')">🗣️ Dubbisi</button>' +
+          '<button type="button" class="act-btn" onclick="openGiftBox(\'' + (p.authorName || "Creator") + '\', \'' + (p.authorUid || "") + '\')">🎁 Gift</button>' +
+        '</div>';
+      list.appendChild(div);
+    });
+  });
+
+  // PUBLISH TO GLOBAL CLOUD FEED
+  window.publishPostToCloud = async function(imageDataUrl, caption) {
+    if (!currentUser) {
+      alert("Jalqaba akkaawuntii keetiin seeni (👤 Seeni)!");
+      document.getElementById("authModal").classList.add("open");
+      return;
+    }
+    try {
+      await addDoc(collection(db, "posts"), {
+        authorUid: currentUser.uid,
+        authorName: userName,
+        imageData: imageDataUrl || "",
+        caption: caption,
+        likes: 1,
+        comments: [],
+        createdAt: serverTimestamp()
+      });
+      goPage("pageHome");
+    } catch (e) {
+      alert("Maxxansuun hin danda'amne: " + e.message);
+    }
+  };
+
+  window.likeGlobalPost = async function(pid) {
+    await updateDoc(doc(db, "posts", pid), { likes: increment(1) });
+  };
+
+  window.commentGlobalPost = async function(pid) {
+    if (!currentUser) { document.getElementById("authModal").classList.add("open"); return; }
+    const txt = prompt("Yaada kee barreessi:");
+    if (!txt || !txt.trim()) return;
+    await updateDoc(doc(db, "posts", pid), {
+      comments: arrayUnion({ user: userName, text: txt.trim() })
+    });
+  };
+
+  // SIGN UP / LOGIN / LOGOUT
   document.getElementById("btnDoSignup").addEventListener("click", async () => {
     const name = document.getElementById("authName").value.trim() || "Creator";
     const email = document.getElementById("authEmail").value.trim();
@@ -389,13 +511,11 @@
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await setDoc(doc(db, "users", cred.user.uid), {
-        name: name, email: email, coins: 100, diamonds: 10, createdAt: serverTimestamp()
+        name, email, coins: 100, diamonds: 10, createdAt: serverTimestamp()
       });
-      alert("🎉 Baga gammaddan! Akkaawuntiin banameera. Coins 100 fi Diamonds 10 argattaniittu!");
+      alert("🎉 Baga gammaddan! Coins 100 fi Diamonds 10 argattaniittu!");
       closeModals();
-    } catch (e) {
-      alert("Dogoggora: " + e.message);
-    }
+    } catch (e) { alert("Dogoggora: " + e.message); }
   });
 
   document.getElementById("btnDoLogin").addEventListener("click", async () => {
@@ -404,40 +524,49 @@
     if (!email || !pass) { alert("Email fi Password galchi!"); return; }
     try {
       await signInWithEmailAndPassword(auth, email, pass);
-      alert("✅ Milkaa'inaan seentaniittu!");
       closeModals();
-    } catch (e) {
-      alert("Email ykn Password dogoggora: " + e.message);
-    }
+    } catch (e) { alert("Email ykn Password dogoggora: " + e.message); }
   });
 
   document.getElementById("btnDoLogout").addEventListener("click", async () => {
     await signOut(auth);
     closeModals();
-    alert("Akkaawuntii keessaa baataniittu.");
   });
+
+  // GIFT TO CREATOR (CREDITS CREATOR IN FIRESTORE)
+  window.openGiftBox = function(name, uid) {
+    document.getElementById("giftTarget").textContent = name;
+    giftRecipientUid = uid || null;
+    document.getElementById("giftModal").classList.add("open");
+  };
 
   window.sendGift = async function(c) {
     if (!currentUser) { closeModals(); document.getElementById("authModal").classList.add("open"); return; }
     if (coins < c) { closeModals(); document.getElementById("coinModal").classList.add("open"); return; }
     coins -= c;
-    diamonds += Math.round(c * 0.7);
+    const earnedDiamonds = Math.round(c * 0.7);
+    if (giftRecipientUid && giftRecipientUid !== currentUser.uid) {
+      await updateDoc(doc(db, "users", giftRecipientUid), { diamonds: increment(earnedDiamonds) });
+    } else {
+      diamonds += earnedDiamonds;
+    }
     syncWallet();
     await saveWalletToCloud();
     closeModals();
-    alert("🎁 Kennaan ergameera! Diamonds kee kuusaa keessatti dabalamaniiru.");
+    alert("🎁 Kennaan ergameera!");
   };
 
+  // COIN PURCHASE REQUEST (TELEBIRR 0930787179 / CBE 1000492772503)
   window.requestCoins = async function(amount, price) {
     if (!currentUser) { closeModals(); document.getElementById("authModal").classList.add("open"); return; }
-    const refId = prompt("Lakkoofsa mirkaneessaa kaffaltii (Transaction ID / SMS Reference) galchi:");
+    const refId = prompt("Erga gara Telebirr (0930787179) ykn CBE (1000492772503) ergitee booda lakkoofsa mirkaneessaa (Transaction ID) galchi:");
     if (!refId) return;
     await addDoc(collection(db, "coin_orders"), {
       uid: currentUser.uid,
       email: currentUser.email,
       name: userName,
       coinsRequested: amount,
-      price: price,
+      price,
       transactionRef: refId,
       status: "pending",
       createdAt: serverTimestamp()
@@ -446,6 +575,7 @@
     alert("✅ Gaaffiin kee ergameera! Akkuma mirkanaa'een Coins " + amount + " akkaawuntii keetti ni dabalama.");
   };
 
+  // CASH-OUT REQUEST
   document.getElementById("btnCashOut").addEventListener("click", async () => {
     if (!currentUser) { closeModals(); document.getElementById("authModal").classList.add("open"); return; }
     const acc = document.getElementById("payAcc").value.trim();
@@ -457,15 +587,9 @@
     const sentDiamonds = diamonds;
     const etbAmount = Math.round(sentDiamonds * 2.5);
     await addDoc(collection(db, "cashout_requests"), {
-      uid: currentUser.uid,
-      email: currentUser.email,
-      name: userName,
-      method: method,
-      account: acc,
-      diamonds: sentDiamonds,
-      etbAmount: etbAmount,
-      status: "pending",
-      createdAt: serverTimestamp()
+      uid: currentUser.uid, email: currentUser.email, name: userName,
+      method, account: acc, diamonds: sentDiamonds, etbAmount,
+      status: "pending", createdAt: serverTimestamp()
     });
     diamonds = 0;
     syncWallet();
@@ -473,8 +597,6 @@
     closeModals();
     alert("✅ Gaaffiin kaffaltii (" + sentDiamonds + " Diamonds = " + etbAmount + " ETB) gara " + method + " (" + acc + ") galmaa'eera!");
   });
-
-  window.getCurrentUserName = () => userName;
 </script>
 
 <!-- UI, CAMERA, BG EDIT & VOICE ENGINE -->
@@ -510,29 +632,21 @@
   document.getElementById("btnOpenCash").addEventListener("click", () => { if(window.syncWallet) syncWallet(); document.getElementById("cashModal").classList.add("open"); });
   document.getElementById("navCash").addEventListener("click", () => { if(window.syncWallet) syncWallet(); document.getElementById("cashModal").classList.add("open"); });
 
-  function openGiftBox(name) { document.getElementById("giftTarget").textContent = name; document.getElementById("giftModal").classList.add("open"); }
-  function likePost(btn) { btn.classList.toggle("liked"); }
+  function shareApp() {
+    var url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title: "VoxBridge Studio", text: "Appii haaraa VoxBridge Studio irratti na hordofaa!", url: url });
+    } else {
+      navigator.clipboard.writeText(url);
+      alert("🔗 Linkiin appichaa copy ta'eera: " + url);
+    }
+  }
+
   function readOut(txt) {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt));
     }
-  }
-
-  function pushFeed(mediaHtml, caption) {
-    var uname = window.getCurrentUserName ? window.getCurrentUserName() : "Ati_Creator";
-    var div = document.createElement("div");
-    div.className = "card";
-    div.innerHTML = '<div style="font-weight:800; color:#25f4ee;">@' + uname + ' • VoxBridge Studio</div>' +
-      mediaHtml +
-      '<p style="font-size:13px;">' + caption + '</p>' +
-      '<div class="feed-actions">' +
-        '<button type="button" class="act-btn" onclick="likePost(this)">❤️ Like</button>' +
-        '<button type="button" class="act-btn" onclick="readOut(\'' + caption.replace(/'/g, "") + '\')">🗣️ Dubbisi</button>' +
-        '<button type="button" class="act-btn" onclick="openGiftBox(\'' + uname + '\')">🎁 Gift</button>' +
-      '</div>';
-    var list = document.getElementById("feedList");
-    list.insertBefore(div, list.firstChild);
   }
 
   async function startStopCam() {
@@ -604,12 +718,12 @@
     camRaf = requestAnimationFrame(loop);
   }
 
+  // COMPRESSED JPEG FOR FAST GLOBAL CLOUD UPLOAD
   document.getElementById("btnSnap").addEventListener("click", () => {
     if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
-    var url = document.getElementById("camCan").toDataURL("image/png");
+    var url = document.getElementById("camCan").toDataURL("image/jpeg", 0.65);
     var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Photo 📸✨";
-    pushFeed('<img src="' + url + '" style="width:100%; border-radius:12px;" />', cap);
-    goPage("pageHome");
+    if (window.publishPostToCloud) publishPostToCloud(url, cap);
   });
 
   document.getElementById("btnRec").addEventListener("click", function() {
@@ -621,14 +735,16 @@
     mediaRec = new MediaRecorder(st); recParts = [];
     mediaRec.ondataavailable = e => { if (e.data.size > 0) recParts.push(e.data); };
     mediaRec.onstop = () => {
-      var url = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
-      var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Video 🎥✨";
-      pushFeed('<video src="' + url + '" controls autoplay loop playsinline style="width:100%; border-radius:12px;"></video>', cap);
-      goPage("pageHome");
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
+      a.download = "VoxBridge_Video.webm";
+      a.click();
+      alert("🎥 Viidiyoon kee gara bilbila keetti buufameera (Saved)!");
     };
-    mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Post";
+    mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Save";
   });
 
+  // BG EDITOR
   document.getElementById("btnPickSub").addEventListener("click", () => document.getElementById("inpSub").click());
   document.getElementById("btnPickBg").addEventListener("click", () => document.getElementById("inpBg").click());
   document.getElementById("inpSub").addEventListener("change", e => {
@@ -676,9 +792,9 @@
 
   document.getElementById("btnPostBg").addEventListener("click", () => {
     if (!subPhoto) { alert("Jalqaba suuraa filadhu!"); return; }
-    var url = document.getElementById("bgCan").toDataURL("image/png");
-    pushFeed('<img src="' + url + '" style="width:100%; border-radius:12px;" />', document.getElementById("bgTxt").value.trim() || "VoxBridge Studio Photo 🖼️✨");
-    goPage("pageHome");
+    var url = document.getElementById("bgCan").toDataURL("image/jpeg", 0.65);
+    var cap = document.getElementById("bgTxt").value.trim() || "VoxBridge Studio Photo 🖼️✨";
+    if (window.publishPostToCloud) publishPostToCloud(url, cap);
   });
 
   document.getElementById("btnSaveBg").addEventListener("click", () => {
@@ -686,6 +802,7 @@
     var a = document.createElement("a"); a.download = "VoxBridge_Studio.png"; a.href = document.getElementById("bgCan").toDataURL("image/png"); a.click();
   });
 
+  // AI VOICE
   document.getElementById("btnSpeak").addEventListener("click", () => {
     var t = document.getElementById("ttsBox").value.trim(); if (t) readOut(t);
   });
