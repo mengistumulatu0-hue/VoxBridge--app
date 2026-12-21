@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -210,8 +211,15 @@
     messagingSenderId: "310852389364",
     appId: "1:310852389364:web:189abe2beaaede337791a1"
   };
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth(), db = firebase.database();
+
+  let auth = null, db = null;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.database();
+  } catch (e) {
+    console.error("Firebase init error:", e);
+  }
 
   let mode = 'login', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
   let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
@@ -262,32 +270,34 @@
 
     const cleanU = rawU.replace(/[^a-zA-Z0-9_]/g, '');
     if (cleanU.length < 3) {
-      err.innerText = 'Username must be at least 3 letters or numbers!';
+      err.innerText = 'Username yoo xiqqaate qubee 3 ta\'uu qaba!';
       return;
     }
     if (p.length < 4) {
-      err.innerText = 'Password must be at least 4 characters!';
+      err.innerText = 'Password yoo xiqqaate qubee/lakkoofsa 4 ta\'uu qaba!';
       return;
     }
 
     const k = cleanU.toLowerCase();
     const email = k + '@voxbridge.app';
+    const fbPass = p.length < 6 ? p + '00' : p; // Firebase Auth min 6 chars
     btn.disabled = true;
     btn.innerText = 'Connecting...';
 
-    try {
-      const snap = await db.ref('users/' + k).once('value');
-      if (mode === 'register') {
-        if (snap.exists()) {
-          err.innerText = 'Username "' + cleanU + '" already exists! Tap Login.';
-          btn.disabled = false;
-          btn.innerText = 'Register';
-          return;
-        }
-        try {
-          if (p.length >= 6) await auth.createUserWithEmailAndPassword(email, p);
-        } catch (authE) {}
+    // Local storage backup for offline/permission issues
+    let localUsers = {};
+    try { localUsers = JSON.parse(localStorage.getItem('vb_all_users') || '{}'); } catch(e) {}
 
+    try {
+      if (mode === 'register') {
+        if (auth) {
+          try { await auth.createUserWithEmailAndPassword(email, fbPass); } catch (e) {
+            if (e.code === 'auth/email-already-in-use') {
+              err.innerText = 'Username "' + cleanU + '" duraan galmaa\'eera! Login tuqi.';
+              btn.disabled = false; btn.innerText = 'Register'; return;
+            }
+          }
+        }
         const newUser = {
           username: cleanU,
           key: k,
@@ -297,29 +307,37 @@
           diamonds: 10,
           following: []
         };
-        await db.ref('users/' + k).set(newUser);
+        localUsers[k] = newUser;
+        localStorage.setItem('vb_all_users', JSON.stringify(localUsers));
+        if (db) {
+          try { await db.ref('users/' + k).set(newUser); } catch(dbErr) { console.warn(dbErr); }
+        }
         enterApp(newUser);
       } else {
-        if (!snap.exists()) {
-          err.innerText = 'Account "' + cleanU + '" not found! Tap Register first.';
-          btn.disabled = false;
-          btn.innerText = 'Login';
-          return;
+        if (auth) {
+          try { await auth.signInWithEmailAndPassword(email, fbPass); } catch (e) {}
         }
-        const dbUser = snap.val();
-        if (dbUser.pass && dbUser.pass !== p) {
-          err.innerText = 'Wrong password! Try again.';
-          btn.disabled = false;
-          btn.innerText = 'Login';
-          return;
+        let foundUser = null;
+        if (db) {
+          try {
+            const snap = await db.ref('users/' + k).once('value');
+            if (snap.exists()) foundUser = snap.val();
+          } catch (dbErr) { console.warn(dbErr); }
         }
-        try {
-          if (p.length >= 6) await auth.signInWithEmailAndPassword(email, p);
-        } catch (authE) {}
-        enterApp(dbUser);
+        if (!foundUser && localUsers[k]) foundUser = localUsers[k];
+
+        if (!foundUser) {
+          err.innerText = 'Akkaawuntiin "' + cleanU + '" hin argamne! Jalqaba Register godhi.';
+          btn.disabled = false; btn.innerText = 'Login'; return;
+        }
+        if (foundUser.pass && foundUser.pass !== p) {
+          err.innerText = 'Password dogoggora! Irra deebi\'ii yaali.';
+          btn.disabled = false; btn.innerText = 'Login'; return;
+        }
+        enterApp(foundUser);
       }
     } catch (e) {
-      err.innerText = 'Connection Error: ' + e.message;
+      err.innerText = 'Rakkoo: ' + e.message;
     } finally {
       btn.disabled = false;
       btn.innerText = mode === 'login' ? 'Login' : 'Register';
@@ -328,11 +346,15 @@
 
   function logout() {
     localStorage.removeItem('vb_saved_user');
-    auth.signOut().catch(() => {});
+    if (auth) auth.signOut().catch(() => {});
     location.reload();
   }
 
   function startSync() {
+    renderProfile();
+    renderFeed();
+    if (!db) return;
+
     db.ref('users').on('value', s => {
       users = s.val() || {};
       if (users[me.key]) {
@@ -344,7 +366,7 @@
       renderCreators();
       document.getElementById('roomSel').innerHTML = '<option value="global">🌍 Global Chat</option>' +
         Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
-    }, e => toast('Sync error: ' + e.message));
+    }, e => console.warn('Sync warning:', e.message));
 
     db.ref('posts').on('value', s => {
       const o = s.val() || {};
@@ -382,7 +404,7 @@
     }).join('');
   }
 
-  function likePost(id, c) { db.ref('posts/' + id + '/likes').set(c + 1); }
+  function likePost(id, c) { if (db) db.ref('posts/' + id + '/likes').set(c + 1); }
 
   function openComm(id) {
     activePost = id;
@@ -394,7 +416,7 @@
   function addComm() {
     const t = document.getElementById('cInp').value.trim(); if (!t) return;
     document.getElementById('cInp').value = '';
-    db.ref('posts/' + activePost + '/comments').push({ user: me.username, text: t });
+    if (db) db.ref('posts/' + activePost + '/comments').push({ user: me.username, text: t });
     closeModal('commModal');
   }
 
@@ -439,7 +461,12 @@
       mediaType = selFile.type.startsWith('video') ? 'video' : 'image';
       mediaUrl = await new Promise(r => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(selFile); });
     }
-    await db.ref('posts').push({ author: me.username, authorKey: me.key, text, mediaUrl, mediaType, likes: 0 });
+    const postObj = { author: me.username, authorKey: me.key, text, mediaUrl, mediaType, likes: 0 };
+    if (db) {
+      try { await db.ref('posts').push(postObj); } catch(e) { posts.unshift({ id: Date.now().toString(), ...postObj }); renderFeed(); }
+    } else {
+      posts.unshift({ id: Date.now().toString(), ...postObj }); renderFeed();
+    }
     selFile = null; document.getElementById('capInp').value = ''; btn.disabled = false; btn.innerText = '🚀 Post Video Now';
     closeStudio(); goTab('home');
   }
@@ -447,8 +474,10 @@
   function openGift(k) { giftTo = k; document.getElementById('gTo').innerText = '@' + k; openModal('giftModal'); }
   async function sendGift(em, name, cost) {
     if ((me.coins || 0) < cost) { closeModal('giftModal'); toast('Not enough coins!'); openWallet(); return; }
-    await db.ref('users/' + me.key + '/coins').set(me.coins - cost);
-    if (users[giftTo]) await db.ref('users/' + giftTo + '/diamonds').set((users[giftTo].diamonds || 0) + Math.round(cost * 0.7));
+    if (db) {
+      await db.ref('users/' + me.key + '/coins').set(me.coins - cost);
+      if (users[giftTo]) await db.ref('users/' + giftTo + '/diamonds').set((users[giftTo].diamonds || 0) + Math.round(cost * 0.7));
+    }
     closeModal('giftModal'); toast(em + ' Sent ' + name + '!');
   }
 
@@ -460,7 +489,7 @@
     const coins = Number(document.getElementById('pkgSel').value);
     const tx = document.getElementById('txInp').value.trim();
     if (!tx) { toast('Enter Transaction ID!'); return; }
-    await db.ref('orders').push({ user: me.username, userKey: me.key, coins, tx, status: 'pending' });
+    if (db) await db.ref('orders').push({ user: me.username, userKey: me.key, coins, tx, status: 'pending' });
     document.getElementById('txInp').value = ''; toast('✅ Order submitted!'); closeModal('walletModal');
   }
   function renderOrders(o) {
@@ -471,7 +500,7 @@
       </div>`).join('');
   }
   async function approveOrder(id, k, c) {
-    if (!users[k]) return;
+    if (!users[k] || !db) return;
     await db.ref('users/' + k + '/coins').set((users[k].coins || 0) + Number(c));
     await db.ref('orders/' + id + '/status').set('approved');
     toast('Approved +' + c + ' Coins!');
@@ -486,7 +515,7 @@
         <div><b>${t.trackName}</b><br><small>${t.artistName}</small></div>
         <div style="display:flex;gap:6px;">
           <button class="pill" onclick="const p=document.getElementById('mPlayer');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play();">▶️</button>
-          <button class="pill" onclick="db.ref('posts').push({author:me.username,authorKey:me.key,text:'🎵 ${t.trackName}',mediaUrl:'${t.previewUrl}',mediaType:'audio',likes:0});goTab('home');">+Post</button>
+          <button class="pill" onclick="if(db)db.ref('posts').push({author:me.username,authorKey:me.key,text:'🎵 ${t.trackName}',mediaUrl:'${t.previewUrl}',mediaType:'audio',likes:0});goTab('home');">+Post</button>
         </div>
       </div>`).join('');
   }
@@ -494,7 +523,9 @@
   function claimDaily() {
     const d = new Date().toDateString();
     if (localStorage.getItem('vb_d') === d) { toast('Already claimed today!'); return; }
-    db.ref('users/' + me.key + '/coins').set((me.coins || 0) + 25);
+    me.coins = (me.coins || 0) + 25;
+    if (db) db.ref('users/' + me.key + '/coins').set(me.coins);
+    renderProfile();
     localStorage.setItem('vb_d', d); toast('+25 Coins added!');
   }
 
@@ -511,11 +542,11 @@
   function toggleFollow(k) {
     let f = me.following || [];
     f = f.includes(k) ? f.filter(x => x !== k) : [...f, k];
-    db.ref('users/' + me.key + '/following').set(f);
+    if (db) db.ref('users/' + me.key + '/following').set(f);
   }
 
   function loadChat() {
-    if (!me) return;
+    if (!me || !db) return;
     const room = document.getElementById('roomSel').value;
     const path = room === 'global' ? 'public_chat' : 'dms/' + [me.key, room].sort().join('_');
     db.ref(path).limitToLast(25).off();
@@ -537,7 +568,7 @@
     });
   }
   function sendChat() {
-    const t = document.getElementById('msgInp').value.trim(); if (!t) return;
+    const t = document.getElementById('msgInp').value.trim(); if (!t || !db) return;
     document.getElementById('msgInp').value = '';
     const room = document.getElementById('roomSel').value;
     const path = room === 'global' ? 'public_chat' : 'dms/' + [me.key, room].sort().join('_');
@@ -561,6 +592,19 @@
     document.getElementById('stFing').innerText = (me.following || []).length;
     document.getElementById('stFers').innerText = Object.values(users).filter(u => (u.following || []).includes(me.key)).length;
     document.getElementById('myPosts').innerHTML = posts.filter(p => p.authorKey === me.key).map(p => `
-      <div class="card" style="display:flex;justify-content:space-between;"><span>${p.text||'Post'}</span><button class="pill" style="background:var(--red);" onclick="db.ref('posts/${p.id}').remove()">Delete</button></div>`).join('');
+      <div class="card" style="display:flex;justify-content:space-between;"><span>${p.text||'Post'}</span><button class="pill" style="background:var(--red);" onclick="if(db)db.ref('posts/${p.id}').remove()">Delete</button></div>`).join('');
   }
 
+  function goTab(t) {
+    ['vHome','vDiscover','vInbox','vProfile'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['nHome','nDiscover','nInbox','nProfile'].forEach(id => document.getElementById(id).classList.remove('active'));
+    if (t==='home'){ document.getElementById('vHome').classList.remove('hidden'); document.getElementById('nHome').classList.add('active'); }
+    if (t==='discover'){ document.getElementById('vDiscover').classList.remove('hidden'); document.getElementById('nDiscover').classList.add('active'); }
+    if (t==='inbox'){ document.getElementById('vInbox').classList.remove('hidden'); document.getElementById('nInbox').classList.add('active'); loadChat(); }
+    if (t==='profile'){ document.getElementById('vProfile').classList.remove('hidden'); document.getElementById('nProfile').classList.add('active'); }
+  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+</script>
+</body>
+</html>
