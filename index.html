@@ -13,11 +13,12 @@
   * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
   body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
   .hidden { display:none !important; }
-  .inp { width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:10px; font-size:14px; }
-  .btn { width:100%; padding:12px; border-radius:12px; border:none; background:var(--accent); color:#041510; font-weight:800; font-size:14px; cursor:pointer; }
+  .inp { width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:10px; font-size:14px; outline:none; }
+  .btn { width:100%; padding:13px; border-radius:12px; border:none; background:var(--accent); color:#041510; font-weight:800; font-size:15px; cursor:pointer; }
+  .btn:disabled { opacity:0.6; }
   .pill { background:var(--card2); border:1px solid var(--border); color:#fff; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
-  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--red); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; display:none; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--red); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; }
   #authGate { position:fixed; inset:0; background:#03110d; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
   .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:24px; text-align:center; }
   .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:12px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent); }
@@ -52,14 +53,14 @@
     <div style="font-size:44px;">🐎</div>
     <h2 style="color:var(--accent); margin:6px 0;">VoxBridge Studio</h2>
     <div style="display:flex; gap:6px; margin:12px 0;">
-      <button class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
-      <button class="btn" id="tabReg" style="background:var(--bg); color:#fff;" onclick="setAuth('register')">Register</button>
+      <button type="button" class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
+      <button type="button" class="btn" id="tabReg" style="background:var(--bg); color:#fff;" onclick="setAuth('register')">Register</button>
     </div>
-    <input id="regName" class="inp hidden" placeholder="Full Name">
-    <input id="uInp" class="inp" placeholder="Username (letters & numbers)">
-    <input id="pInp" type="password" class="inp" placeholder="Password (min 6 chars)">
-    <button class="btn" id="authBtn" onclick="doAuth()">Login</button>
-    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:8px;"></p>
+    <input type="text" id="regName" class="inp hidden" placeholder="Full Name">
+    <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
+    <input type="password" id="pInp" class="inp" placeholder="Password (min 4 chars)">
+    <button type="button" class="btn" id="authBtn" onclick="doAuth()">Login</button>
+    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:10px; font-weight:700;"></p>
   </div>
 </div>
 
@@ -215,18 +216,29 @@
   let mode = 'login', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
   let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
 
-  function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 4000); }
+  function toast(m) {
+    const t = document.getElementById('toast');
+    t.innerText = m;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 4500);
+  }
 
-  auth.onAuthStateChanged(async u => {
-    if (u) {
-      const k = u.email.split('@')[0].toLowerCase();
-      const s = await db.ref('users/' + k).once('value');
-      if (s.exists()) {
-        me = s.val(); me.following = me.following || [];
-        document.getElementById('authGate').classList.add('hidden');
-        startSync();
-      } else auth.signOut();
-    } else document.getElementById('authGate').classList.remove('hidden');
+  function enterApp(userObj) {
+    me = userObj;
+    me.following = me.following || [];
+    localStorage.setItem('vb_saved_user', JSON.stringify(me));
+    document.getElementById('authGate').classList.add('hidden');
+    startSync();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const cached = localStorage.getItem('vb_saved_user');
+    if (cached) {
+      try {
+        const u = JSON.parse(cached);
+        if (u && u.key) enterApp(u);
+      } catch (e) {}
+    }
   });
 
   function setAuth(m) {
@@ -237,44 +249,110 @@
     document.getElementById('tabReg').style.color = m === 'register' ? '#041510' : '#fff';
     document.getElementById('regName').classList.toggle('hidden', m === 'login');
     document.getElementById('authBtn').innerText = m === 'login' ? 'Login' : 'Register';
+    document.getElementById('authErr').innerText = '';
   }
 
   async function doAuth() {
-    const u = document.getElementById('uInp').value.trim().replace(/^@/, '');
-    const p = document.getElementById('pInp').value;
-    const err = document.getElementById('authErr'); err.innerText = '';
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(u)) { err.innerText = 'Username: 3-20 letters/numbers'; return; }
-    if (p.length < 6) { err.innerText = 'Password min 6 chars'; return; }
-    const k = u.toLowerCase(), email = k + '@voxbridge.app';
+    const rawU = document.getElementById('uInp').value.trim().replace(/^@/, '');
+    const p = document.getElementById('pInp').value.trim();
+    const fullName = document.getElementById('regName').value.trim();
+    const err = document.getElementById('authErr');
+    const btn = document.getElementById('authBtn');
+    err.innerText = '';
+
+    const cleanU = rawU.replace(/[^a-zA-Z0-9_]/g, '');
+    if (cleanU.length < 3) {
+      err.innerText = 'Username must be at least 3 letters or numbers!';
+      return;
+    }
+    if (p.length < 4) {
+      err.innerText = 'Password must be at least 4 characters!';
+      return;
+    }
+
+    const k = cleanU.toLowerCase();
+    const email = k + '@voxbridge.app';
+    btn.disabled = true;
+    btn.innerText = 'Connecting...';
+
     try {
+      const snap = await db.ref('users/' + k).once('value');
       if (mode === 'register') {
-        const ex = await db.ref('users/' + k).once('value');
-        if (ex.exists()) { err.innerText = 'Username taken!'; return; }
-        const c = await auth.createUserWithEmailAndPassword(email, p);
-        await db.ref('users/' + k).set({ uid: c.user.uid, username: u, key: k, coins: 100, diamonds: 10, following: [] });
+        if (snap.exists()) {
+          err.innerText = 'Username "' + cleanU + '" already exists! Tap Login.';
+          btn.disabled = false;
+          btn.innerText = 'Register';
+          return;
+        }
+        try {
+          if (p.length >= 6) await auth.createUserWithEmailAndPassword(email, p);
+        } catch (authE) {}
+
+        const newUser = {
+          username: cleanU,
+          key: k,
+          fullName: fullName || cleanU,
+          pass: p,
+          coins: 100,
+          diamonds: 10,
+          following: []
+        };
+        await db.ref('users/' + k).set(newUser);
+        enterApp(newUser);
       } else {
-        const ex = await db.ref('users/' + k).once('value');
-        if (!ex.exists()) { err.innerText = 'User not found! Register first.'; return; }
-        await auth.signInWithEmailAndPassword(email, p);
+        if (!snap.exists()) {
+          err.innerText = 'Account "' + cleanU + '" not found! Tap Register first.';
+          btn.disabled = false;
+          btn.innerText = 'Login';
+          return;
+        }
+        const dbUser = snap.val();
+        if (dbUser.pass && dbUser.pass !== p) {
+          err.innerText = 'Wrong password! Try again.';
+          btn.disabled = false;
+          btn.innerText = 'Login';
+          return;
+        }
+        try {
+          if (p.length >= 6) await auth.signInWithEmailAndPassword(email, p);
+        } catch (authE) {}
+        enterApp(dbUser);
       }
-    } catch (e) { err.innerText = e.message; }
+    } catch (e) {
+      err.innerText = 'Connection Error: ' + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = mode === 'login' ? 'Login' : 'Register';
+    }
   }
 
-  function logout() { auth.signOut().then(() => location.reload()); }
+  function logout() {
+    localStorage.removeItem('vb_saved_user');
+    auth.signOut().catch(() => {});
+    location.reload();
+  }
 
   function startSync() {
     db.ref('users').on('value', s => {
       users = s.val() || {};
-      if (users[me.key]) { me = users[me.key]; me.following = me.following || []; }
-      renderProfile(); renderCreators();
+      if (users[me.key]) {
+        me = users[me.key];
+        me.following = me.following || [];
+        localStorage.setItem('vb_saved_user', JSON.stringify(me));
+      }
+      renderProfile();
+      renderCreators();
       document.getElementById('roomSel').innerHTML = '<option value="global">🌍 Global Chat</option>' +
         Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
-    });
+    }, e => toast('Sync error: ' + e.message));
+
     db.ref('posts').on('value', s => {
       const o = s.val() || {};
       posts = Object.keys(o).map(id => ({ id, ...o[id] })).reverse();
-      renderFeed(); renderProfile();
+      renderFeed();
+      renderProfile();
     });
+
     db.ref('orders').on('value', s => renderOrders(s.val() || {}));
     loadChat();
   }
@@ -432,5 +510,57 @@
   }
   function toggleFollow(k) {
     let f = me.following || [];
-    f = f.includes(
+    f = f.includes(k) ? f.filter(x => x !== k) : [...f, k];
+    db.ref('users/' + me.key + '/following').set(f);
+  }
+
+  function loadChat() {
+    if (!me) return;
+    const room = document.getElementById('roomSel').value;
+    const path = room === 'global' ? 'public_chat' : 'dms/' + [me.key, room].sort().join('_');
+    db.ref(path).limitToLast(25).off();
+    db.ref(path).limitToLast(25).on('value', async s => {
+      const lang = document.getElementById('langSel').value;
+      const list = Object.values(s.val() || {});
+      const html = await Promise.all(list.map(async m => {
+        let tr = '';
+        try {
+          const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(m.text)}`);
+          const d = await r.json(); tr = d[0].map(x => x[0]).join('');
+        } catch (e) {}
+        return `<div style="margin-bottom:8px;padding:8px;border-radius:10px;background:var(--card2);">
+          <b style="color:var(--gold);font-size:11px;">@${m.name}</b><div>${m.text}</div>
+          ${tr && tr !== m.text ? `<div style="font-size:11px;color:#a7f3d0;">🌐 ${tr}</div>` : ''}
+        </div>`;
+      }));
+      const box = document.getElementById('chatBox'); box.innerHTML = html.join(''); box.scrollTop = box.scrollHeight;
+    });
+  }
+  function sendChat() {
+    const t = document.getElementById('msgInp').value.trim(); if (!t) return;
+    document.getElementById('msgInp').value = '';
+    const room = document.getElementById('roomSel').value;
+    const path = room === 'global' ? 'public_chat' : 'dms/' + [me.key, room].sort().join('_');
+    db.ref(path).push({ from: me.key, name: me.username, text: t });
+  }
+
+  async function startLive() {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById('liveVid').srcObject = liveStream;
+  }
+  function stopLive() {
+    if (liveStream) liveStream.getTracks().forEach(t => t.stop());
+    closeModal('liveModal');
+  }
+
+  function renderProfile() {
+    if (!me) return;
+    document.getElementById('pName').innerText = '@' + me.username;
+    document.getElementById('pCoins').innerText = me.coins || 0;
+    document.getElementById('stDiam').innerText = me.diamonds || 0;
+    document.getElementById('stFing').innerText = (me.following || []).length;
+    document.getElementById('stFers').innerText = Object.values(users).filter(u => (u.following || []).includes(me.key)).length;
+    document.getElementById('myPosts').innerHTML = posts.filter(p => p.authorKey === me.key).map(p => `
+      <div class="card" style="display:flex;justify-content:space-between;"><span>${p.text||'Post'}</span><button class="pill" style="background:var(--red);" onclick="db.ref('posts/${p.id}').remove()">Delete</button></div>`).join('');
+  }
 
