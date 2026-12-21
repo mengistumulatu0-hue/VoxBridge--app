@@ -31,6 +31,20 @@
     max-width: 92%; text-align: center; display: none;
   }
 
+  /* GIFT FLYING OVERLAY */
+  #giftOverlay {
+    position: fixed; inset: 0; z-index: 9500; pointer-events: none;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%);
+  }
+  #giftOverlay.show { display: flex; animation: giftPop 2.4s ease forwards; }
+  @keyframes giftPop {
+    0% { opacity: 0; transform: scale(0.4) translateY(40px); }
+    20% { opacity: 1; transform: scale(1.15) translateY(0); }
+    80% { opacity: 1; transform: scale(1) translateY(-10px); }
+    100% { opacity: 0; transform: scale(0.9) translateY(-40px); }
+  }
+
   #authGate {
     position: fixed; inset: 0; background: radial-gradient(circle at top, #0f4c3a, #020b08);
     z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -131,6 +145,14 @@
   }
   .stab.active { background: var(--accent); color: #041510; }
 
+  /* TIKTOK GIFT GRID */
+  .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .gift-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px 6px;
+    text-align: center; cursor: pointer; transition: 0.15s;
+  }
+  .gift-item:active { transform: scale(0.94); border-color: var(--gold); }
+
   .chat-stream {
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
     padding: 12px; height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
@@ -203,6 +225,12 @@
 <body>
 
 <div id="globalToast"></div>
+
+<!-- GIFT ANIMATION OVERLAY -->
+<div id="giftOverlay">
+  <div id="giftAnimEmoji" style="font-size:105px;">🐎</div>
+  <div id="giftAnimText" style="background:rgba(0,0,0,0.75); padding:8px 18px; border-radius:20px; color:var(--gold); font-weight:800; font-size:15px; margin-top:8px;"></div>
+</div>
 
 <!-- AUTH GATE -->
 <div id="authGate">
@@ -317,7 +345,7 @@
 <div id="viewProfile" class="page-view hidden">
   <div class="card" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-      <button class="icon-pill" style="color:var(--gold);" onclick="openModal('coinModal')">🪙 <span id="profCoins">100</span></button>
+      <button class="icon-pill" style="color:var(--gold);" onclick="openWalletModal()">🪙 <span id="profCoins">100</span></button>
       <button class="icon-pill" onclick="openModal('settingsModal')">⚙️ Settings & Security</button>
     </div>
 
@@ -337,7 +365,7 @@
 
     <div style="display:flex; gap:8px;">
       <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="openModal('editProfileModal')">✏️ Edit Profile</button>
-      <button class="icon-pill" style="flex:1; justify-content:center;" onclick="openModal('coinModal')">💎 <span id="profDiamonds">10</span> Wallet</button>
+      <button class="icon-pill" style="flex:1; justify-content:center;" onclick="openWalletModal()">💎 <span id="profDiamonds">10</span> Wallet</button>
     </div>
   </div>
 
@@ -357,6 +385,52 @@
   <div class="nav-btn" id="navProfile" onclick="switchMainTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
 </div>
 
+<!-- TIKTOK GIFT BOX MODAL -->
+<div class="modal" id="giftModal">
+  <div class="sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>🎁 Send Gift to <span id="giftTargetLabel" style="color:var(--accent);">@Creator</span></h3>
+      <button onclick="closeModal('giftModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-size:12px;">
+      <span style="color:var(--gold); font-weight:800;">Balance: 🪙 <span id="giftModalCoins">0</span> Coins</span>
+      <button class="icon-pill" style="color:var(--accent);" onclick="closeModal('giftModal'); openWalletModal();">+ Buy Coins</button>
+    </div>
+    <div class="gift-grid">
+      <div class="gift-item" onclick="confirmSendGift('🌹', 'Rose', 5)">
+        <div style="font-size:34px;">🌹</div>
+        <div style="font-size:12px; font-weight:800; margin-top:4px;">Rose</div>
+        <div style="font-size:11px; color:var(--gold);">🪙 5</div>
+      </div>
+      <div class="gift-item" onclick="confirmSendGift('❤️', 'Super Heart', 10)">
+        <div style="font-size:34px;">❤️</div>
+        <div style="font-size:12px; font-weight:800; margin-top:4px;">Heart</div>
+        <div style="font-size:11px; color:var(--gold);">🪙 10</div>
+      </div>
+      <div class="gift-item" onclick="confirmSendGift('🐎', 'Oromo Stallion', 25)">
+        <div style="font-size:34px;">🐎</div>
+        <div style="font-size:12px; font-weight:800; margin-top:4px;">Stallion</div>
+        <div style="font-size:11px; color:var(--gold);">🪙 25</div>
+      </div>
+      <div class="gift-item" onclick="confirmSendGift('🦁', 'Golden Lion', 100)">
+        <div style="font-size:34px;">🦁</div>
+        <div style="font-size:12px; font-weight:800; margin-top:4px;">Lion</div>
+        <div style="font-size:11px; color:var(--gold);">🪙 100</div>
+      </div>
+      <div class="gift-item" onclick="confirmSendGift('🚀', 'Rocket', 250)">
+        <div style="font-size:34px;">🚀</div>
+        <div style="font-size:12px; font-weight:800; margin-top:4px;">Rocket</div>
+        <div style="font-size:11px; color:var(--gold);">🪙 250</div>
+      </div>
+      <div class="gift-item" onclick="confirmSendGift('👑', 'Royal Crown', 500)">
+        <div style="font-size:34px;">👑</div>
+        <div style="font-size:12px; font-weight:800; margin-top:4px;">Crown</div>
+        <div style="font-size:11px; color:var(--gold);">🪙 500</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- TIKTOK STUDIO CAMERA & UPLOAD MODAL -->
 <div class="modal" id="createModal">
   <div class="sheet">
@@ -370,7 +444,6 @@
       <button class="stab" id="stabGallery" onclick="switchStudioMode('gallery')">📁 Upload Gallery</button>
     </div>
 
-    <!-- IN-APP TIKTOK CAMERA RECORDER -->
     <div id="studioCameraPane">
       <div class="studio-cam-box">
         <video id="studioCamPreview" autoplay playsinline></video>
@@ -382,1094 +455,4 @@
       </div>
     </div>
 
-    <!-- GALLERY FILE UPLOADER -->
-    <div id="studioGalleryPane" class="hidden">
-      <label class="icon-pill" style="width:100%; justify-content:center; padding:18px; margin-bottom:10px; border-style:dashed;">
-        📁 Tap to Select Video, Photo or Audio (Max 8MB)
-        <input type="file" id="galleryFileInput" accept="video/*,image/*,audio/*" class="hidden" onchange="previewUpload(this)">
-      </label>
-    </div>
-
-    <textarea id="postCaption" class="inp" rows="2" placeholder="Write a caption... (#VoxBridge #Viral)"></textarea>
-    <div id="uploadStatus" style="font-size:12px; color:var(--accent); margin-bottom:8px; font-weight:700;"></div>
-    <div class="progress-bar" id="uploadProgBar"><div class="progress-fill" id="uploadProgFill"></div></div>
-    <button class="btn-primary" onclick="publishReel()" id="pubBtn">🚀 Post Video Now</button>
-  </div>
-</div>
-
-<!-- COMMENTS MODAL -->
-<div class="modal" id="commentsModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>💬 Comments</h3>
-      <button onclick="closeModal('commentsModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <div id="commentsList" style="max-height:45vh; overflow-y:auto; margin-bottom:10px;"></div>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="commentInp" class="inp" style="margin:0;" placeholder="Add a comment...">
-      <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="submitComment()">Post</button>
-    </div>
-  </div>
-</div>
-
-<!-- MULTI-USER WEBRTC LIVE MODAL -->
-<div class="modal" id="liveModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <span style="color:var(--red); font-weight:800;">🔴 LIVE BROADCAST & WATCH</span>
-      <button onclick="leaveLiveModal()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <div id="liveLobbySection">
-      <button class="btn-primary" style="background:var(--red); color:#fff; margin-bottom:12px;" onclick="startBroadcasterLive()">🎥 Start My Live Stream</button>
-      <h4 style="font-size:13px; margin-bottom:8px; color:var(--muted);">Active Live Streams Now:</h4>
-      <div id="activeLivesList"></div>
-    </div>
-    <div id="liveStageSection" class="hidden">
-      <video id="liveVideoPlayer" autoplay playsinline style="width:100%; height:240px; background:#000; border-radius:16px; object-fit:cover; margin-bottom:8px;"></video>
-      <div id="liveStageTitle" style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;"></div>
-      <div id="liveCommentsBox" style="height:110px; overflow-y:auto; background:var(--bg); border-radius:12px; padding:8px; font-size:12px; margin-bottom:8px;"></div>
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" id="liveChatInp" class="inp" style="margin:0; padding:8px;" placeholder="Say something in Live chat...">
-        <button class="btn-primary" style="width:auto; padding:0 14px;" onclick="sendLiveComment()">Send</button>
-      </div>
-      <button class="btn-primary" style="background:var(--red); color:#fff;" onclick="leaveLiveModal()">End / Leave Live</button>
-    </div>
-  </div>
-</div>
-
-<!-- EDIT PROFILE MODAL -->
-<div class="modal" id="editProfileModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>✏️ Edit Profile</h3>
-      <button onclick="closeModal('editProfileModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <label style="font-size:12px; color:var(--muted);">Profile Photo:</label>
-    <input type="file" id="avatarInp" accept="image/*" class="inp">
-    <label style="font-size:12px; color:var(--muted);">Bio:</label>
-    <input type="text" id="bioInp" class="inp" placeholder="Tell people about yourself...">
-    <button class="btn-primary" onclick="saveProfileChanges()">💾 Save Profile</button>
-  </div>
-</div>
-
-<!-- SETTINGS MODAL -->
-<div class="modal" id="settingsModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>⚙️ Settings & Security</h3>
-      <button onclick="closeModal('settingsModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <div class="card">
-      <b>🔒 Privacy & Account</b>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-        <span style="font-size:13px;">Private Account</span>
-        <input type="checkbox" id="privateAccToggle" onchange="togglePrivateAccount()">
-      </div>
-    </div>
-    <div class="card">
-      <b>🔑 Change Password (Min 6 chars)</b>
-      <input type="password" id="newPassInp" class="inp" style="margin-top:8px;" placeholder="Enter new strong password">
-      <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="updateFirebasePassword()">Update Password</button>
-    </div>
-    <div class="card">
-      <b>🚫 Blocked Users</b>
-      <div id="blockedList" style="font-size:12px; color:var(--red); margin-top:6px;"></div>
-    </div>
-    <button class="btn-primary" style="background:var(--red); color:#fff;" onclick="logoutUser()">🚪 Logout</button>
-  </div>
-</div>
-
-<!-- COIN WALLET MODAL -->
-<div class="modal" id="coinModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>🪙 Top Up Coins (Telebirr / CBE)</h3>
-      <button onclick="closeModal('coinModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-      • <b>Telebirr:</b> 0930787179<br>
-      • <b>CBE:</b> 1000492772503
-    </p>
-    <select id="coinPkg" class="inp">
-      <option value="100">100 Coins - 50 ETB</option>
-      <option value="500">500 Coins - 200 ETB</option>
-      <option value="1500">1500 Coins - 500 ETB</option>
-    </select>
-    <input type="text" id="txIdInp" class="inp" placeholder="Enter Payment Transaction ID...">
-    <button class="btn-primary" onclick="submitCoinOrder()">✅ Submit Payment</button>
-  </div>
-</div>
-
-<script>
-  var authMode = 'login';
-  var currentUser = null;
-  var allUsers = {};
-  var allPosts = [];
-  var feedMode = 'foryou';
-  var chatRoom = 'global';
-  var activePostId = '';
-  var selectedFile = null;
-  var translationCache = {};
-  var localLiveStream = null;
-  var peerConnections = {};
-  var currentLiveRoomKey = null;
-  var isBroadcaster = false;
-  var rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-
-  // IN-APP CAMERA RECORDER STATE
-  var studioStream = null;
-  var studioRecorder = null;
-  var recordedChunks = [];
-  var recTimerInterval = null;
-  var recSeconds = 0;
-  var facingMode = 'user';
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
-  }
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
-    authDomain: "voxbridge-studio.firebaseapp.com",
-    databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
-    projectId: "voxbridge-studio",
-    storageBucket: "voxbridge-studio.firebasestorage.app",
-    messagingSenderId: "310852389364",
-    appId: "1:310852389364:web:189abe2beaaede337791a1"
-  };
-
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.database();
-
-  function showError(msg) {
-    const t = document.getElementById('globalToast');
-    t.innerText = "⚠️ " + msg;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 5500);
-  }
-
-  window.addEventListener('offline', () => showError("No internet connection! Check your network."));
-
-  auth.onAuthStateChanged(async (fbUser) => {
-    const savedLang = localStorage.getItem('vb_chat_lang') || 'en';
-    document.getElementById('myChatLang').value = savedLang;
-
-    if (fbUser) {
-      const uKey = fbUser.email.split('@')[0].toLowerCase();
-      try {
-        const snap = await db.ref(`users/${uKey}`).once('value');
-        if (snap.exists()) {
-          currentUser = snap.val();
-          currentUser.following = currentUser.following || [];
-          currentUser.blocked = currentUser.blocked || [];
-          document.getElementById('authGate').classList.add('hidden');
-          initRealtimeListeners();
-        } else {
-          await auth.signOut();
-        }
-      } catch (err) {
-        showError("Database Error: " + err.message);
-      }
-    } else {
-      document.getElementById('authGate').classList.remove('hidden');
-    }
-  });
-
-  function switchAuth(mode) {
-    authMode = mode;
-    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-    document.getElementById('tabReg').classList.toggle('active', mode === 'register');
-    document.getElementById('regFields').classList.toggle('hidden', mode === 'login');
-    document.getElementById('authBtn').innerText = mode === 'login' ? 'Login' : 'Register';
-    document.getElementById('authErr').innerText = '';
-  }
-
-  async function handleAuth() {
-    const uRaw = document.getElementById('authUser').value.trim().replace(/^@/, '');
-    const p = document.getElementById('authPass').value;
-    const fullName = document.getElementById('regName').value.trim();
-    const errEl = document.getElementById('authErr');
-    const btn = document.getElementById('authBtn');
-    errEl.innerText = '';
-
-    if (!navigator.onLine) {
-      errEl.innerText = "Offline: Please connect to the internet first.";
-      return;
-    }
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(uRaw)) {
-      errEl.innerText = "Username must be 3-20 letters, numbers, or underscores.";
-      return;
-    }
-    if (p.length < 6) {
-      errEl.innerText = "Password is too short! Must be at least 6 characters.";
-      return;
-    }
-
-    const uKey = uRaw.toLowerCase();
-    const internalEmail = `${uKey}@voxbridge.app`;
-    btn.disabled = true;
-    btn.innerText = "Please wait...";
-
-    try {
-      if (authMode === 'register') {
-        const userSnap = await db.ref(`users/${uKey}`).once('value');
-        if (userSnap.exists()) {
-          errEl.innerText = `Username "@${uRaw}" is already registered! Choose another.`;
-          return;
-        }
-        const cred = await auth.createUserWithEmailAndPassword(internalEmail, p);
-        const newUser = {
-          uid: cred.user.uid, username: uRaw, key: uKey, fullName: fullName || uRaw,
-          coins: 100, diamonds: 10, bio: "VoxBridge Creator", avatar: "", following: [], blocked: [], isPrivate: false
-        };
-        await db.ref(`users/${uKey}`).set(newUser);
-      } else {
-        const userSnap = await db.ref(`users/${uKey}`).once('value');
-        if (!userSnap.exists()) {
-          errEl.innerText = `Account "@${uRaw}" does not exist! Tap Register first.`;
-          return;
-        }
-        await auth.signInWithEmailAndPassword(internalEmail, p);
-      }
-    } catch (err) {
-      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-login-credentials') {
-        errEl.innerText = "Incorrect password! Please try again.";
-      } else if (err.code === 'auth/user-not-found') {
-        errEl.innerText = "User not found! Please register first.";
-      } else if (err.code === 'auth/email-already-in-use') {
-        errEl.innerText = "Username already exists! Please login.";
-      } else if (err.code === 'auth/network-request-failed') {
-        errEl.innerText = "Network error: Unable to reach servers.";
-      } else {
-        errEl.innerText = "Auth Error: " + err.message;
-      }
-    } finally {
-      btn.disabled = false;
-      btn.innerText = authMode === 'login' ? 'Login' : 'Register';
-    }
-  }
-
-  async function logoutUser() {
-    await auth.signOut();
-    location.reload();
-  }
-
-  function initRealtimeListeners() {
-    db.ref('users').on('value', snap => {
-      allUsers = snap.val() || {};
-      if (allUsers[currentUser.key]) {
-        currentUser = allUsers[currentUser.key];
-        currentUser.following = currentUser.following || [];
-        currentUser.blocked = currentUser.blocked || [];
-      }
-      updateProfileUI();
-      renderCreatorsList();
-      populateChatDropdown();
-    }, err => showError("Users sync error: " + err.message));
-
-    db.ref('posts').on('value', snap => {
-      const pObj = snap.val() || {};
-      allPosts = Object.keys(pObj).map(id => ({ id, ...pObj[id] })).reverse();
-      renderTikTokFeed();
-      updateProfileUI();
-    }, err => showError("Feed sync error: " + err.message));
-
-    db.ref(`notifications/${currentUser.key}`).on('value', snap => {
-      const nObj = snap.val() || {};
-      renderNotifications(Object.values(nObj).reverse());
-    });
-
-    db.ref('live_streams').on('value', snap => {
-      const lives = snap.val() || {};
-      const activeKeys = Object.keys(lives);
-      document.getElementById('liveCountTag').innerText = activeKeys.length ? `(${activeKeys.length})` : '';
-      renderActiveLivesList(lives);
-    });
-
-    loadChatMessages();
-  }
-
-  function setFeedMode(mode) {
-    feedMode = mode;
-    document.getElementById('ftabForYou').classList.toggle('active', mode === 'foryou');
-    document.getElementById('ftabFollowing').classList.toggle('active', mode === 'following');
-    renderTikTokFeed();
-  }
-
-  function renderTikTokFeed() {
-    if (!currentUser) return;
-    const blocked = currentUser.blocked || [];
-    let list = allPosts.filter(p => !blocked.includes((p.authorKey || '').toLowerCase()));
-    if (feedMode === 'following') {
-      list = list.filter(p => (currentUser.following || []).includes((p.authorKey || '').toLowerCase()));
-    }
-
-    const feedEl = document.getElementById('tiktokFeed');
-    if (!list.length) {
-      feedEl.innerHTML = `
-        <div class="reel-slide">
-          <div class="reel-text-bg">
-            <h2>🎬 No Videos Yet</h2>
-            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to record or upload your first video!</p>
-            <button class="btn-primary" style="width:auto; padding:12px 24px;" onclick="openCreateStudio()">+ Record Video</button>
-          </div>
-        </div>`;
-      return;
-    }
-
-    feedEl.innerHTML = list.map(p => {
-      const aKey = (p.authorKey || p.author || '').toLowerCase();
-      const uObj = allUsers[aKey] || {};
-      const isF = (currentUser.following || []).includes(aKey);
-      const avHtml = uObj.avatar ? `<img src="${uObj.avatar}" class="avatar">` : `<div class="avatar">🐎</div>`;
-      const commentCount = p.comments ? Object.keys(p.comments).length : 0;
-      const srcUrl = p.mediaUrl || p.mediaData || '';
-
-      let mediaContent = '';
-      if (srcUrl && p.mediaType === 'video') {
-        mediaContent = `<video src="${srcUrl}" class="reel-media" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
-      } else if (srcUrl && p.mediaType === 'image') {
-        mediaContent = `<img src="${srcUrl}" class="reel-media">`;
-      } else if (srcUrl && p.mediaType === 'audio') {
-        mediaContent = `
-          <div class="reel-text-bg">
-            <div style="font-size:64px; margin-bottom:14px;">🎵</div>
-            <h3 style="margin-bottom:14px;">${p.text || 'Music Track'}</h3>
-            <audio src="${srcUrl}" controls style="width:90%;"></audio>
-          </div>`;
-      } else {
-        mediaContent = `<div class="reel-text-bg"><h2 style="line-height:1.4;">${p.text || ''}</h2></div>`;
-      }
-
-      return `
-        <div class="reel-slide" ondblclick="doubleTapLike('${p.id}', ${p.likes || 0}, '${aKey}', this)">
-          <div class="double-heart">❤️</div>
-          ${mediaContent}
-          <div class="reel-actions">
-            <div class="avatar-wrap">
-              <div onclick="openChatWith('${aKey}')">${avHtml}</div>
-              ${aKey !== currentUser.key ? `<div class="red-plus ${isF ? 'followed' : ''}" onclick="toggleFollow('${aKey}')">${isF ? '✓' : '+'}</div>` : ''}
-            </div>
-            <div class="act-circle" onclick="likePost('${p.id}', ${p.likes || 0}, '${aKey}')">
-              <div class="act-icon">❤️</div>
-              <span>${p.likes || 0}</span>
-            </div>
-            <div class="act-circle" onclick="openComments('${p.id}')">
-              <div class="act-icon">💬</div>
-              <span>${commentCount}</span>
-            </div>
-            <div class="act-circle" onclick="sendGift('${aKey}')">
-              <div class="act-icon">🎁</div>
-              <span>Gift</span>
-            </div>
-            <div class="act-circle" onclick="sharePost('${p.author}', \`${(p.text || '').replace(/`/g, '')}\`)">
-              <div class="act-icon">↗️</div>
-              <span>Share</span>
-            </div>
-          </div>
-          <div class="reel-info">
-            <div style="font-weight:800; font-size:15px; margin-bottom:4px;">@${p.author || 'Creator'}</div>
-            <div style="font-size:13px; opacity:0.92;">${p.text || ''}</div>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  function doubleTapLike(id, cur, authorKey, slideEl) {
-    const heart = slideEl.querySelector('.double-heart');
-    heart.classList.add('show');
-    setTimeout(() => heart.classList.remove('show'), 650);
-    likePost(id, cur, authorKey);
-  }
-
-  async function likePost(id, cur, authorKey) {
-    try {
-      await db.ref(`posts/${id}/likes`).set(cur + 1);
-      pushNotification(authorKey, `❤️ @${currentUser.username} liked your post.`);
-    } catch (e) { showError("Like failed: " + e.message); }
-  }
-
-  function openComments(postId) {
-    activePostId = postId;
-    const post = allPosts.find(x => x.id === postId);
-    const list = post && post.comments ? Object.values(post.comments) : [];
-    const box = document.getElementById('commentsList');
-    box.innerHTML = list.length ? list.map(c => `
-      <div style="padding:8px 0; border-bottom:1px solid var(--border);">
-        <b style="font-size:12px; color:var(--accent);">@${c.user}</b>
-        <div style="font-size:13px; margin-top:2px;">${c.text}</div>
-      </div>
-    `).join('') : `<div style="text-align:center; color:var(--muted); padding:20px;">No comments yet. Be the first!</div>`;
-    openModal('commentsModal');
-  }
-
-  async function submitComment() {
-    const text = document.getElementById('commentInp').value.trim();
-    if (!text || !activePostId) return;
-    document.getElementById('commentInp').value = '';
-    try {
-      await db.ref(`posts/${activePostId}/comments`).push({ user: currentUser.username, text, time: Date.now() });
-      const post = allPosts.find(x => x.id === activePostId);
-      if (post) pushNotification(post.authorKey, `💬 @${currentUser.username} commented: "${text}"`);
-      closeModal('commentsModal');
-    } catch (e) { showError("Comment failed: " + e.message); }
-  }
-
-  function sharePost(author, text) {
-    const shareText = `Watch @${author} on VoxBridge Studio: ${text} - ${location.href}`;
-    if (navigator.share) navigator.share({ title: 'VoxBridge Studio', text: shareText });
-    else { navigator.clipboard.writeText(shareText); alert("Link copied!"); }
-  }
-
-  // TIKTOK IN-APP CAMERA STUDIO FUNCTIONS
-  async function openCreateStudio() {
-    openModal('createModal');
-    switchStudioMode('camera');
-  }
-
-  async function switchStudioMode(mode) {
-    document.getElementById('stabCam').classList.toggle('active', mode === 'camera');
-    document.getElementById('stabGallery').classList.toggle('active', mode === 'gallery');
-    document.getElementById('studioCameraPane').classList.toggle('hidden', mode !== 'camera');
-    document.getElementById('studioGalleryPane').classList.toggle('hidden', mode !== 'gallery');
-
-    if (mode === 'camera') {
-      await startStudioCamera();
-    } else {
-      stopStudioCamera();
-    }
-  }
-
-  async function startStudioCamera() {
-    stopStudioCamera();
-    try {
-      studioStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: facingMode, width: { ideal: 480 }, height: { ideal: 720 } },
-        audio: true
-      });
-      const vid = document.getElementById('studioCamPreview');
-      vid.srcObject = studioStream;
-      vid.muted = true;
-      vid.controls = false;
-      vid.play();
-    } catch (err) {
-      document.getElementById('uploadStatus').innerText = "Camera unavailable — use Upload Gallery tab.";
-    }
-  }
-
-  function stopStudioCamera() {
-    clearInterval(recTimerInterval);
-    if (studioRecorder && studioRecorder.state !== 'inactive') {
-      studioRecorder.stop();
-    }
-    if (studioStream) {
-      studioStream.getTracks().forEach(t => t.stop());
-      studioStream = null;
-    }
-  }
-
-  async function flipStudioCamera() {
-    facingMode = facingMode === 'user' ? 'environment' : 'user';
-    await startStudioCamera();
-  }
-
-  function toggleStudioRecording() {
-    const shutter = document.getElementById('recShutterBtn');
-    const dot = document.getElementById('recDot');
-    const timerEl = document.getElementById('recTimerText');
-
-    if (!studioRecorder || studioRecorder.state === 'inactive') {
-      if (!studioStream) { showError("Camera not ready! Allow camera permission first."); return; }
-      recordedChunks = [];
-      selectedFile = null;
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
-      studioRecorder = new MediaRecorder(studioStream, { mimeType: mime, videoBitsPerSecond: 600000 });
-
-      studioRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-      };
-
-      studioRecorder.onstop = () => {
-        const blob = new Blob(recordedChunks, { type: 'video/webm' });
-        selectedFile = new File([blob], `voxbridge_cam_${Date.now()}.webm`, { type: 'video/webm' });
-        const previewUrl = URL.createObjectURL(blob);
-        const vid = document.getElementById('studioCamPreview');
-        vid.srcObject = null;
-        vid.src = previewUrl;
-        vid.muted = false;
-        vid.controls = true;
-        vid.play();
-        document.getElementById('uploadStatus').innerText = `✅ Video Recorded (${(blob.size / (1024*1024)).toFixed(1)} MB) - Ready to Post!`;
-      };
-
-      studioRecorder.start();
-      shutter.classList.add('recording');
-      dot.classList.add('active');
-      recSeconds = 0;
-      timerEl.innerText = "00:00";
-      document.getElementById('uploadStatus').innerText = "🔴 Recording... Tap button again to stop.";
-      recTimerInterval = setInterval(() => {
-        recSeconds++;
-        const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
-        const s = String(recSeconds % 60).padStart(2, '0');
-        timerEl.innerText = `${m}:${s}`;
-        if (recSeconds >= 30) toggleStudioRecording();
-      }, 1000);
-    } else {
-      studioRecorder.stop();
-      shutter.classList.remove('recording');
-      dot.classList.remove('active');
-      clearInterval(recTimerInterval);
-    }
-  }
-
-  function closeCreateStudio() {
-    stopStudioCamera();
-    closeModal('createModal');
-  }
-
-  function previewUpload(inp) {
-    const file = inp.files[0];
-    if (!file) return;
-    if (file.size > 8 * 1024 * 1024) {
-      showError("File too large! Keep video/file under 8MB for free database upload.");
-      inp.value = '';
-      return;
-    }
-    selectedFile = file;
-    document.getElementById('uploadStatus').innerText = `✅ Selected: ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
-  }
-
-  function fileToBase64(file, onProgress) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onprogress = (e) => {
-        if (e.lengthComputable && onProgress) {
-          onProgress(Math.round((e.loaded / e.total) * 70));
-        }
-      };
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error("Failed to read file"));
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function publishReel() {
-    const text = document.getElementById('postCaption').value.trim();
-    if (!text && !selectedFile) { showError("Record a video, select a file, or write a caption!"); return; }
-
-    const btn = document.getElementById('pubBtn');
-    const progBar = document.getElementById('uploadProgBar');
-    const progFill = document.getElementById('uploadProgFill');
-    btn.disabled = true;
-    btn.innerText = "Publishing...";
-
-    let mediaUrl = '', mediaType = '';
-    try {
-      if (selectedFile) {
-        if (selectedFile.size > 8.5 * 1024 * 1024) {
-          throw new Error("Video is over 8.5MB! Record a shorter clip (10-20s) or pick a smaller file.");
-        }
-        mediaType = selectedFile.type.startsWith('video') ? 'video' : (selectedFile.type.startsWith('audio') ? 'audio' : 'image');
-        progBar.style.display = 'block';
-        document.getElementById('uploadStatus').innerText = "Preparing media...";
-        mediaUrl = await fileToBase64(selectedFile, (pct) => {
-          progFill.style.width = pct + '%';
-          document.getElementById('uploadStatus').innerText = `Processing: ${pct}%`;
-        });
-        progFill.style.width = '85%';
-        document.getElementById('uploadStatus').innerText = "Saving to feed...";
-      }
-
-      await db.ref('posts').push({
-        author: currentUser.username, authorKey: currentUser.key,
-        text, mediaUrl, mediaType, likes: 0, createdAt: Date.now()
-      });
-
-      progFill.style.width = '100%';
-      selectedFile = null;
-      document.getElementById('postCaption').value = '';
-      document.getElementById('uploadStatus').innerText = '';
-      progBar.style.display = 'none';
-      progFill.style.width = '0%';
-      closeCreateStudio();
-      switchMainTab('home');
-    } catch (err) {
-      showError("Post Failed: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "🚀 Post Video Now";
-    }
-  }
-
-  function openLiveLobby() {
-    openModal('liveModal');
-    document.getElementById('liveLobbySection').classList.remove('hidden');
-    document.getElementById('liveStageSection').classList.add('hidden');
-  }
-
-  function renderActiveLivesList(lives) {
-    const box = document.getElementById('activeLivesList');
-    const entries = Object.entries(lives);
-    if (!entries.length) {
-      box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No one is Live right now. Tap "Start My Live Stream" above!</div>`;
-      return;
-    }
-    box.innerHTML = entries.map(([hostKey, info]) => `
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><b>🔴 @${info.hostName}</b><div style="font-size:11px; color:var(--muted);">Live Broadcast</div></div>
-        <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="joinLiveAsViewer('${hostKey}', '${info.hostName}')">Watch Live</button>
-      </div>
-    `).join('');
-  }
-
-  async function startBroadcasterLive() {
-    try {
-      localLiveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      isBroadcaster = true;
-      currentLiveRoomKey = currentUser.key;
-
-      document.getElementById('liveLobbySection').classList.add('hidden');
-      document.getElementById('liveStageSection').classList.remove('hidden');
-      const vid = document.getElementById('liveVideoPlayer');
-      vid.muted = true;
-      vid.srcObject = localLiveStream;
-      document.getElementById('liveStageTitle').innerText = `🔴 You are LIVE (@${currentUser.username})`;
-
-      const roomRef = db.ref(`live_streams/${currentLiveRoomKey}`);
-      await roomRef.set({ hostName: currentUser.username, startedAt: Date.now() });
-      roomRef.onDisconnect().remove();
-
-      roomRef.child('viewers').on('child_added', async (snap) => {
-        const viewerKey = snap.key;
-        const pc = new RTCPeerConnection(rtcConfig);
-        peerConnections[viewerKey] = pc;
-        localLiveStream.getTracks().forEach(track => pc.addTrack(track, localLiveStream));
-
-        pc.onicecandidate = (e) => {
-          if (e.candidate) roomRef.child(`signals/${viewerKey}/hostCandidates`).push(e.candidate.toJSON());
-        };
-
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await roomRef.child(`signals/${viewerKey}/offer`).set({ type: offer.type, sdp: offer.sdp });
-
-        roomRef.child(`signals/${viewerKey}/answer`).on('value', async (ansSnap) => {
-          const ans = ansSnap.val();
-          if (ans && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(ans));
-        });
-
-        roomRef.child(`signals/${viewerKey}/viewerCandidates`).on('child_added', async (cSnap) => {
-          if (cSnap.val()) await pc.addIceCandidate(new RTCIceCandidate(cSnap.val()));
-        });
-      });
-
-      listenLiveComments(currentLiveRoomKey);
-    } catch (err) {
-      showError("Camera/Mic Error: " + err.message);
-    }
-  }
-
-  async function joinLiveAsViewer(hostKey, hostName) {
-    isBroadcaster = false;
-    currentLiveRoomKey = hostKey;
-    document.getElementById('liveLobbySection').classList.add('hidden');
-    document.getElementById('liveStageSection').classList.remove('hidden');
-    const vid = document.getElementById('liveVideoPlayer');
-    vid.muted = false;
-    document.getElementById('liveStageTitle').innerText = `🔴 Watching @${hostName} Live`;
-
-    const roomRef = db.ref(`live_streams/${hostKey}`);
-    const pc = new RTCPeerConnection(rtcConfig);
-    peerConnections[hostKey] = pc;
-
-    pc.ontrack = (event) => { vid.srcObject = event.streams[0]; };
-    pc.onicecandidate = (e) => {
-      if (e.candidate) roomRef.child(`signals/${currentUser.key}/viewerCandidates`).push(e.candidate.toJSON());
-    };
-
-    await roomRef.child(`viewers/${currentUser.key}`).set(true);
-
-    roomRef.child(`signals/${currentUser.key}/offer`).on('value', async (offSnap) => {
-      const offer = offSnap.val();
-      if (offer && !pc.currentRemoteDescription) {
-        await pc.setRemoteDescription(new RTCSessionDescription(offer));
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        await roomRef.child(`signals/${currentUser.key}/answer`).set({ type: answer.type, sdp: answer.sdp });
-      }
-    });
-
-    roomRef.child(`signals/${currentUser.key}/hostCandidates`).on('child_added', async (cSnap) => {
-      if (cSnap.val()) await pc.addIceCandidate(new RTCIceCandidate(cSnap.val()));
-    });
-
-    listenLiveComments(hostKey);
-  }
-
-  function listenLiveComments(roomKey) {
-    db.ref(`live_streams/${roomKey}/comments`).on('value', snap => {
-      const list = Object.values(snap.val() || {});
-      const box = document.getElementById('liveCommentsBox');
-      box.innerHTML = list.map(c => `<div><b style="color:var(--accent);">@${c.user}:</b> ${c.text}</div>`).join('');
-      box.scrollTop = box.scrollHeight;
-    });
-  }
-
-  async function sendLiveComment() {
-    const inp = document.getElementById('liveChatInp');
-    const text = inp.value.trim();
-    if (!text || !currentLiveRoomKey) return;
-    inp.value = '';
-    await db.ref(`live_streams/${currentLiveRoomKey}/comments`).push({ user: currentUser.username, text });
-  }
-
-  async function leaveLiveModal() {
-    if (localLiveStream) {
-      localLiveStream.getTracks().forEach(t => t.stop());
-      localLiveStream = null;
-    }
-    Object.values(peerConnections).forEach(pc => pc.close());
-    peerConnections = {};
-    if (isBroadcaster && currentLiveRoomKey) {
-      await db.ref(`live_streams/${currentLiveRoomKey}`).remove();
-    }
-    currentLiveRoomKey = null;
-    closeModal('liveModal');
-  }
-
-  function saveChatLang() {
-    localStorage.setItem('vb_chat_lang', document.getElementById('myChatLang').value);
-    loadChatMessages();
-  }
-
-  function populateChatDropdown() {
-    if (!currentUser) return;
-    const sel = document.getElementById('chatRoomSelect');
-    const prev = sel.value;
-    const blocked = currentUser.blocked || [];
-    sel.innerHTML = `<option value="global">🌍 Global Community</option>` +
-      Object.values(allUsers).filter(u => u.key !== currentUser.key && !blocked.includes(u.key))
-        .map(u => `<option value="${u.key}">💬 @${u.username}</option>`).join('');
-    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
-  }
-
-  function changeChatRoom() {
-    chatRoom = document.getElementById('chatRoomSelect').value;
-    loadChatMessages();
-  }
-
-  function openChatWith(targetKey) {
-    if (!targetKey || targetKey === currentUser.key) return;
-    switchMainTab('inbox');
-    switchInboxSub('chat');
-    chatRoom = targetKey;
-    populateChatDropdown();
-    document.getElementById('chatRoomSelect').value = targetKey;
-    loadChatMessages();
-  }
-
-  function getChatPath() {
-    return chatRoom === 'global' ? 'public_chat' : 'dms/' + [currentUser.key, chatRoom].sort().join('_');
-  }
-
-  async function translateTextAuto(text, targetLang) {
-    const cacheKey = `${targetLang}:${text}`;
-    if (translationCache[cacheKey]) return translationCache[cacheKey];
-    try {
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const translated = data[0].map(x => x[0]).join('');
-      translationCache[cacheKey] = translated;
-      return translated;
-    } catch (e) {
-      return text;
-    }
-  }
-
-  function loadChatMessages() {
-    if (!db || !currentUser) return;
-    db.ref(getChatPath()).limitToLast(35).off();
-    db.ref(getChatPath()).limitToLast(35).on('value', async (snap) => {
-      const data = snap.val() || {};
-      const entries = Object.entries(data);
-      const box = document.getElementById('chatStream');
-      const targetLang = document.getElementById('myChatLang').value;
-      const langName = document.getElementById('myChatLang').selectedOptions[0].text;
-
-      if (!entries.length) {
-        box.innerHTML = `<div style="text-align:center; color:var(--muted); margin-top:40px;">Start chatting! All messages auto-translate to ${langName}.</div>`;
-        return;
-      }
-
-      const rendered = await Promise.all(entries.map(async ([id, m]) => {
-        const isMe = m.from === currentUser.key;
-        const translated = await translateTextAuto(m.text || '', targetLang);
-        const showSub = translated && translated.toLowerCase() !== (m.text || '').toLowerCase();
-        return `
-          <div class="msg-bubble ${isMe ? 'me' : ''}">
-            <div style="display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--gold); font-weight:800; margin-bottom:3px;">
-              <span>@${m.senderName || m.from}</span>
-              ${!isMe ? `<span style="color:var(--red); cursor:pointer;" onclick="blockUser('${m.from}')">Block</span>` : ''}
-            </div>
-            <div style="font-size:14px;">${m.text}</div>
-            ${showSub ? `<div class="auto-trans-line">🌐 <b>${langName}:</b> ${translated}</div>` : ''}
-          </div>`;
-      }));
-
-      box.innerHTML = rendered.join('');
-      box.scrollTop = box.scrollHeight;
-    }, err => showError("Chat error: " + err.message));
-  }
-
-  async function sendChatMsg() {
-    const inp = document.getElementById('chatMsgInput');
-    const text = inp.value.trim();
-    if (!text) return;
-    inp.value = '';
-    try {
-      await db.ref(getChatPath()).push({
-        from: currentUser.key, senderName: currentUser.username, text, time: Date.now()
-      });
-      if (chatRoom !== 'global') {
-        pushNotification(chatRoom, `✉️ New message from @${currentUser.username}: "${text}"`);
-      }
-    } catch (e) { showError("Failed to send message: " + e.message); }
-  }
-
-  async function pushNotification(toKey, text) {
-    if (!toKey || toKey === currentUser.key) return;
-    await db.ref(`notifications/${toKey}`).push({
-      text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    });
-  }
-
-  function renderNotifications(list) {
-    const badge = document.getElementById('navBadge');
-    if (list.length) {
-      badge.innerText = list.length > 9 ? '9+' : list.length;
-      badge.classList.remove('hidden');
-    }
-    const box = document.getElementById('notifList');
-    box.innerHTML = list.length ? list.map(n => `
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:13px;">${n.text}</span>
-        <span style="font-size:11px; color:var(--muted);">${n.time || ''}</span>
-      </div>
-    `).join('') : `<div class="card" style="text-align:center; color:var(--muted);">No notifications yet.</div>`;
-  }
-
-  function switchDiscoverSub(sub) {
-    ['dsubMusic', 'dsubPeople', 'dsubDaily'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    ['dstabMusic', 'dstabPeople', 'dstabDaily'].forEach(id => document.getElementById(id).classList.remove('active'));
-    if (sub === 'music') { document.getElementById('dsubMusic').classList.remove('hidden'); document.getElementById('dstabMusic').classList.add('active'); }
-    if (sub === 'people') { document.getElementById('dsubPeople').classList.remove('hidden'); document.getElementById('dstabPeople').classList.add('active'); }
-    if (sub === 'daily') { document.getElementById('dsubDaily').classList.remove('hidden'); document.getElementById('dstabDaily').classList.add('active'); }
-  }
-
-  async function runDiscoverSearch() {
-    const q = document.getElementById('globalSearchInp').value.trim();
-    if (!q) return;
-    switchDiscoverSub('music');
-    const box = document.getElementById('musicList');
-    box.innerHTML = `<div class="card" style="text-align:center; color:var(--accent);">Searching "${q}"...</div>`;
-    try {
-      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=15`);
-      const data = await res.json();
-      box.innerHTML = (data.results || []).map(t => `
-        <div class="card" style="display:flex; align-items:center; gap:10px;">
-          <img src="${t.artworkUrl100}" style="width:50px; height:50px; border-radius:10px;">
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:800; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.trackName}</div>
-            <div style="font-size:11px; color:var(--muted);">${t.artistName}</div>
-          </div>
-          <button class="icon-pill" style="background:var(--accent); color:#041510;" onclick="playSong('${t.previewUrl}')">▶️</button>
-          <button class="icon-pill" onclick="postSong('${t.trackName.replace(/'/g, '')}', '${t.artistName.replace(/'/g, '')}', '${t.previewUrl}')">+ Post</button>
-        </div>
-      `).join('') || `<div class="card" style="text-align:center;">No results found.</div>`;
-    } catch (e) { showError("Music search error: " + e.message); }
-  }
-
-  function playSong(url) {
-    const p = document.getElementById('musicPlayer');
-    p.classList.remove('hidden');
-    p.src = url;
-    p.play();
-  }
-
-  async function postSong(title, artist, url) {
-    await db.ref('posts').push({
-      author: currentUser.username, authorKey: currentUser.key,
-      text: `🎵 ${title} - ${artist} #Music`, mediaUrl: url, mediaType: 'audio', likes: 0
-    });
-    switchMainTab('home');
-  }
-
-  function renderCreatorsList() {
-    if (!currentUser) return;
-    const users = Object.values(allUsers).filter(u => u.key !== currentUser.key && !(currentUser.blocked || []).includes(u.key));
-    document.getElementById('creatorsList').innerHTML = users.map(u => {
-      const isF = (currentUser.following || []).includes(u.key);
-      return `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="avatar">${u.avatar ? `<img src="${u.avatar}" class="avatar">` : '🐎'}</div>
-            <div><b>@${u.username}</b><div style="font-size:11px; color:var(--muted);">${u.bio || 'Creator'}</div></div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="icon-pill" onclick="openChatWith('${u.key}')">💬</button>
-            <button class="icon-pill" style="background:${isF ? 'var(--card2)' : 'var(--red)'};" onclick="toggleFollow('${u.key}')">${isF ? '✓ Following' : '+ Follow'}</button>
-          </div>
-        </div>`;
-    }).join('');
-  }
-
-  async function toggleFollow(targetKey) {
-    if (!targetKey || targetKey === currentUser.key) return;
-    let f = currentUser.following || [];
-    if (f.includes(targetKey)) f = f.filter(x => x !== targetKey);
-    else {
-      f.push(targetKey);
-      pushNotification(targetKey, `➕ @${currentUser.username} started following you!`);
-    }
-    await db.ref(`users/${currentUser.key}/following`).set(f);
-  }
-
-  function updateProfileUI() {
-    if (!currentUser) return;
-    document.getElementById('profHandle').innerText = '@' + currentUser.username;
-    document.getElementById('profBio').innerText = currentUser.bio || 'VoxBridge Creator';
-    document.getElementById('profCoins').innerText = currentUser.coins || 0;
-    document.getElementById('profDiamonds').innerText = currentUser.diamonds || 0;
-    document.getElementById('privateAccToggle').checked = !!currentUser.isPrivate;
-
-    const av = document.getElementById('profAvatar');
-    av.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🐎';
-
-    const myPosts = allPosts.filter(p => (p.authorKey || '').toLowerCase() === currentUser.key);
-    const followers = Object.values(allUsers).filter(u => (u.following || []).includes(currentUser.key)).length;
-    const totalLikes = myPosts.reduce((sum, p) => sum + (p.likes || 0), 0);
-
-    document.getElementById('stFollowing').innerText = (currentUser.following || []).length;
-    document.getElementById('stFollowers').innerText = followers;
-    document.getElementById('stLikes').innerText = totalLikes;
-
-    document.getElementById('myVideosGrid').innerHTML = myPosts.map(p => `
-      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><b>${p.text || 'Media Post'}</b><div style="font-size:11px; color:var(--muted);">❤️ ${p.likes || 0} Likes</div></div>
-        <button class="icon-pill" style="background:var(--red);" onclick="deletePost('${p.id}')">Delete</button>
-      </div>
-    `).join('');
-
-    document.getElementById('blockedList').innerText = (currentUser.blocked || []).length
-      ? 'Blocked: ' + currentUser.blocked.join(', ')
-      : 'No blocked users.';
-  }
-
-  async function saveProfileChanges() {
-    const bio = document.getElementById('bioInp').value.trim();
-    const file = document.getElementById('avatarInp').files[0];
-    try {
-      if (bio) await db.ref(`users/${currentUser.key}/bio`).set(bio);
-      if (file) {
-        const dataUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              const max = 220;
-              const scale = Math.min(max / img.width, max / img.height, 1);
-              canvas.width = img.width * scale;
-              canvas.height = img.height * scale;
-              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.75));
-            };
-            img.src = e.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-        await db.ref(`users/${currentUser.key}/avatar`).set(dataUrl);
-      }
-      closeModal('editProfileModal');
-    } catch (e) { showError("Profile update error: " + e.message); }
-  }
-
-  async function togglePrivateAccount() {
-    await db.ref(`users/${currentUser.key}/isPrivate`).set(document.getElementById('privateAccToggle').checked);
-  }
-
-  async function updateFirebasePassword() {
-    const np = document.getElementById('newPassInp').value;
-    if (np.length < 6) { showError("Password must be at least 6 characters!"); return; }
-    try {
-      await auth.currentUser.updatePassword(np);
-      document.getElementById('newPassInp').value = '';
-      alert("Password updated securely!");
-    } catch (e) { showError("Password update failed: " + e.message); }
-  }
-
-  async function blockUser(targetKey) {
-    if (!confirm(`Block @${targetKey}?`)) return;
-    const updated = [...new Set([...(currentUser.blocked || []), targetKey])];
-    await db.ref(`users/${currentUser.key}/blocked`).set(updated);
-  }
-
-  async function deletePost(id) { await db.ref(`posts/${id}`).remove(); }
-
-  async function claimDaily() {
-    const today = new Date().toDateString();
-    if (localStorage.getItem('vb_daily') === today) { showError("Already claimed today!"); return; }
-    await db.ref(`users/${currentUser.key}/coins`).set((currentUser.coins || 0) + 25);
-    localStorage.setItem('vb_daily', today);
-    alert("+25 Daily Coins added!");
-  }
-
-  async function sendGift(targetKey) {
-    if ((currentUser.coins || 0) < 10) { openModal('coinModal'); return; }
-    await db.ref(`users/${currentUser.key}/coins`).set(currentUser.coins - 10);
-    if (allUsers[targetKey]) {
-      await db.ref(`users/${targetKey}/diamonds`).set((allUsers[targetKey].diamonds || 0) + 7);
-      pushNotification(targetKey, `🎁 @${currentUser.username} sent you a Gift!`);
-    }
-    alert("Gift sent!");
-  }
-
-  async function submitCoinOrder() {
-    const coins = document.getElementById('coinPkg').value;
-    const tx = document.getElementById('txIdInp').value.trim();
-    if (!tx) { showError("Enter Transaction ID!"); return; }
-    await db.ref('orders').push({ user: currentUser.username, coins, tx, status: 'pending', time: new Date().toISOString() });
-    alert("Payment submitted!");
-    closeModal('coinModal');
-  }
-
-  function switchMainTab(tab) {
-    ['viewHome', 'viewDiscover', 'viewInbox', 'viewProfile'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    ['navHome', 'navDiscover', 'navInbox', 'navProfile'].forEach(id => document.getElementById(id).classList.remove('active'));
-    if (tab === 'home') { document.getElementById('viewHome').classList.remove('hidden'); document.getElementById('navHome').classList.add('active'); }
-    if (tab === 'discover') { document.getElementById('viewDiscover').classList.remove('hidden'); document.getElementById('navDiscover').classList.add('active'); }
-    if (tab === 'inbox') {
-      document.getElementById('viewInbox').classList.remove('hidden');
-      document.getElementById('navInbox').classList.add('active');
-      document.getElementById('navBadge').classList.add('hidden');
-      loadChatMessages();
-    }
-    if (tab === 'profile') { document.getElementById('viewProfile').classList.remove('hidden'); document.getElementById('navProfile').classList.add('active'); }
-  }
-
-  function switchInboxSub(sub) {
-    document.getElementById('isubChat').classList.toggle('hidden', sub !== 'chat');
-    document.getElementById('isubNotif').classList.toggle('hidden', sub !== 'notif');
-    document.getElementById('itabChat').classList.toggle('active', sub === 'chat');
-    document.getElementById('itabNotif').classList.toggle('active', sub === 'notif');
-  }
-
-  function openModal(id) { document.getElementById(id).classList.add('open'); }
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-</script>
-</body>
-</html>
 
