@@ -1,1252 +1,741 @@
+
 <!DOCTYPE html>
 <html lang="om">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta name="theme-color" content="#10b981" />
-  <title>VoxBridge Studio</title>
-  <link rel="manifest" href="manifest.json" />
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then(function(reg) { reg.update(); }).catch(function(){});
-    }
-  </script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      background: #06140e; color: #fff; margin: 0; padding: 0;
-      width: 100%; height: 100%; overflow-x: hidden; touch-action: manipulation;
-    }
-    button, select, input, textarea { touch-action: manipulation; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#062119">
+<title>VoxBridge Studio</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #062119;
+    --card: #0c3529;
+    --card2: #114737;
+    --accent: #10b981;
+    --accent-dark: #059669;
+    --gold: #fbbf24;
+    --red: #ef4444;
+    --text: #f0fdf4;
+    --muted: #94a3b8;
+    --border: rgba(16, 185, 129, 0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 85px; overflow-x: hidden; }
 
-    .app {
-      width: 100%; max-width: 480px; min-height: 100dvh; margin: 0 auto;
-      background: #06140e; display: flex; flex-direction: column;
-      padding-top: 54px; padding-bottom: 84px;
-    }
+  /* AUTH GATE (LOGIN & REGISTER FIRST) */
+  #authGate {
+    position: fixed; inset: 0; background: radial-gradient(circle at top, #0f4c3a, #041510);
+    z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+  }
+  .auth-box {
+    width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); text-align: center;
+  }
+  .auth-logo {
+    width: 76px; height: 76px; border-radius: 50%; background: var(--card2); border: 3px solid var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 38px; margin: 0 auto 12px;
+  }
+  .auth-tabs { display: flex; background: var(--bg); border-radius: 14px; padding: 4px; margin: 16px 0; }
+  .auth-tab {
+    flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted);
+    font-weight: 700; border-radius: 10px; cursor: pointer; transition: 0.2s;
+  }
+  .auth-tab.active { background: var(--accent); color: #041510; }
+  .inp {
+    width: 100%; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none;
+  }
+  .inp:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; padding: 14px; border-radius: 14px; border: none; background: var(--accent);
+    color: #041510; font-weight: 800; font-size: 16px; cursor: pointer; transition: 0.2s;
+  }
+  .btn-primary:active { transform: scale(0.98); }
 
-    /* TOP BAR: FIXED AT TOP */
-    .top {
-      position: fixed; top: 0; left: 0; right: 0;
-      width: 100%; max-width: 480px; margin: 0 auto; height: 52px; z-index: 9000;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 10px; background: #072216; border-bottom: 1px solid #10b98155; gap: 4px;
-    }
-    .top-tabs { display: flex; align-items: center; gap: 4px; }
-    .top-tab {
-      background: none; border: none; color: #a7f3d0; font-size: 13px; font-weight: 800;
-      padding: 6px 10px; border-radius: 10px; cursor: pointer;
-    }
-    .top-tab.active { color: #fff; background: #10b98133; border-bottom: 2px solid #34d399; }
-    .live-badge {
-      background: #dc2626; color: #fff; border: none; padding: 6px 9px;
-      border-radius: 9px; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
-    .back-btn {
-      background: #064e3b; border: 1px solid #10b981; color: #a7f3d0;
-      padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .cancel-btn {
-      background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca;
-      padding: 6px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .pill {
-      background: #0b2e20; border: 1px solid #10b98155; color: #fff;
-      padding: 6px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
+  /* TOP BAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 100; background: rgba(6, 33, 25, 0.95); backdrop-filter: blur(10px);
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: var(--accent); }
+  .pill {
+    background: var(--card2); border: 1px solid var(--border); padding: 6px 11px;
+    border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; cursor: pointer;
+  }
+  .live-badge { background: var(--red); color: #fff; border: none; animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
 
-    /* FIXED BOTTOM NAVIGATION: HOME | FRIEND | + | PROFILE */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      width: 100%; max-width: 480px; margin: 0 auto; height: 70px;
-      background: #04100b; border-top: 2px solid #10b98188;
-      display: flex; align-items: center; justify-content: space-around;
-      z-index: 99999; padding-bottom: env(safe-area-inset-bottom, 4px);
-    }
-    .nav-item {
-      flex: 1; height: 100%; background: none; border: none; color: #a7f3d0;
-      font-size: 12px; font-weight: 800; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    }
-    .nav-item .ico { font-size: 20px; line-height: 1; }
-    .nav-item.active { color: #34d399; }
-    .plus-box {
-      background: #10b981; color: #022c22; padding: 5px 18px; border-radius: 12px;
-      font-size: 22px; font-weight: 900; box-shadow: -3px 0 0 #6ee7b7, 3px 0 0 #fe2c55;
-    }
+  /* SEARCH & HASHTAGS */
+  .search-wrap { padding: 10px 14px 4px; }
+  .search-bar {
+    display: flex; align-items: center; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 8px 14px; gap: 8px;
+  }
+  .search-bar input { flex: 1; background: transparent; border: none; color: var(--text); font-size: 14px; outline: none; }
+  .tags-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 14px; scrollbar-width: none; }
+  .tags-row::-webkit-scrollbar { display: none; }
+  .tag-chip {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer;
+  }
+  .tag-chip.active { background: var(--accent); color: #041510; font-weight: 700; }
 
-    /* PAGES */
-    .page { display: none; padding: 12px; flex-direction: column; gap: 12px; width: 100%; }
-    .page.active { display: flex; }
-    .page-header {
-      display: flex; align-items: center; justify-content: space-between;
-      background: #0b2419; padding: 10px 12px; border-radius: 14px; border: 1px solid #10b98144;
-    }
+  /* LEADERBOARD STRIP */
+  .leader-card {
+    margin: 6px 14px 12px; background: linear-gradient(135deg, #0c3529, #134e3d);
+    border: 1px solid var(--border); border-radius: 18px; padding: 12px;
+  }
+  .leader-list { display: flex; gap: 12px; overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
+  .leader-item { text-align: center; min-width: 68px; cursor: pointer; }
 
-    .card {
-      background: #0b2218; border: 1px solid #10b98144; border-radius: 16px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .btn {
-      padding: 12px 14px; border-radius: 12px; border: none; font-weight: 800;
-      font-size: 14px; color: #fff; cursor: pointer; text-align: center; display: block; width: 100%;
-    }
-    .btn:active { opacity: 0.8; }
-    .btn-row { display: flex; gap: 8px; width: 100%; }
-    .btn-row .btn { flex: 1; font-size: 13px; padding: 11px; }
-    .pink { background: #fe2c55; }
-    .cyan { background: #0284c7; }
-    .green { background: #10b981; color: #022c22; }
-    .gold { background: #f59e0b; color: #1e1b4b; }
-    .purple { background: #7c3aed; color: #fff; }
-    .dark { background: #0f3324; border: 1px solid #10b98155; }
-    .danger { background: #991b1b; border: 1px solid #ef4444; color: #fff; }
+  /* AVATAR + RED PLUS FOLLOW BADGE */
+  .avatar-wrap { position: relative; display: inline-block; }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+    background: var(--card2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .avatar-lg { width: 84px; height: 84px; font-size: 38px; border-width: 3px; }
+  .red-plus {
+    position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--red); color: #fff; border: 2px solid var(--bg); font-size: 14px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .red-plus.lg { width: 28px; height: 28px; font-size: 17px; bottom: 0; right: 0; }
+  .red-plus.followed { background: var(--accent); color: #041510; }
 
-    /* CAMERA & CANVAS */
-    .cam-box {
-      position: relative; width: 100%; border-radius: 16px; overflow: hidden;
-      background: #000; border: 2px solid #10b98155;
-    }
-    canvas { width: 100%; height: auto; display: block; background: #000; }
+  /* FEED POSTS */
+  .feed { padding: 0 14px; display: flex; flex-direction: column; gap: 14px; }
+  .post-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 14px;
+  }
+  .post-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .post-user { display: flex; align-items: center; gap: 10px; }
+  .post-media { width: 100%; border-radius: 14px; margin: 10px 0; max-height: 360px; object-fit: cover; background: #000; }
+  .audio-box {
+    background: var(--card2); border-radius: 14px; padding: 12px; margin: 10px 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .act-btn {
+    flex: 1; min-width: 68px; background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 6px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .act-btn:active { background: var(--accent); color: #041510; }
 
-    .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
-    .chip {
-      padding: 8px 12px; border-radius: 20px; background: #0f3324; color: #d1fae5;
-      border: 1px solid #10b98144; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
-    }
-    .chip.active { background: #10b981; color: #022c22; border-color: #34d399; }
+  /* PROFILE VIEW */
+  .profile-card {
+    margin: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 18px; text-align: center;
+  }
+  .stats-row { display: flex; justify-content: space-around; margin: 14px 0; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .stat-num { font-size: 18px; font-weight: 800; color: var(--accent); }
 
-    input[type="text"], input[type="email"], input[type="password"], textarea, select {
-      width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #10b98155;
-      background: #0f3324; color: #fff; font-size: 14px;
-    }
-    textarea { min-height: 70px; }
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: rgba(6, 33, 25, 0.98);
+    border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 200;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted);
+    font-size: 11px; font-weight: 700; cursor: pointer; flex: 1;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-plus {
+    width: 52px; height: 38px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), #34d399);
+    color: #041510; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+  }
 
-    /* PHOTO WRAPPER WITH TAP-TO-PLAY MUSIC BADGE */
-    .photo-wrap { position: relative; width: 100%; cursor: pointer; }
-    .photo-tap-hint {
-      position: absolute; bottom: 10px; right: 10px;
-      background: rgba(0, 0, 0, 0.75); border: 1px solid #34d399; color: #fff;
-      padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; pointer-events: none;
-    }
-
-    /* MUSIC TRACK ROW */
-    .music-pill {
-      background: linear-gradient(90deg, #064e3b, #1e1b4b);
-      border: 1px solid #34d39988; border-radius: 12px; padding: 8px 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 800; color: #a7f3d0;
-    }
-    .track-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #06140e; border: 1px solid #10b98144; border-radius: 12px; padding: 8px;
-    }
-    .track-art { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #0f3324; flex-shrink: 0; }
-    .track-info { flex: 1; min-width: 0; }
-    .track-title { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-artist { font-size: 11px; color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    /* CHAT */
-    .chat-msg {
-      background: #0b2419; border: 1px solid #10b98133; border-radius: 12px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 13px;
-    }
-    .chat-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .trans-btn {
-      background: #064e3b; border: 1px solid #34d399; color: #a7f3d0;
-      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .trans-result {
-      font-size: 12px; color: #fbbf24; background: #04120c; padding: 6px 8px;
-      border-radius: 8px; border-left: 3px solid #fbbf24; margin-top: 2px;
-    }
-
-    /* FEED */
-    .follow-mini {
-      background: #10b981; color: #022c22; border: none; padding: 6px 11px;
-      border-radius: 12px; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
-    .follow-mini.following { background: #0f3324; color: #a7f3d0; border: 1px solid #10b98155; }
-    .feed-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding-top: 4px; }
-    .feed-actions-2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .act-btn {
-      background: #0f3324; border: 1px solid #10b98144; color: #fff;
-      padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .act-btn.delete-btn { background: #991b1b; color: #fff; border-color: #ef4444; font-weight: 900; }
-    .act-btn.report-btn { color: #fca5a5; border-color: #7f1d1d; }
-    .comment-box {
-      background: #05120c; border-radius: 10px; padding: 8px; font-size: 12px; color: #d1fae5;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .repost-tag {
-      font-size: 11px; color: #34d399; font-weight: 800; background: #10b98122;
-      padding: 4px 8px; border-radius: 8px; display: inline-block; width: fit-content;
-    }
-
-    /* PROFILE */
-    .prof-top {
-      background: linear-gradient(145deg, #064e3b, #071e14);
-      border: 1px solid #10b98166; border-radius: 18px; padding: 14px;
-      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-    }
-    .prof-avatar {
-      width: 72px; height: 72px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #34d399, #059669, #064e3b);
-      border: 3px solid #6ee7b7; display: flex; align-items: center; justify-content: center;
-      font-size: 38px; box-shadow: 0 0 15px #10b98188;
-    }
-    .stat-row { display: flex; gap: 16px; justify-content: center; margin: 4px 0; }
-    .stat-box { text-align: center; }
-    .stat-box strong { display: block; font-size: 16px; color: #34d399; }
-    .stat-box span { font-size: 11px; color: #a7f3d0; }
-    .prof-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
-    .prof-tab {
-      background: #0f3324; border: 1px solid #10b98144; color: #a7f3d0;
-      padding: 9px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .prof-tab.active { background: #10b981; color: #022c22; }
-
-    /* MODAL */
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
-      z-index: 100000; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 400px; background: #0b2218; border: 1px solid #10b98166;
-      border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px;
-      max-height: 88dvh; overflow-y: auto;
-    }
-    .plus-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .plus-card {
-      background: #0f3324; border: 1px solid #10b98166; border-radius: 14px;
-      padding: 16px 10px; text-align: center; cursor: pointer; display: flex;
-      flex-direction: column; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #fff;
-    }
-    .pay-card {
-      background: #06140e; border: 1px solid #10b981; border-radius: 12px;
-      padding: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 6px;
-    }
-  </style>
+  /* MODALS */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 500;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 480px; background: var(--card); border-top-left-radius: 26px; border-top-right-radius: 26px;
+    padding: 20px; border-top: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
+  }
+  .chat-msgs { height: 260px; overflow-y: auto; background: var(--bg); border-radius: 14px; padding: 10px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+  .msg-bubble { padding: 8px 12px; border-radius: 14px; max-width: 80%; font-size: 13px; }
+  .msg-me { background: var(--accent); color: #041510; align-self: flex-end; font-weight: 600; }
+  .msg-them { background: var(--card2); color: var(--text); align-self: flex-start; }
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
 
-<!-- TOP BAR: LIVE | FOLLOWING | FOLLOW -->
-<div class="top">
-  <div style="display:flex; align-items:center; gap:4px;">
-    <button type="button" class="back-btn" onclick="goBack()">⬅️</button>
-    <button type="button" class="live-badge" onclick="goPage('pageLive')">🔴 Live</button>
-  </div>
-
-  <div class="top-tabs">
-    <button type="button" class="top-tab" id="tabFollowing" onclick="if(window.setFeedMode)window.setFeedMode('following')">Following</button>
-    <button type="button" class="top-tab active" id="tabFollow" onclick="if(window.setFeedMode)window.setFeedMode('all')">Follow</button>
-  </div>
-
-  <div style="display:flex; align-items:center; gap:4px;">
-    <button type="button" class="pill" onclick="openModal('coinModal')">🪙<span id="coinVal">0</span></button>
-    <button type="button" class="cancel-btn" onclick="globalCancel()">❌</button>
-  </div>
-</div>
-
-<div class="app">
-  <!-- 1. HOME PAGE -->
-  <div id="pageHome" class="page active">
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;">
-      <strong style="font-size:13px; color:#34d399;" id="feedModeTitle">🐎 VoxBridge Studio — Follow</strong>
-      <small id="feedStatus" style="color:#a7f3d0; font-size:11px;">Online</small>
+<!-- 1. LOGIN & REGISTER GATE FIRST -->
+<div id="authGate">
+  <div class="auth-box">
+    <div class="auth-logo">🐎</div>
+    <h2 style="color:var(--accent);">VoxBridge Studio</h2>
+    <p style="font-size:13px; color:var(--muted); margin-top:4px;">Seeni ykn Akkaawuntii Haaraa Banadhu 💚</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')">Login (Seeni)</button>
+      <button class="auth-tab" id="tabReg" onclick="switchAuth('register')">Register (Galmaa'i)</button>
     </div>
-    <div id="feedList" style="display:flex; flex-direction:column; gap:12px;">
-      <div class="card">
-        <div style="font-weight:800; color:#34d399;">🐎 @VoxBridge_Studio</div>
-        <p style="font-size:13px;">Baga gara VoxBridge Studio dhuftan! Qabduu "+" jalaa tuquun Video, Photo, ykn Music post godhaa!</p>
-      </div>
+    <div id="regFields" class="hidden">
+      <input type="text" id="regName" class="inp" placeholder="Maqaa Guutuu (Full Name)">
     </div>
-  </div>
-
-  <!-- 2. LIVE PAGE -->
-  <div id="pageLive" class="page">
-    <div class="page-header">
-      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>🔴 VoxBridge Live Studio</strong>
-      <button type="button" class="cancel-btn" onclick="cancelCam()">❌ Cancel</button>
-    </div>
-    <div class="card" style="text-align:center;">
-      <div style="font-size:48px;">📡🐎</div>
-      <h3>Kallattiin Live Gali (Go Live)</h3>
-      <p style="font-size:13px; color:#a7f3d0;">Hordoftoota kee waliin kallattiin haasa'i, kennaa (Gifts & Diamonds) argadhu!</p>
-      <button type="button" class="btn pink" onclick="openToolPage('video')">🔴 Amma Live Jalqabi</button>
-    </div>
-  </div>
-
-  <!-- 3. FRIEND PAGE -->
-  <div id="pageFriends" class="page">
-    <div class="page-header">
-      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>👥 Friends & Creators</strong>
-      <button type="button" class="cancel-btn" onclick="globalCancel()">❌ Cancel</button>
-    </div>
-    <div class="card">
-      <strong style="color:#34d399;">🤝 Hiriyoota & Namoota Hordoftu</strong>
-      <div id="friendsList" style="display:flex; flex-direction:column; gap:8px;">
-        <p style="color:#a7f3d0; font-size:13px;">Creators haaraan asitti mul'atu.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. + VIDEO TOOL PAGE -->
-  <div id="pageVideo" class="page">
-    <div class="page-header">
-      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>🎥 Video Studio</strong>
-      <button type="button" class="cancel-btn" onclick="cancelCam()">❌ Cancel</button>
-    </div>
-    <div class="card">
-      <div class="music-pill">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎵 <span id="camMusicLabel">Add Sound</span></span>
-        <div style="display:flex; gap:4px; flex-shrink:0;">
-          <button type="button" class="pill" style="background:#fe2c55;" onclick="openToolPage('music')">🎶 Add Sound</button>
-          <button type="button" class="cancel-btn" onclick="stopAllMusic()">⏹️</button>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn green" id="btnStartCam" onclick="startStopCam()">📷 Kameraa Bani</button>
-        <button type="button" class="btn dark" onclick="flipCam()">🔄 Flip</button>
-      </div>
-      <div class="cam-box">
-        <video id="vidRaw" autoplay playsinline muted style="display:none;"></video>
-        <canvas id="camCan" width="360" height="440"></canvas>
-      </div>
-      <div class="chips" id="filterRow">
-        <button type="button" class="chip active" onclick="setFilter(this, 'normal')">Normal</button>
-        <button type="button" class="chip" onclick="setFilter(this, 'beauty')">✨ Beauty</button>
-        <button type="button" class="chip" onclick="setFilter(this, 'hd')">💎 HD</button>
-        <button type="button" class="chip" onclick="setFilter(this, 'warm')">☀️ Golden</button>
-        <button type="button" class="chip" onclick="setFilter(this, 'bw')">🎬 B&W</button>
-      </div>
-      <div class="chips" id="effectRow">
-        <button type="button" class="chip active" onclick="setEffect(this, 'none')">No Effect</button>
-        <button type="button" class="chip" onclick="setEffect(this, 'sparkles')">✨ Sparkles</button>
-        <button type="button" class="chip" onclick="setEffect(this, 'crown')">👑 Crown</button>
-        <button type="button" class="chip" onclick="setEffect(this, 'glasses')">😎 Glasses</button>
-        <button type="button" class="chip" onclick="setEffect(this, 'hearts')">❤️ Hearts</button>
-      </div>
-      <input type="text" id="camCaption" placeholder="✍️ Ibsa viidiyoo barreessi..." />
-      <div class="btn-row">
-        <button type="button" class="btn green" id="btnRec" onclick="toggleRecord()">🎥 Video Waraabi</button>
-        <button type="button" class="btn pink" onclick="snapAndPost()">🚀 Post Godhi</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. + PHOTO POST TOOL PAGE -->
-  <div id="pagePhoto" class="page">
-    <div class="page-header">
-      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>📸 Photo Post</strong>
-      <button type="button" class="cancel-btn" onclick="clearQuickPost(); goPage('pageHome');">❌ Cancel</button>
-    </div>
-    <div class="card">
-      <div class="music-pill">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎵 <span id="photoMusicLabel">Muuziqaa Malee (Filadhu)</span></span>
-        <button type="button" class="pill" style="background:#fe2c55;flex-shrink:0;" onclick="openToolPage('music')">🎶 Add Sound</button>
-      </div>
-      <textarea id="quickPostText" placeholder="Yaada kee ykn ergaa kee asitti barreessi..."></textarea>
-      <input type="file" id="quickPostFile" accept="image/*" hidden onchange="previewQuickImg(this)" />
-      <img id="quickPostPreview" style="display:none; width:100%; border-radius:12px; max-height:240px; object-fit:cover;" />
-      <div class="btn-row">
-        <button type="button" class="btn dark" onclick="document.getElementById('quickPostFile').click()">🖼️ Suuraa Filadhu</button>
-        <button type="button" class="btn green" onclick="submitQuickPost()">🚀 Post Godhi</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. + MUSIC ADD PAGE -->
-  <div id="pageMusic" class="page">
-    <div class="page-header">
-      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>🎵 TikTok Sound Library</strong>
-      <button type="button" class="cancel-btn" onclick="stopAllMusic()">⏹️ Stop</button>
-    </div>
-
-    <div class="card">
-      <strong style="color:#34d399;">🔍 1. Sirboota Addunyaa Barbaadi (Akka TikTok)</strong>
-      <div style="display:flex; gap:6px;">
-        <input type="text" id="musicSearchInp" placeholder="Fkn: Oromo, Hachalu, Afrobeat, Rema..." onkeydown="if(event.key==='Enter') searchTikTokMusic()" />
-        <button type="button" class="btn green" style="width:auto; padding:0 14px;" onclick="searchTikTokMusic()">🔍</button>
-      </div>
-      <div class="chips">
-        <button type="button" class="chip" onclick="quickSearchMusic('Oromo music')">🇪🇹 Oromo</button>
-        <button type="button" class="chip" onclick="quickSearchMusic('Afrobeat')">🥁 Afrobeat</button>
-        <button type="button" class="chip" onclick="quickSearchMusic('Hip Hop')">🔥 Hip-Hop</button>
-        <button type="button" class="chip" onclick="quickSearchMusic('Lo-Fi chill')">🎹 Lo-Fi</button>
-        <button type="button" class="chip" onclick="quickSearchMusic('Ethiopian music')">🎶 Ethiopia</button>
-      </div>
-      <div id="musicResultsList" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto;"></div>
-    </div>
-
-    <div class="card">
-      <strong style="color:#a7f3d0;">📥 2. MP3 / VidMate Bilbila Irraa Filadhu</strong>
-      <input type="file" id="mp3FileInp" accept="audio/*" hidden onchange="loadLocalMp3(this)" />
-      <button type="button" class="btn purple" onclick="document.getElementById('mp3FileInp').click()">📂 MP3 / VidMate Bilbila Irraa Bani</button>
-      <audio id="globalAudioPlayer" controls style="display:none; width:100%;"></audio>
-    </div>
-
-    <div class="card">
-      <strong style="color:#fbbf24;">▶️ 3. Linkii YouTube / VidMate Post Godhi</strong>
-      <input type="text" id="ytMusicUrl" placeholder="https://youtu.be/... ykn linkii muuziqaa..." />
-      <input type="text" id="ytMusicTitle" placeholder="Maqaa sirbaa..." />
-      <button type="button" class="btn gold" onclick="postMusicLink()">🚀 Linkii Muuziqaa Post Godhi</button>
-    </div>
-  </div>
-
-  <!-- 7. + EDIT PAGE -->
-  <div id="pageEdit" class="page">
-    <div class="page-header">
-      <button type="button" class="back-btn" onclick="goBack()">⬅️ Back</button>
-      <strong>✂️ Studio Edit (BG & Voice)</strong>
-      <button type="button" class="cancel-btn" onclick="cancelBg()">❌ Cancel</button>
-    </div>
-    <div class="card">
-      <strong style="color:#34d399;">🖼️ Photo Background Editor</strong>
-      <div class="btn-row">
-        <button type="button" class="btn green" onclick="document.getElementById('inpSub').click()">👤 Suuraa Filadhu</button>
-        <button type="button" class="btn dark" onclick="document.getElementById('inpBg').click()">🌄 Background</button>
-      </div>
-      <input type="file" id="inpSub" accept="image/*" hidden onchange="loadSubPhoto(this)" />
-      <input type="file" id="inpBg" accept="image/*" hidden onchange="loadBgPhoto(this)" />
-      <div class="cam-box">
-        <canvas id="bgCan" width="360" height="380"></canvas>
-      </div>
-      <div class="chips" id="sceneRow">
-        <button type="button" class="chip active" onclick="setScene(this, 'orig')">Original</button>
-        <button type="button" class="chip" onclick="setScene(this, 'blur')">📷 Blur</button>
-        <button type="button" class="chip" onclick="setScene(this, 'neon')">💜 Neon</button>
-        <button type="button" class="chip" onclick="setScene(this, 'beach')">🏖️ Beach</button>
-        <button type="button" class="chip" onclick="setScene(this, 'nature')">🌿 Nature</button>
-        <button type="button" class="chip" onclick="setScene(this, 'white')">⬜ Studio</button>
-      </div>
-      <input type="text" id="bgTxt" placeholder="✍️ Barreeffama suuraa irra kaai..." oninput="renderBg()" />
-      <div class="btn-row">
-        <button type="button" class="btn pink" onclick="postBgPhoto()">🚀 Post Godhi</button>
-        <button type="button" class="btn gold" onclick="saveBgPhoto()">⬇️ Save HD</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <strong>🎙️ AI Voice (Text ➔ Speech)</strong>
-      <textarea id="ttsBox" placeholder="Barreeffama sagaleetti jijjiiramu barreessi..."></textarea>
-      <div class="btn-row">
-        <button type="button" class="btn green" onclick="speakText()">🔊 Dubbisi</button>
-        <button type="button" class="btn danger" onclick="cancelVoice()">⏹️ Dhaabi</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 8. PROFILE PAGE -->
-  <div id="pageProfile" class="page">
-    <div class="prof-top">
-      <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-        <button type="button" class="pill" onclick="openCashModal()">💎 <span id="diaVal">0</span> Wallet</button>
-        <button type="button" class="pill" onclick="copyAppLink()">🔗 Share Profile</button>
-        <button type="button" class="pill" id="btnAuthTop" onclick="openModal('authModal')" style="background:#10b981;color:#022c22;">👤 Seeni</button>
-      </div>
-
-      <div class="prof-avatar">🐎</div>
-      <h3 id="profDisplayName">@Creator</h3>
-      <p style="font-size:12px; color:#a7f3d0;">VoxBridge Studio Creator 🐎💚</p>
-
-      <div class="stat-row">
-        <div class="stat-box"><strong id="statFollowing">0</strong><span>Following</span></div>
-        <div class="stat-box"><strong id="statFollowers">0</strong><span>Followers</span></div>
-        <div class="stat-box"><strong id="statPostsCount">0</strong><span>Posts</span></div>
-      </div>
-
-      <div class="prof-tabs">
-        <button type="button" class="prof-tab active" id="ptView" onclick="setProfTab('view')">👁️ View Profile</button>
-        <button type="button" class="prof-tab" id="ptChat" onclick="setProfTab('chat')">💬 Chat</button>
-        <button type="button" class="prof-tab" id="ptAct" onclick="setProfTab('activity')">🔔 Activity</button>
-        <button type="button" class="prof-tab" id="ptFol" onclick="setProfTab('followers')">➕ Followers</button>
-      </div>
-    </div>
-
-    <!-- SUB-TAB 1: VIEW PROFILE -->
-    <div id="profSubView" style="display:flex; flex-direction:column; gap:10px;">
-      <div class="card" style="background:#072216;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:13px; color:#34d399;">👁️ Maxxansaalee Kee</strong>
-          <button type="button" class="act-btn delete-btn" id="btnDeleteAllMyPosts">🗑️ Delete All</button>
-        </div>
-      </div>
-      <div id="myProfilePostsList" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="card"><p style="font-size:13px; color:#a7f3d0;">Maxxansaaleen kee asitti mul'atu.</p></div>
-      </div>
-    </div>
-
-    <!-- SUB-TAB 2: CHAT + LIVE TRANSLATOR -->
-    <div id="profSubChat" style="display:none; flex-direction:column; gap:10px;">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <strong style="color:#34d399;">💬 Chat & 🌐 Afaan Hiiktuu</strong>
-          <select id="chatTargetLang" style="width:auto; padding:7px 8px; font-size:12px;">
-            <option value="om">🇪🇹 Afaan Oromoo</option>
-            <option value="am">🇪🇹 አማርኛ (Amharic)</option>
-            <option value="en">🇬🇧 English</option>
-            <option value="ar">🇸🇦 العربية (Arabic)</option>
-            <option value="fr">🇫🇷 Français</option>
-            <option value="tr">🇹🇷 Türkçe</option>
-          </select>
-        </div>
-        <div id="chatMessagesBox" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; background:#05120c; padding:10px; border-radius:12px;">
-          <small style="color:#a7f3d0;">Ergaa jalqabaa barreessi...</small>
-        </div>
-        <input type="text" id="chatInput" placeholder="Ergaa barreessi..." />
-        <div class="btn-row">
-          <button type="button" class="btn green" id="btnChatSend">📤 Ergi</button>
-          <button type="button" class="btn cyan" id="btnChatTransSend">🌐 Hiikiitii Ergi</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SUB-TAB 3: ACTIVITY -->
-    <div id="profSubActivity" style="display:none; flex-direction:column; gap:10px;">
-      <div class="card">
-        <strong style="color:#34d399;">🔔 Activity</strong>
-        <div id="activityFeedList" style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
-          <p style="color:#a7f3d0;">Ammaaf sochiin haaraan hin jiru.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- SUB-TAB 4: FOLLOWERS -->
-    <div id="profSubFollowers" style="display:none; flex-direction:column; gap:10px;">
-      <div class="card">
-        <strong style="color:#34d399;">➕ Followers</strong>
-        <div id="followersList" style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
-          <p style="color:#a7f3d0;">Hordoftoonni haaraan asitti mul'atu.</p>
-        </div>
-      </div>
-    </div>
+    <input type="text" id="authUser" class="inp" placeholder="Username (fkn: Menge)">
+    <input type="password" id="authPass" class="inp" placeholder="Password (Jecha Iccitii)">
+    <button class="btn-primary" onclick="handleAuth()" id="authBtn">Seeni (Login)</button>
+    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:10px;"></p>
   </div>
 </div>
 
-<!-- FIXED BOTTOM NAVIGATION: HOME | FRIEND | + | PROFILE -->
-<nav class="bottom-nav">
-  <button type="button" class="nav-item active" data-go="pageHome" onclick="goPage('pageHome')">
-    <span class="ico">🏠</span><span>Home</span>
-  </button>
-  <button type="button" class="nav-item" data-go="pageFriends" onclick="goPage('pageFriends')">
-    <span class="ico">👥</span><span>Friend</span>
-  </button>
-  <button type="button" class="nav-item" onclick="openModal('plusMenuModal')">
-    <div class="plus-box">+</div>
-  </button>
-  <button type="button" class="nav-item" data-go="pageProfile" onclick="goPage('pageProfile')">
-    <span class="ico">👤</span><span>Profile</span>
-  </button>
-</nav>
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">🐎 VoxBridge</div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <div class="pill live-badge" onclick="alert('🔴 Live Studio dhiyootti banama!')">🔴 Live</div>
+    <div class="pill" onclick="claimDaily()" title="Badhaasa Guyyaa">🎁 Daily</div>
+    <div class="pill" onclick="openModal('coinModal')" style="color:var(--gold);">🪙 <span id="topCoins">100</span></div>
+  </div>
+</div>
 
-<!-- + MENU MODAL -->
-<div class="modal" id="plusMenuModal">
-  <div class="modal-box">
+<!-- HOME VIEW -->
+<div id="viewHome">
+  <!-- SEARCH & HASHTAGS -->
+  <div class="search-wrap">
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Maqaa, sirba ykn #hashtag barbaadi..." oninput="renderFeed()">
+    </div>
+  </div>
+  <div class="tags-row">
+    <div class="tag-chip active" onclick="filterTag('', this)">Hunda</div>
+    <div class="tag-chip" onclick="filterTag('#Oromo', this)">#Oromo</div>
+    <div class="tag-chip" onclick="filterTag('#Music', this)">#Music</div>
+    <div class="tag-chip" onclick="filterTag('#Video', this)">#Video</div>
+    <div class="tag-chip" onclick="filterTag('#VoxBridge', this)">#VoxBridge</div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="leader-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>➕ VoxBridge Studio Create</strong>
-      <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
+      <span style="font-size:13px; font-weight:800; color:var(--gold);">🏆 Top Creators (Leaderboard)</span>
+      <span style="font-size:11px; color:var(--muted);">Tuqiitii Follow (+) godhi</span>
     </div>
-    <div class="plus-grid">
-      <div class="plus-card" onclick="openToolPage('video')"><span style="font-size:32px;">🎥</span><span>Video</span></div>
-      <div class="plus-card" onclick="openToolPage('photo')"><span style="font-size:32px;">📸</span><span>Photo</span></div>
-      <div class="plus-card" onclick="openToolPage('music')"><span style="font-size:32px;">🎵</span><span>Music Add</span></div>
-      <div class="plus-card" onclick="openToolPage('edit')"><span style="font-size:32px;">✂️</span><span>Edit</span></div>
+    <div class="leader-list" id="leaderList"></div>
+  </div>
+
+  <!-- FEED -->
+  <div class="feed" id="feedContainer"></div>
+</div>
+
+<!-- FRIENDS & DM CHAT VIEW -->
+<div id="viewFriends" class="hidden" style="padding:14px;">
+  <h3 style="margin-bottom:12px;">👥 Hiriyoota & Ergaa Dhuunfaa (DM)</h3>
+  <div id="friendsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+</div>
+
+<!-- PROFILE VIEW -->
+<div id="viewProfile" class="hidden">
+  <div class="profile-card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+      <div class="pill" onclick="openModal('coinModal')">💎 <span id="profDiamonds">10</span> Wallet</div>
+      <div class="pill" onclick="openModal('editProfileModal')">✏️ Edit Profile</div>
+      <div class="pill" style="color:var(--red);" onclick="logoutUser()">🚪 Ba'i</div>
     </div>
+
+    <!-- PROFILE AVATAR WITH RED + FOLLOW BADGE -->
+    <div class="avatar-wrap" style="margin:6px auto;">
+      <div id="profAvatarBox" class="avatar avatar-lg">🐎</div>
+      <div id="profRedPlus" class="red-plus lg" onclick="toggleSelfFollowBadge()" title="Follow +">+</div>
+    </div>
+
+    <h3 id="profHandle" style="margin-top:8px;">@Menge</h3>
+    <p id="profBio" style="font-size:13px; color:var(--muted); margin-top:4px;">VoxBridge Studio Creator 🐎💚</p>
+
+    <div class="stats-row">
+      <div><div class="stat-num" id="statFollowing">0</div><div style="font-size:11px; color:var(--muted);">Following</div></div>
+      <div><div class="stat-num" id="statFollowers">0</div><div style="font-size:11px; color:var(--muted);">Followers</div></div>
+      <div><div class="stat-num" id="statPosts">0</div><div style="font-size:11px; color:var(--muted);">Posts</div></div>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="act-btn" onclick="openModal('editProfileModal')">🖼️ Suuraa & Bio Jijjiiri</button>
+      <button class="act-btn" onclick="openModal('coinModal')">🪙 Coins Biti</button>
+    </div>
+  </div>
+
+  <div style="padding:0 14px 10px; font-weight:700;">👁️ Maxxansaalee Kee</div>
+  <div class="feed" id="myPostsContainer"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="navHome" onclick="switchTab('home')"><span style="font-size:20px;">🏠</span>Home</div>
+  <div class="nav-item" id="navFriends" onclick="switchTab('friends')"><span style="font-size:20px;">👥</span>Friend</div>
+  <div class="nav-item" onclick="openModal('createModal')"><div class="nav-plus">+</div></div>
+  <div class="nav-item" id="navProfile" onclick="switchTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
+</div>
+
+<!-- CREATE POST MODAL (TEXT, PHOTO, VIDEO, AUDIO) -->
+<div class="modal" id="createModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3>➕ Maxxansa Haaraa (Post)</h3>
+      <button onclick="closeModal('createModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+    </div>
+    <textarea id="postText" class="inp" rows="3" placeholder="Yaada kee barreessi... (fkn: #Oromo #Music #VoxBridge)"></textarea>
+    <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">📸 Suuraa, 🎥 Viidiyoo ykn 🎵 Muuziqaa Bilbila Irraa Filadhu:</label>
+    <input type="file" id="postFile" accept="image/*,video/*,audio/*" class="inp">
+    <button class="btn-primary" onclick="publishPost()" id="pubBtn">🚀 Maxxansi (Publish)</button>
   </div>
 </div>
 
-<!-- AUTH MODAL -->
-<div class="modal" id="authModal">
-  <div class="modal-box">
+<!-- EDIT PROFILE MODAL -->
+<div class="modal" id="editProfileModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+      <h3>🖼️ Profile Kee Gulaali</h3>
+      <button onclick="closeModal('editProfileModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+    </div>
+    <label style="font-size:12px; color:var(--muted);">Suuraa Profile Haaraa Filadhu:</label>
+    <input type="file" id="avatarFile" accept="image/*" class="inp">
+    <label style="font-size:12px; color:var(--muted);">Ibsa (Bio):</label>
+    <input type="text" id="bioInput" class="inp" placeholder="Waa'ee keetii gabaabsii barreessi...">
+    <button class="btn-primary" onclick="saveProfile()">💾 Ol-kaa'i (Save)</button>
+  </div>
+</div>
+
+<!-- PRIVATE DM CHAT MODAL -->
+<div class="modal" id="dmModal">
+  <div class="modal-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>🐎 Akkaawuntii VoxBridge Studio</strong>
-      <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
+      <h3 id="dmTargetTitle">💬 Chat</h3>
+      <button onclick="closeModal('dmModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-    <input type="text" id="authName" placeholder="Maqaa kee (Fkn: Menge)" />
-    <input type="email" id="authEmail" placeholder="Email kee galchi..." />
-    <input type="password" id="authPass" placeholder="Password (yoo xiqqaate 6)..." />
-    <button type="button" class="btn green" id="btnDoSignup">✨ Akkaawuntii Haaraa Banadhu (Sign Up)</button>
-    <button type="button" class="btn cyan" id="btnDoLogin">🔑 Duraan Qaba (Login)</button>
-    <button type="button" class="btn dark" id="btnDoLogout" style="display:none;">🚪 Ba'i (Logout)</button>
-    <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel</button>
+    <div class="chat-msgs" id="dmBox"></div>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="dmInput" class="inp" style="margin:0;" placeholder="Ergaa barreessi...">
+      <button class="btn-primary" style="width:auto; padding:0 18px;" onclick="sendDM()">Ergi</button>
+    </div>
   </div>
 </div>
 
-<!-- GIFT MODAL -->
-<div class="modal" id="giftModal">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>🎁 Kennaa Ergi (<span id="giftTarget">Creator</span>)</strong>
-      <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="btn dark" onclick="sendGift(10)">🌹 10🪙</button>
-      <button type="button" class="btn dark" onclick="sendGift(30)">☕ 30🪙</button>
-      <button type="button" class="btn dark" onclick="sendGift(100)">🐎 100🪙</button>
-    </div>
-    <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel</button>
-  </div>
-</div>
-
-<!-- COINS MODAL -->
+<!-- COIN & GIFT MODAL -->
 <div class="modal" id="coinModal">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>🪙 Coins Biti (Telebirr / CBE)</strong>
-      <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+      <h3>🪙 Coins Biti (Telebirr / CBE)</h3>
+      <button onclick="closeModal('coinModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-    <div class="pay-card">
-      <div>📱 <strong>Telebirr:</strong> <span style="color:#34d399; font-weight:900;">0930787179</span></div>
-      <div>🏦 <strong>CBE Bank:</strong> <span style="color:#fbbf24; font-weight:900;">1000492772503</span></div>
-    </div>
-    <button type="button" class="btn gold" onclick="requestCoins(200, '350 ETB')">+200 Coins (350 ETB / $2.99)</button>
-    <button type="button" class="btn green" onclick="requestCoins(600, '950 ETB')">+600 Coins (950 ETB / $7.99)</button>
-    <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel</button>
-  </div>
-</div>
-
-<!-- WALLET MODAL -->
-<div class="modal" id="cashModal">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <strong>🌍 International & Local Cash-Out</strong>
-      <button type="button" class="cancel-btn" onclick="closeModals()">❌ Cancel</button>
-    </div>
-    <p style="font-size:13px;">Diamonds: <strong id="mDia">0</strong> = <strong style="color:#34d399;">$<span id="mUsd">0.00</span></strong> / <strong style="color:#fbbf24;"><span id="mEtb">0</span> ETB</strong></p>
-    <select id="payType">
-      <option>🇪🇹 Telebirr</option>
-      <option>🇪🇹 CBE Bank</option>
-      <option>🌍 PayPal</option>
-      <option>🌍 Wise / Payoneer</option>
-      <option>🪙 USDT (TRC20)</option>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+      • <b>Telebirr:</b> 0930787179<br>
+      • <b>CBE:</b> 1000492772503<br>
+      Erga kaffaltanii booda lakkoofsa nagahee (`Transaction ID`) galchaa:
+    </p>
+    <select id="coinPkg" class="inp">
+      <option value="100">100 Coins - 50 ETB</option>
+      <option value="500">500 Coins - 200 ETB</option>
+      <option value="1500">1500 Coins - 500 ETB</option>
     </select>
-    <input type="text" id="payAcc" placeholder="Lakkoofsa herregaa / Email..." />
-    <button type="button" class="btn green" id="btnSubmitCashout">✅ Gaaffii Maallaqaa Ergi</button>
-    <button type="button" class="btn danger" onclick="closeModals()">❌ Cancel</button>
+    <input type="text" id="txId" class="inp" placeholder="Transaction ID galchi...">
+    <button class="btn-primary" onclick="submitCoinOrder()">✅ Ajaja Ergi</button>
   </div>
 </div>
 
 <script>
-  var pageHistory = ["pageHome"];
-  var camStream = null, camFacing = "user", camFilter = "normal", camEffect = "none", camRaf = null;
-  var mediaRec = null, recParts = [], isRecording = false;
-  var subPhoto = null, customBgPhoto = null, bgMode = "orig";
-  var quickImgData = "";
-  var selectedTrack = null;
+  const DB_URL = "https://voxbridge-studio-default-rtdb.firebaseio.com";
+  let authMode = 'login';
+  let currentUser = JSON.parse(localStorage.getItem('vb_user') || 'null');
+  let allUsers = {};
+  let allPosts = [];
+  let activeTag = '';
+  let activeDmUser = '';
 
-  async function translateTextApi(text, targetLang) {
-    if (!text) return "";
+  // INIT
+  window.onload = () => {
+    if (currentUser) {
+      document.getElementById('authGate').classList.add('hidden');
+      syncAll();
+    }
+  };
+
+  function switchAuth(mode) {
+    authMode = mode;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+    document.getElementById('regFields').classList.toggle('hidden', mode === 'login');
+    document.getElementById('authBtn').innerText = mode === 'login' ? 'Seeni (Login)' : 'Galmaa\'i (Register)';
+    document.getElementById('authErr').innerText = '';
+  }
+
+  async function handleAuth() {
+    const uRaw = document.getElementById('authUser').value.trim().replace(/^@/, '');
+    const p = document.getElementById('authPass').value.trim();
+    const fullName = document.getElementById('regName').value.trim();
+    const errEl = document.getElementById('authErr');
+
+    if (!uRaw || !p) { errEl.innerText = "Maaloo Username fi Password guuti!"; return; }
+    const uKey = uRaw.toLowerCase();
+
     try {
-      var res = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(targetLang) + "&dt=t&q=" + encodeURIComponent(text));
-      var data = await res.json();
-      if (data && data[0]) return data[0].map(function(part) { return part[0]; }).join("");
+      const res = await fetch(`${DB_URL}/users/${uKey}.json`);
+      const existing = await res.json();
+
+      if (authMode === 'register') {
+        if (existing) { errEl.innerText = "Maqaan kun duraan qabameera, kan biraa filadhu!"; return; }
+        const newUser = {
+          username: uRaw,
+          key: uKey,
+          fullName: fullName || uRaw,
+          password: p,
+          coins: 100,
+          diamonds: 10,
+          bio: "VoxBridge Studio Creator 🐎💚",
+          avatar: "",
+          following: []
+        };
+        await fetch(`${DB_URL}/users/${uKey}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
+        currentUser = newUser;
+      } else {
+        if (!existing) {
+          // Auto-create if legacy user logs in first time
+          const newUser = { username: uRaw, key: uKey, fullName: uRaw, password: p, coins: 100, diamonds: 10, bio: "VoxBridge Studio Creator 🐎💚", avatar: "", following: [] };
+          await fetch(`${DB_URL}/users/${uKey}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
+          currentUser = newUser;
+        } else if (existing.password && existing.password !== p) {
+          errEl.innerText = "Jecha iccitii (Password) dogoggorteetta!"; return;
+        } else {
+          currentUser = existing;
+          if (!currentUser.following) currentUser.following = [];
+        }
+      }
+
+      localStorage.setItem('vb_user', JSON.stringify(currentUser));
+      document.getElementById('authGate').classList.add('hidden');
+      syncAll();
+    } catch (e) {
+      errEl.innerText = "Interneetii kee mirkaneeffadhu!";
+    }
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('vb_user');
+    location.reload();
+  }
+
+  async function syncAll() {
+    if (!currentUser) return;
+    try {
+      const [uRes, pRes] = await Promise.all([
+        fetch(`${DB_URL}/users.json`),
+        fetch(`${DB_URL}/posts.json`)
+      ]);
+      allUsers = (await uRes.json()) || {};
+      if (allUsers[currentUser.key]) {
+        currentUser = allUsers[currentUser.key];
+        if (!currentUser.following) currentUser.following = [];
+        localStorage.setItem('vb_user', JSON.stringify(currentUser));
+      }
+      const pObj = (await pRes.json()) || {};
+      allPosts = Object.keys(pObj).map(id => ({ id, ...pObj[id] })).reverse();
+      updateUI();
     } catch (e) {}
-    return text;
   }
 
-  async function translateBubbleElement(btnEl, textStr, resEl) {
-    var targetLang = document.getElementById("chatTargetLang").value || "om";
-    btnEl.textContent = "⏳...";
-    var translated = await translateTextApi(textStr, targetLang);
-    resEl.textContent = "🌐 (" + targetLang.toUpperCase() + "): " + translated;
-    resEl.style.display = "block";
-    btnEl.textContent = "🌐 Hiiki";
+  function updateUI() {
+    document.getElementById('topCoins').innerText = currentUser.coins || 0;
+    document.getElementById('profDiamonds').innerText = currentUser.diamonds || 0;
+    document.getElementById('profHandle').innerText = '@' + currentUser.username;
+    document.getElementById('profBio').innerText = currentUser.bio || 'VoxBridge Studio Creator 🐎💚';
+
+    const avBox = document.getElementById('profAvatarBox');
+    avBox.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🐎';
+
+    const myPosts = allPosts.filter(p => (p.authorKey || p.author?.toLowerCase()) === currentUser.key);
+    const followersCount = Object.values(allUsers).filter(u => (u.following || []).includes(currentUser.key)).length;
+
+    document.getElementById('statFollowing').innerText = (currentUser.following || []).length;
+    document.getElementById('statFollowers').innerText = followersCount;
+    document.getElementById('statPosts').innerText = myPosts.length;
+
+    renderLeaderboard();
+    renderFeed();
+    renderFriends();
+    renderMyPosts(myPosts);
   }
 
-  function playTrackUrl(url, badgeEl) {
-    var p = document.getElementById("globalAudioPlayer");
-    if (!url) return;
-    if (!p.paused && p.src === url) {
-      p.pause();
-      if (badgeEl) badgeEl.textContent = "🎵 Suuraa tuquun muuziqaa bani";
+  function renderLeaderboard() {
+    const list = Object.values(allUsers).slice(0, 10);
+    const el = document.getElementById('leaderList');
+    el.innerHTML = list.map(u => {
+      const isF = (currentUser.following || []).includes(u.key);
+      const av = u.avatar ? `<img src="${u.avatar}" class="avatar">` : `<div class="avatar">🐎</div>`;
+      return `
+        <div class="leader-item">
+          <div class="avatar-wrap" onclick="toggleFollow('${u.key}')">
+            ${av}
+            <div class="red-plus ${isF ? 'followed' : ''}">${isF ? '✓' : '+'}</div>
+          </div>
+          <div style="font-size:11px; font-weight:700; margin-top:4px; overflow:hidden; text-overflow:ellipsis;">@${u.username}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterTag(tag, btn) {
+    activeTag = tag;
+    document.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderFeed();
+  }
+
+  function renderFeed() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allPosts.filter(p => {
+      const txt = ((p.text || '') + ' ' + (p.author || '')).toLowerCase();
+      return (!q || txt.includes(q)) && (!activeTag || txt.includes(activeTag.toLowerCase()));
+    });
+
+    const box = document.getElementById('feedContainer');
+    if (!filtered.length) {
+      box.innerHTML = `<div style="text-align:center; padding:30px; color:var(--muted);">Maxxansi hin argamne. Mallattoo <b>+</b> tuquun maxxansi!</div>`;
       return;
     }
-    p.src = url;
-    p.style.display = "block";
-    p.play().then(function() {
-      if (badgeEl) badgeEl.textContent = "🔊 Playing... (Dhaabuuf tuqi)";
-    }).catch(function() { alert("Mee audio hayyami ykn irra deebi'ii Play tuqi."); });
-  }
 
-  function stopAllMusic() {
-    var p = document.getElementById("globalAudioPlayer");
-    if (p) p.pause();
-  }
+    box.innerHTML = filtered.map(p => {
+      const aKey = (p.authorKey || p.author || '').toLowerCase();
+      const uObj = allUsers[aKey] || {};
+      const isF = (currentUser.following || []).includes(aKey);
+      const avHtml = uObj.avatar ? `<img src="${uObj.avatar}" class="avatar">` : `<div class="avatar">🐎</div>`;
 
-  function quickSearchMusic(q) {
-    document.getElementById("musicSearchInp").value = q;
-    searchTikTokMusic();
-  }
-
-  async function searchTikTokMusic() {
-    var q = document.getElementById("musicSearchInp").value.trim() || "Afrobeat";
-    var box = document.getElementById("musicResultsList");
-    box.innerHTML = '<p style="font-size:12px;color:#6ee7b7;">🔍 Sirboota barbaadaa jira...</p>';
-    try {
-      var res = await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&limit=15");
-      var data = await res.json();
-      box.innerHTML = "";
-      if (!data.results || data.results.length === 0) {
-        box.innerHTML = '<p style="font-size:12px;color:#fca5a5;">Sirbi hin argamne.</p>';
-        return;
+      let mediaHtml = '';
+      if (p.mediaData) {
+        if (p.mediaType === 'video') mediaHtml = `<video src="${p.mediaData}" class="post-media" controls playsinline></video>`;
+        else if (p.mediaType === 'audio') mediaHtml = `<div class="audio-box"><div>🎵 Muuziqaa / Sagalee</div><audio src="${p.mediaData}" controls style="width:100%;"></audio></div>`;
+        else mediaHtml = `<img src="${p.mediaData}" class="post-media">`;
       }
-      data.results.forEach(function(item) {
-        if (!item.previewUrl) return;
-        var row = document.createElement("div");
-        row.className = "track-item";
-        var img = document.createElement("img"); img.className = "track-art"; img.src = item.artworkUrl60 || "";
-        var info = document.createElement("div"); info.className = "track-info";
-        var tDiv = document.createElement("div"); tDiv.className = "track-title"; tDiv.textContent = item.trackName || "Unknown";
-        var aDiv = document.createElement("div"); aDiv.className = "track-artist"; aDiv.textContent = item.artistName || "Artist";
-        info.appendChild(tDiv); info.appendChild(aDiv);
-        var btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:4px;flex-shrink:0;";
-        var playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "pill"; playBtn.textContent = "▶️";
-        playBtn.onclick = function() { playTrackUrl(item.previewUrl); };
-        var useBtn = document.createElement("button"); useBtn.type = "button"; useBtn.className = "follow-mini"; useBtn.textContent = "✅ Use";
-        useBtn.onclick = function() { selectTikTokTrack(item.trackName || "Music", item.artistName || "Artist", item.previewUrl, item.artworkUrl60 || ""); };
-        btns.appendChild(playBtn); btns.appendChild(useBtn);
-        row.appendChild(img); row.appendChild(info); row.appendChild(btns);
-        box.appendChild(row);
+
+      return `
+        <div class="post-card">
+          <div class="post-head">
+            <div class="post-user">
+              <div class="avatar-wrap" onclick="toggleFollow('${aKey}')">
+                ${avHtml}
+                <div class="red-plus ${isF ? 'followed' : ''}" title="Follow">${isF ? '✓' : '+'}</div>
+              </div>
+              <div>
+                <div style="font-weight:800; font-size:14px;">@${p.author || 'Creator'}</div>
+                <div style="font-size:11px; color:var(--muted);">${p.time || 'Amma'}</div>
+              </div>
+            </div>
+            <button class="pill" onclick="openDM('${aKey}', '${p.author}')">💬 Chat</button>
+          </div>
+          <div style="font-size:14px; line-height:1.45;">${p.text || ''}</div>
+          ${mediaHtml}
+          <div class="post-actions">
+            <button class="act-btn" onclick="likePost('${p.id}', ${p.likes || 0})">❤️ ${p.likes || 0}</button>
+            <button class="act-btn" onclick="sendGift('${aKey}')">🎁 Gift (10)</button>
+            <button class="act-btn" onclick="openDM('${aKey}', '${p.author}')">💬 Yaada</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderMyPosts(myPosts) {
+    const box = document.getElementById('myPostsContainer');
+    box.innerHTML = myPosts.map(p => `
+      <div class="post-card">
+        <div style="display:flex; justify-content:space-between;">
+          <b>@${p.author}</b>
+          <button onclick="deletePost('${p.id}')" style="background:var(--red);color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:11px;">Delete</button>
+        </div>
+        <p style="margin-top:6px; font-size:14px;">${p.text || ''}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderFriends() {
+    const list = Object.values(allUsers).filter(u => u.key !== currentUser.key);
+    const box = document.getElementById('friendsList');
+    box.innerHTML = list.map(u => {
+      const isF = (currentUser.following || []).includes(u.key);
+      const av = u.avatar ? `<img src="${u.avatar}" class="avatar">` : `<div class="avatar">🐎</div>`;
+      return `
+        <div class="post-card" style="display:flex; align-items:center; justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar-wrap" onclick="toggleFollow('${u.key}')">
+              ${av}
+              <div class="red-plus ${isF ? 'followed' : ''}">${isF ? '✓' : '+'}</div>
+            </div>
+            <div>
+              <b>@${u.username}</b>
+              <div style="font-size:12px; color:var(--muted);">${u.bio || ''}</div>
+            </div>
+          </div>
+          <button class="btn-primary" style="width:auto; padding:8px 14px; font-size:13px;" onclick="openDM('${u.key}', '${u.username}')">💬 Chat</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function toggleFollow(targetKey) {
+    if (!targetKey || targetKey === currentUser.key) return;
+    let f = currentUser.following || [];
+    if (f.includes(targetKey)) f = f.filter(x => x !== targetKey);
+    else f.push(targetKey);
+    currentUser.following = f;
+    await fetch(`${DB_URL}/users/${currentUser.key}/following.json`, { method: 'PUT', body: JSON.stringify(f) });
+    syncAll();
+  }
+
+  function toggleSelfFollowBadge() {
+    const el = document.getElementById('profRedPlus');
+    el.classList.toggle('followed');
+    el.innerText = el.classList.contains('followed') ? '✓' : '+';
+  }
+
+  async function claimDaily() {
+    const today = new Date().toDateString();
+    if (localStorage.getItem('vb_daily') === today) {
+      alert("Badhaasa har'aa fudhatteetta! Boru deebi'ii fudhadhu 🎁");
+      return;
+    }
+    currentUser.coins = (currentUser.coins || 0) + 25;
+    await fetch(`${DB_URL}/users/${currentUser.key}/coins.json`, { method: 'PUT', body: JSON.stringify(currentUser.coins) });
+    localStorage.setItem('vb_daily', today);
+    alert("🎉 Baga gammaddan! Badhaasa guyyaa +25 Coins argatteetta!");
+    updateUI();
+  }
+
+  async function publishPost() {
+    const text = document.getElementById('postText').value.trim();
+    const file = document.getElementById('postFile').files[0];
+    if (!text && !file) { alert("Barreeffama ykn faayila filadhu!"); return; }
+
+    const btn = document.getElementById('pubBtn');
+    btn.innerText = "Fe'amaa jira..."; btn.disabled = true;
+
+    let mediaData = '', mediaType = '';
+    if (file) {
+      mediaType = file.type.startsWith('video') ? 'video' : (file.type.startsWith('audio') ? 'audio' : 'image');
+      mediaData = await new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.readAsDataURL(file);
       });
-    } catch (e) { box.innerHTML = '<p style="font-size:12px;color:#fca5a5;">Interneetii kee mirkaneeffadhu.</p>'; }
-  }
-
-  function selectTikTokTrack(title, artist, previewUrl, artwork) {
-    selectedTrack = { title: title, artist: artist, previewUrl: previewUrl, artwork: artwork };
-    var label = title + " — " + artist;
-    document.getElementById("camMusicLabel").textContent = label;
-    document.getElementById("photoMusicLabel").textContent = label;
-    playTrackUrl(previewUrl);
-    goPage("pagePhoto");
-  }
-
-  function loadLocalMp3(inp) {
-    var f = inp.files[0]; if (!f) return;
-    stopAllMusic();
-    var p = document.getElementById("globalAudioPlayer");
-    p.src = URL.createObjectURL(f);
-    p.style.display = "block";
-    p.play();
-    document.getElementById("camMusicLabel").textContent = "🎵 " + f.name.slice(0, 20);
-  }
-
-  function postMusicLink() {
-    var url = document.getElementById("ytMusicUrl").value.trim();
-    var title = document.getElementById("ytMusicTitle").value.trim() || "YouTube / VidMate Music";
-    if (!url) { alert("Mee linkii muuziqaa galchi!"); return; }
-    if (window.publishPostToCloud) {
-      window.publishPostToCloud("", "🎶 " + title, null, url);
-      document.getElementById("ytMusicUrl").value = "";
-      document.getElementById("ytMusicTitle").value = "";
     }
-  }
 
-  function goPage(pageId, skipHistory) {
-    if (!skipHistory && pageHistory[pageHistory.length - 1] !== pageId) pageHistory.push(pageId);
-    var pages = document.querySelectorAll(".page");
-    for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
-    var target = document.getElementById(pageId);
-    if (target) target.classList.add("active");
-    var navs = document.querySelectorAll(".nav-item");
-    for (var j = 0; j < navs.length; j++) navs[j].classList.toggle("active", navs[j].getAttribute("data-go") === pageId);
-    window.scrollTo(0, 0);
-  }
-
-  function openToolPage(tool) {
-    closeModals();
-    if (tool === "video") { goPage("pageVideo"); if (!camStream) startStopCam(); }
-    else if (tool === "photo") { goPage("pagePhoto"); }
-    else if (tool === "music") {
-      goPage("pageMusic");
-      if (!document.getElementById("musicResultsList").innerHTML) quickSearchMusic("Oromo music");
-    }
-    else if (tool === "edit") { goPage("pageEdit"); }
-  }
-
-  function setProfTab(tab) {
-    document.getElementById("ptView").classList.toggle("active", tab === "view");
-    document.getElementById("ptChat").classList.toggle("active", tab === "chat");
-    document.getElementById("ptAct").classList.toggle("active", tab === "activity");
-    document.getElementById("ptFol").classList.toggle("active", tab === "followers");
-    document.getElementById("profSubView").style.display = tab === "view" ? "flex" : "none";
-    document.getElementById("profSubChat").style.display = tab === "chat" ? "flex" : "none";
-    document.getElementById("profSubActivity").style.display = tab === "activity" ? "flex" : "none";
-    document.getElementById("profSubFollowers").style.display = tab === "followers" ? "flex" : "none";
-  }
-
-  function previewQuickImg(inp) {
-    var f = inp.files[0]; if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var img = new Image();
-      img.onload = function() {
-        var canvas = document.createElement("canvas");
-        var maxW = 540;
-        var scale = img.width > maxW ? (maxW / img.width) : 1;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        quickImgData = canvas.toDataURL("image/jpeg", 0.7);
-        var prev = document.getElementById("quickPostPreview");
-        prev.src = quickImgData; prev.style.display = "block";
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(f);
-  }
-
-  function clearQuickPost() {
-    quickImgData = ""; selectedTrack = null;
-    document.getElementById("quickPostText").value = "";
-    document.getElementById("quickPostFile").value = "";
-    document.getElementById("photoMusicLabel").textContent = "Muuziqaa Malee (Filadhu)";
-    var prev = document.getElementById("quickPostPreview");
-    prev.src = ""; prev.style.display = "none";
-  }
-
-  function submitQuickPost() {
-    var txt = document.getElementById("quickPostText").value.trim();
-    if (!txt && !quickImgData && !selectedTrack) { alert("Mee barreeffama barreessi ykn suuraa filadhu!"); return; }
-    stopAllMusic();
-    if (window.publishPostToCloud) {
-      window.publishPostToCloud(quickImgData, txt || "VoxBridge Studio Post 🐎💚", selectedTrack, "");
-      clearQuickPost();
-    }
-  }
-
-  function openModal(id) { var m = document.getElementById(id); if (m) m.classList.add("open"); }
-  function openCashModal() { if (window.syncWallet) window.syncWallet(); openModal("cashModal"); }
-  function closeModals() { var modals = document.querySelectorAll(".modal"); for (var i = 0; i < modals.length; i++) modals[i].classList.remove("open"); }
-
-  function goBack() {
-    if (document.querySelector(".modal.open")) { closeModals(); return; }
-    if (pageHistory.length > 1) { pageHistory.pop(); goPage(pageHistory[pageHistory.length - 1], true); }
-    else goPage("pageHome", true);
-  }
-
-  function globalCancel() {
-    stopAllMusic();
-    if (document.querySelector(".modal.open")) { closeModals(); return; }
-    var active = document.querySelector(".page.active");
-    if (active && active.id === "pageVideo") { cancelCam(); return; }
-    if (active && active.id === "pageEdit") { cancelBg(); return; }
-    goPage("pageHome");
-  }
-
-  function cancelCam() {
-    stopAllMusic();
-    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; }
-    if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); camStream = null; }
-    if (camRaf) cancelAnimationFrame(camRaf);
-    document.getElementById("btnStartCam").textContent = "📷 Kameraa Bani";
-    document.getElementById("camCaption").value = "";
-    var c = document.getElementById("camCan"); c.getContext("2d").clearRect(0, 0, c.width, c.height);
-    goPage("pageHome");
-  }
-
-  function cancelBg() {
-    subPhoto = null; customBgPhoto = null; bgMode = "orig";
-    document.getElementById("bgTxt").value = "";
-    var c = document.getElementById("bgCan"); c.getContext("2d").clearRect(0, 0, c.width, c.height);
-    goPage("pageHome");
-  }
-
-  function cancelVoice() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); document.getElementById("ttsBox").value = ""; }
-  function copyAppLink() {
-    var url = window.location.origin + window.location.pathname;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function() { alert("🔗 Linkiin copy ta'eera:\n" + url); }).catch(function() { prompt("Copy:", url); });
-    } else prompt("Copy:", url);
-  }
-  function readOut(txt) { if ("speechSynthesis" in window && txt) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); } }
-  function speakText() { var t = document.getElementById("ttsBox").value.trim(); if (t) readOut(t); }
-
-  async function startStopCam() {
-    var vid = document.getElementById("vidRaw"), btn = document.getElementById("btnStartCam");
-    if (camStream) { camStream.getTracks().forEach(function(t) { t.stop(); }); camStream = null; if (camRaf) cancelAnimationFrame(camRaf); btn.textContent = "📷 Kameraa Bani"; return; }
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: true });
-      vid.srcObject = camStream; await vid.play(); btn.textContent = "⏹️ Kameraa Cufi"; drawCam();
-    } catch (err) { alert("Mee kameraa hayyami!"); }
-  }
-  async function flipCam() { camFacing = camFacing === "user" ? "environment" : "user"; if (camStream) { await startStopCam(); await startStopCam(); } }
-  function setFilter(el, f) { camFilter = f; document.querySelectorAll("#filterRow .chip").forEach(function(c){c.classList.remove("active");}); el.classList.add("active"); }
-  function setEffect(el, e) { camEffect = e; document.querySelectorAll("#effectRow .chip").forEach(function(c){c.classList.remove("active");}); el.classList.add("active"); }
-
-  function drawCam() {
-    var vid = document.getElementById("vidRaw"), can = document.getElementById("camCan"), ctx = can.getContext("2d");
-    function loop(now) {
-      if (!camStream) return;
-      var t = now / 1000;
-      ctx.save();
-      if (camFacing === "user") { ctx.translate(can.width, 0); ctx.scale(-1, 1); }
-      if (camFilter === "beauty") ctx.filter = "brightness(1.15) contrast(1.06) saturate(1.25)";
-      else if (camFilter === "hd") ctx.filter = "brightness(1.1) contrast(1.28) saturate(1.18)";
-      else if (camFilter === "warm") ctx.filter = "sepia(0.28) brightness(1.12) saturate(1.38)";
-      else if (camFilter === "bw") ctx.filter = "grayscale(1) contrast(1.35)";
-      else ctx.filter = "none";
-      ctx.drawImage(vid, 0, 0, can.width, can.height);
-      ctx.restore();
-      ctx.save();
-      if (camEffect === "sparkles") { ctx.font = "28px sans-serif"; for (var i = 0; i < 6; i++) ctx.fillText("✨", (Math.sin(t * 2 + i) * 0.4 + 0.5) * can.width, ((t * 80 + i * 80) % can.height)); }
-      else if (camEffect === "crown") { ctx.font = "72px sans-serif"; ctx.textAlign = "center"; ctx.fillText("👑", can.width / 2, 110 + Math.sin(t * 4) * 5); }
-      else if (camEffect === "glasses") { ctx.font = "84px sans-serif"; ctx.textAlign = "center"; ctx.fillText("😎", can.width / 2, 195); }
-      else if (camEffect === "hearts") { ctx.font = "28px sans-serif"; for (var k = 0; k < 5; k++) ctx.fillText("❤️", 40 + k * 65, can.height - ((t * 95 + k * 90) % can.height)); }
-      ctx.restore();
-      camRaf = requestAnimationFrame(loop);
-    }
-    camRaf = requestAnimationFrame(loop);
-  }
-
-  function snapAndPost() {
-    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
-    var url = document.getElementById("camCan").toDataURL("image/jpeg", 0.65);
-    var cap = document.getElementById("camCaption").value.trim() || "VoxBridge Studio Video/Photo 🎥✨";
-    stopAllMusic();
-    if (window.publishPostToCloud) window.publishPostToCloud(url, cap, selectedTrack, "");
-  }
-
-  function toggleRecord() {
-    if (!camStream) { alert("Jalqaba Kameraa Bani tuqi!"); return; }
-    var btn = document.getElementById("btnRec");
-    if (isRecording && mediaRec) { mediaRec.stop(); isRecording = false; btn.textContent = "🎥 Video Waraabi"; return; }
-    var st = document.getElementById("camCan").captureStream(25);
-    camStream.getAudioTracks().forEach(function(tr) { st.addTrack(tr); });
-    mediaRec = new MediaRecorder(st); recParts = [];
-    mediaRec.ondataavailable = function(e) { if (e.data.size > 0) recParts.push(e.data); };
-    mediaRec.onstop = function() {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(recParts, { type: "video/webm" }));
-      a.download = "VoxBridge_Studio_Video.webm"; a.click();
-    };
-    mediaRec.start(); isRecording = true; btn.textContent = "⏹️ Dhaabi & Save";
-  }
-
-  function loadSubPhoto(inp) { var f = inp.files[0]; if (!f) return; var im = new Image(); im.onload = function() { subPhoto = im; renderBg(); }; im.src = URL.createObjectURL(f); }
-  function loadBgPhoto(inp) { var f = inp.files[0]; if (!f) return; var im = new Image(); im.onload = function() { customBgPhoto = im; bgMode = "custom"; renderBg(); }; im.src = URL.createObjectURL(f); }
-  function setScene(el, s) { bgMode = s; document.querySelectorAll("#sceneRow .chip").forEach(function(c){c.classList.remove("active");}); el.classList.add("active"); renderBg(); }
-  function renderBg() {
-    if (!subPhoto) return;
-    var c = document.getElementById("bgCan"), ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, c.width, c.height);
-    if (bgMode === "orig") ctx.drawImage(subPhoto, 0, 0, c.width, c.height);
-    else if (bgMode === "blur") { ctx.save(); ctx.filter = "blur(10px)"; ctx.drawImage(subPhoto, 0, 0, c.width, c.height); ctx.restore(); }
-    else if (bgMode === "custom" && customBgPhoto) ctx.drawImage(customBgPhoto, 0, 0, c.width, c.height);
-    else if (bgMode === "neon") { ctx.fillStyle = "#6d28d9"; ctx.fillRect(0, 0, c.width, c.height); }
-    else if (bgMode === "beach") { ctx.fillStyle = "#f59e0b"; ctx.fillRect(0, 0, c.width, c.height); }
-    else if (bgMode === "nature") { ctx.fillStyle = "#059669"; ctx.fillRect(0, 0, c.width, c.height); }
-    else if (bgMode === "white") { ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 0, c.width, c.height); }
-    ctx.save(); ctx.filter = "brightness(1.1) contrast(1.12)";
-    if (bgMode !== "orig") { ctx.beginPath(); ctx.ellipse(c.width / 2, c.height / 2, c.width * 0.38, c.height * 0.42, 0, 0, Math.PI * 2); ctx.clip(); }
-    ctx.drawImage(subPhoto, 0, 0, c.width, c.height); ctx.restore();
-    var t = document.getElementById("bgTxt").value.trim();
-    if (t) { ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(14, c.height - 46, c.width - 28, 32); ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText(t, c.width / 2, c.height - 25); }
-  }
-  function postBgPhoto() { if (!subPhoto) return; var url = document.getElementById("bgCan").toDataURL("image/jpeg", 0.65); var cap = document.getElementById("bgTxt").value.trim() || "VoxBridge Studio Edit 🖼️✨"; if (window.publishPostToCloud) window.publishPostToCloud(url, cap, selectedTrack, ""); }
-  function saveBgPhoto() { if (!subPhoto) return; var a = document.createElement("a"); a.download = "VoxBridge_Studio.png"; a.href = document.getElementById("bgCan").toDataURL("image/png"); a.click(); }
-</script>
-
-<!-- FIREBASE CLOUD ENGINE -->
-<script type="module">
-  try {
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-    const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-    const { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, addDoc, query, orderBy, limit, onSnapshot, increment, arrayUnion, arrayRemove, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
-      authDomain: "voxbridge-studio.firebaseapp.com",
-      projectId: "voxbridge-studio",
-      storageBucket: "voxbridge-studio.firebasestorage.app",
-      messagingSenderId: "310852389364",
-      appId: "1:310852389364:web:189abe2beaaede337791a1"
+    const post = {
+      author: currentUser.username,
+      authorKey: currentUser.key,
+      text,
+      mediaData,
+      mediaType,
+      likes: 0,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    await fetch(`${DB_URL}/posts.json`, { method: 'POST', body: JSON.stringify(post) });
+    document.getElementById('postText').value = '';
+    document.getElementById('postFile').value = '';
+    btn.innerText = "🚀 Maxxansi (Publish)"; btn.disabled = false;
+    closeModal('createModal');
+    syncAll();
+  }
 
-    let currentUser = null, userName = "Creator", coins = 0, diamonds = 0;
-    let followingList = [], followersList = [], giftRecipientUid = null, cachedPosts = {}, latestSnapshot = null, feedMode = "all";
+  async function likePost(id, cur) {
+    await fetch(`${DB_URL}/posts/${id}/likes.json`, { method: 'PUT', body: JSON.stringify(cur + 1) });
+    syncAll();
+  }
 
-    window.setFeedMode = function(mode) {
-      feedMode = mode;
-      document.getElementById("tabFollowing").classList.toggle("active", mode === "following");
-      document.getElementById("tabFollow").classList.toggle("active", mode === "all");
-      document.getElementById("feedModeTitle").textContent = mode === "following" ? "🐎 Following — Namoota Hordoftu" : "🐎 Follow — Maxxansaalee Hunda";
-      goPage("pageHome");
-      renderFeedList();
-    };
+  async function deletePost(id) {
+    await fetch(`${DB_URL}/posts/${id}.json`, { method: 'DELETE' });
+    syncAll();
+  }
 
-    window.syncWallet = function() {
-      document.getElementById("coinVal").textContent = coins;
-      document.getElementById("diaVal").textContent = diamonds;
-      document.getElementById("mDia").textContent = diamonds;
-      document.getElementById("mUsd").textContent = (diamonds * 0.02).toFixed(2);
-      document.getElementById("mEtb").textContent = Math.round(diamonds * 2.5);
-      document.getElementById("statFollowing").textContent = followingList.length;
-      document.getElementById("statFollowers").textContent = followersList.length;
-    };
-
-    async function saveWalletToCloud() { if (currentUser) await updateDoc(doc(db, "users", currentUser.uid), { coins, diamonds }); }
-
-    function isPostOwner(p) {
-      if (!currentUser) return false;
-      if (p.authorUid && p.authorUid === currentUser.uid) return true;
-      const uClean = (userName || "").trim().toLowerCase();
-      const aClean = (p.authorName || "").trim().toLowerCase();
-      const ePrefix = (currentUser.email || "").split("@")[0].trim().toLowerCase();
-      return (uClean && aClean === uClean) || (ePrefix && aClean === ePrefix);
+  async function sendGift(targetKey) {
+    if ((currentUser.coins || 0) < 10) { openModal('coinModal'); return; }
+    currentUser.coins -= 10;
+    await fetch(`${DB_URL}/users/${currentUser.key}/coins.json`, { method: 'PUT', body: JSON.stringify(currentUser.coins) });
+    if (allUsers[targetKey]) {
+      const newD = (allUsers[targetKey].diamonds || 0) + 7;
+      await fetch(`${DB_URL}/users/${targetKey}/diamonds.json`, { method: 'PUT', body: JSON.stringify(newD) });
     }
+    alert("🎁 Kennaan (10 Coins) ergameera!");
+    syncAll();
+  }
 
-    function buildPostCard(p, pid) {
-      const div = document.createElement("div"); div.className = "card";
-      if (p.repostedFrom) {
-        const rep = document.createElement("div"); rep.className = "repost-tag"; rep.textContent = "🔁 Reposted from @" + p.repostedFrom; div.appendChild(rep);
-      }
-      const topRow = document.createElement("div"); topRow.style.cssText = "display:flex; justify-content:space-between; align-items:center;";
-      const authorSpan = document.createElement("span"); authorSpan.style.cssText = "font-weight:800; color:#34d399;"; authorSpan.textContent = "🐎 @" + (p.authorName || "Creator");
-      topRow.appendChild(authorSpan);
-
-      const mine = isPostOwner(p);
-      if (!mine && p.authorUid) {
-        const isF = followingList.includes(p.authorUid);
-        const fBtn = document.createElement("button"); fBtn.type = "button"; fBtn.className = "follow-mini " + (isF ? "following" : "");
-        fBtn.textContent = isF ? "✓ Following" : "+ Follow"; fBtn.onclick = () => toggleFollowUser(p.authorUid, p.authorName || "Creator");
-        topRow.appendChild(fBtn);
-      }
-      div.appendChild(topRow);
-
-      let tapHintBadge = null;
-      if (p.imageData) {
-        const pWrap = document.createElement("div"); pWrap.className = "photo-wrap";
-        const img = document.createElement("img"); img.src = p.imageData; img.style.cssText = "width:100%; border-radius:12px; display:block;";
-        pWrap.appendChild(img);
-        if (p.track && p.track.previewUrl) {
-          tapHintBadge = document.createElement("div"); tapHintBadge.className = "photo-tap-hint"; tapHintBadge.textContent = "🎵 Suuraa tuquun muuziqaa bani";
-          pWrap.appendChild(tapHintBadge); pWrap.onclick = () => playTrackUrl(p.track.previewUrl, tapHintBadge);
-        }
-        div.appendChild(pWrap);
-      }
-
-      if (p.track && p.track.previewUrl) {
-        const mRow = document.createElement("div"); mRow.className = "track-item"; mRow.style.background = "linear-gradient(90deg,#064e3b,#1e1b4b)";
-        if (p.track.artwork) { const art = document.createElement("img"); art.className = "track-art"; art.src = p.track.artwork; mRow.appendChild(art); }
-        const mInfo = document.createElement("div"); mInfo.className = "track-info";
-        const mTitle = document.createElement("div"); mTitle.className = "track-title"; mTitle.textContent = "🎵 " + (p.track.title || "Music");
-        const mArt = document.createElement("div"); mArt.className = "track-artist"; mArt.textContent = p.track.artist || "";
-        mInfo.appendChild(mTitle); mInfo.appendChild(mArt);
-        const pBtn = document.createElement("button"); pBtn.type = "button"; pBtn.className = "pill"; pBtn.style.background = "#fe2c55"; pBtn.textContent = "▶️ Play";
-        pBtn.onclick = () => playTrackUrl(p.track.previewUrl, tapHintBadge);
-        mRow.appendChild(mInfo); mRow.appendChild(pBtn); div.appendChild(mRow);
-      } else if (p.musicUrl) {
-        const yRow = document.createElement("div"); yRow.className = "music-pill";
-        yRow.innerHTML = '<span>🎶 YouTube / VidMate Music</span><a href="' + p.musicUrl + '" target="_blank" class="pill" style="text-decoration:none;background:#fe2c55;">▶️ Bani</a>';
-        div.appendChild(yRow);
-      }
-
-      const capP = document.createElement("p"); capP.style.fontSize = "13px"; capP.textContent = p.caption || ""; div.appendChild(capP);
-
-      if (p.comments && p.comments.length > 0) {
-        const cBox = document.createElement("div"); cBox.className = "comment-box";
-        p.comments.slice(-3).forEach(c => {
-          const line = document.createElement("div"); line.innerHTML = '<strong style="color:#34d399;">@' + (c.user || "User") + ':</strong> ';
-          line.appendChild(document.createTextNode(c.text || "")); cBox.appendChild(line);
-        });
-        div.appendChild(cBox);
-      }
-
-      const row1 = document.createElement("div"); row1.className = "feed-actions";
-      const bLike = document.createElement("button"); bLike.type = "button"; bLike.className = "act-btn"; bLike.textContent = "❤️ " + (p.likes || 0); bLike.onclick = () => updateDoc(doc(db, "posts", pid), { likes: increment(1) });
-      const bCom = document.createElement("button"); bCom.type = "button"; bCom.className = "act-btn"; bCom.textContent = "💬 Yaada"; bCom.onclick = () => commentGlobalPost(pid);
-      const bRead = document.createElement("button"); bRead.type = "button"; bRead.className = "act-btn"; bRead.textContent = "🗣️ Dubbisi"; bRead.onclick = () => readOut(p.caption || "");
-      const bGift = document.createElement("button"); bGift.type = "button"; bGift.className = "act-btn"; bGift.textContent = "🎁 Gift";
-      bGift.onclick = () => { document.getElementById("giftTarget").textContent = p.authorName || "Creator"; giftRecipientUid = p.authorUid || null; openModal("giftModal"); };
-      row1.appendChild(bLike); row1.appendChild(bCom); row1.appendChild(bRead); row1.appendChild(bGift); div.appendChild(row1);
-
-      const row2 = document.createElement("div"); row2.className = "feed-actions-2";
-      const bRep = document.createElement("button"); bRep.type = "button"; bRep.className = "act-btn"; bRep.textContent = "🔁 Repost (" + (p.reposts || 0) + ")"; bRep.onclick = () => repostGlobalPost(pid);
-      const bLink = document.createElement("button"); bLink.type = "button"; bLink.className = "act-btn"; bLink.textContent = "🔗 Copy Link"; bLink.onclick = () => copyPostLink(pid);
-      const bRight = document.createElement("button"); bRight.type = "button";
-      if (mine) { bRight.className = "act-btn delete-btn"; bRight.textContent = "🗑️ Delete"; bRight.onclick = () => deleteMyPost(pid); }
-      else { bRight.className = "act-btn report-btn"; bRight.textContent = "🚩 Report"; bRight.onclick = () => reportGlobalPost(pid); }
-      row2.appendChild(bRep); row2.appendChild(bLink); row2.appendChild(bRight); div.appendChild(row2);
-      return div;
-    }
-
-    function renderFeedList() {
-      if (!latestSnapshot) return;
-      const list = document.getElementById("feedList"), myList = document.getElementById("myProfilePostsList"), actList = document.getElementById("activityFeedList"), friendsBox = document.getElementById("friendsList");
-      list.innerHTML = ""; myList.innerHTML = ""; actList.innerHTML = ""; friendsBox.innerHTML = ""; cachedPosts = {};
-      let shownCount = 0, myPostCount = 0, seenAuthors = {};
-
-      latestSnapshot.forEach((docSnap) => {
-        const p = docSnap.data(), pid = docSnap.id; cachedPosts[pid] = p;
-        if (p.authorUid && !seenAuthors[p.authorUid] && (!currentUser || p.authorUid !== currentUser.uid)) {
-          seenAuthors[p.authorUid] = true;
-          const isF = followingList.includes(p.authorUid);
-          const fRow = document.createElement("div"); fRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px;background:#06140e;border-radius:10px;";
-          const sp = document.createElement("span"); sp.innerHTML = "🐎 <strong>@" + (p.authorName || "Creator") + "</strong>";
-          const fb = document.createElement("button"); fb.type = "button"; fb.className = "follow-mini " + (isF ? "following" : ""); fb.textContent = isF ? "✓ Following" : "+ Follow";
-          fb.onclick = () => toggleFollowUser(p.authorUid, p.authorName || "Creator");
-          fRow.appendChild(sp); fRow.appendChild(fb); friendsBox.appendChild(fRow);
-        }
-        if (isPostOwner(p)) {
-          myPostCount++; myList.appendChild(buildPostCard(p, pid));
-          if (p.likes > 1) actList.innerHTML += '<div style="padding:6px;background:#06140e;border-radius:8px;">❤️ Maxxansi kee jaallatameera (' + p.likes + ')</div>';
-          if (p.comments && p.comments.length > 0) p.comments.forEach(c => { actList.innerHTML += '<div style="padding:6px;background:#06140e;border-radius:8px;">💬 <strong>@' + c.user + ':</strong> ' + c.text + '</div>'; });
-        }
-        if (feedMode === "following" && !followingList.includes(p.authorUid)) return;
-        shownCount++; list.appendChild(buildPostCard(p, pid));
+  async function saveProfile() {
+    const bio = document.getElementById('bioInput').value.trim();
+    const file = document.getElementById('avatarFile').files[0];
+    if (bio) currentUser.bio = bio;
+    if (file) {
+      currentUser.avatar = await new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.readAsDataURL(file);
       });
-
-      document.getElementById("statPostsCount").textContent = myPostCount;
-      document.getElementById("feedStatus").textContent = shownCount + " Posts";
-      if (shownCount === 0) list.innerHTML = '<div class="card"><div style="font-weight:800; color:#34d399;">🐎 VoxBridge Studio</div><p style="font-size:13px;">Qabduu "+" jalaa tuquun suuraa, viidiyoo ykn muuziqaa maxxansi!</p></div>';
-      if (myPostCount === 0) myList.innerHTML = '<div class="card"><p style="font-size:13px; color:#a7f3d0;">Maxxansaalee kee asitti mul\'atu.</p></div>';
-      if (!actList.innerHTML) actList.innerHTML = '<p style="color:#a7f3d0;">Ammaaf sochiin haaraan hin jiru.</p>';
-      if (!friendsBox.innerHTML) friendsBox.innerHTML = '<p style="color:#a7f3d0;">Creators haaraan asitti mul\'atu.</p>';
     }
+    await fetch(`${DB_URL}/users/${currentUser.key}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
+    closeModal('editProfileModal');
+    syncAll();
+  }
 
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (user) {
-        const snap = await getDoc(doc(db, "users", user.uid));
-        if (snap.exists()) {
-          const data = snap.data(); userName = data.name || user.email.split("@")[0]; coins = data.coins ?? 100; diamonds = data.diamonds ?? 10; followingList = data.following || []; followersList = data.followers || [];
-        } else {
-          userName = user.email.split("@")[0]; coins = 100; diamonds = 10; followingList = []; followersList = [];
-          await setDoc(doc(db, "users", user.uid), { name: userName, email: user.email, coins, diamonds, following: [], followers: [], createdAt: serverTimestamp() });
-        }
-        document.getElementById("btnAuthTop").textContent = "👤 " + userName;
-        document.getElementById("profDisplayName").textContent = "@" + userName;
-        document.getElementById("btnDoLogout").style.display = "block";
-      } else {
-        userName = "Guest"; coins = 0; diamonds = 0; followingList = []; followersList = [];
-        document.getElementById("btnAuthTop").textContent = "👤 Seeni";
-        document.getElementById("profDisplayName").textContent = "@Guest (Seeni)";
-        document.getElementById("btnDoLogout").style.display = "none";
-      }
-      const folBox = document.getElementById("followersList");
-      folBox.innerHTML = followersList.length > 0 ? followersList.map(f => '<div style="padding:8px;background:#06140e;border-radius:8px;">🐎 <strong>@' + f + '</strong> si hordofeera</div>').join("") : '<p style="color:#a7f3d0;">Hordoftoonni haaraan asitti mul\'atu.</p>';
-      window.syncWallet(); renderFeedList();
+  // PRIVATE DM CHAT
+  function openDM(targetKey, targetName) {
+    activeDmUser = targetKey;
+    document.getElementById('dmTargetTitle').innerText = '💬 @' + targetName;
+    openModal('dmModal');
+    loadDMs();
+  }
+
+  function dmRoomId() {
+    return [currentUser.key, activeDmUser].sort().join('_');
+  }
+
+  async function loadDMs() {
+    const res = await fetch(`${DB_URL}/dms/${dmRoomId()}.json`);
+    const data = (await res.json()) || {};
+    const box = document.getElementById('dmBox');
+    box.innerHTML = Object.values(data).map(m => `
+      <div class="msg-bubble ${m.from === currentUser.key ? 'msg-me' : 'msg-them'}">${m.text}</div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendDM() {
+    const inp = document.getElementById('dmInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    inp.value = '';
+    await fetch(`${DB_URL}/dms/${dmRoomId()}.json`, {
+      method: 'POST',
+      body: JSON.stringify({ from: currentUser.key, text, time: Date.now() })
     });
+    loadDMs();
+  }
 
-    onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(35)), (snapshot) => { latestSnapshot = snapshot; renderFeedList(); }, () => {});
-
-    onSnapshot(query(collection(db, "chats"), orderBy("createdAt", "asc"), limit(35)), (snap) => {
-      const box = document.getElementById("chatMessagesBox"); if (!box) return; box.innerHTML = "";
-      if (snap.empty) { box.innerHTML = '<small style="color:#a7f3d0;">Ergaa jalqabaa barreessi...</small>'; return; }
-      snap.forEach(d => {
-        const m = d.data(), msgText = m.text || "";
-        const msgDiv = document.createElement("div"); msgDiv.className = "chat-msg";
-        const topDiv = document.createElement("div"); topDiv.className = "chat-top";
-        const nameEl = document.createElement("strong"); nameEl.style.cssText = "color:#34d399;font-size:12px;"; nameEl.textContent = "🐎 @" + (m.user || "Creator");
-        const tBtn = document.createElement("button"); tBtn.type = "button"; tBtn.className = "trans-btn"; tBtn.textContent = "🌐 Hiiki";
-        const bodyDiv = document.createElement("div"); bodyDiv.textContent = msgText;
-        const resDiv = document.createElement("div"); resDiv.className = "trans-result"; resDiv.style.display = "none";
-        tBtn.onclick = () => translateBubbleElement(tBtn, msgText, resDiv);
-        topDiv.appendChild(nameEl); topDiv.appendChild(tBtn); msgDiv.appendChild(topDiv); msgDiv.appendChild(bodyDiv); msgDiv.appendChild(resDiv); box.appendChild(msgDiv);
-      });
-      box.scrollTop = box.scrollHeight;
+  async function submitCoinOrder() {
+    const coins = document.getElementById('coinPkg').value;
+    const tx = document.getElementById('txId').value.trim();
+    if (!tx) { alert("Transaction ID galchi!"); return; }
+    await fetch(`${DB_URL}/orders.json`, {
+      method: 'POST',
+      body: JSON.stringify({ user: currentUser.username, coins, tx, status: 'pending', time: new Date().toISOString() })
     });
+    alert("✅ Ajajni kee ergameera! Admin mirkaneessuun Coins siif dabala.");
+    closeModal('coinModal');
+  }
 
-    async function sendChatMessage(shouldTranslate) {
-      if (!currentUser) { openModal("authModal"); return; }
-      const inp = document.getElementById("chatInput"); let txt = inp.value.trim(); if (!txt) return; inp.value = "";
-      if (shouldTranslate) {
-        const targetLang = document.getElementById("chatTargetLang").value || "en";
-        const translated = await translateTextApi(txt, targetLang);
-        txt = txt + " (" + translated + ")";
-      }
-      await addDoc(collection(db, "chats"), { user: userName, uid: currentUser.uid, text: txt, createdAt: serverTimestamp() });
-    }
-    document.getElementById("btnChatSend").onclick = () => sendChatMessage(false);
-    document.getElementById("btnChatTransSend").onclick = () => sendChatMessage(true);
+  function switchTab(tab) {
+    ['viewHome', 'viewFriends', 'viewProfile'].forEach(v => document.getElementById(v).classList.add('hidden'));
+    ['navHome', 'navFriends', 'navProfile'].forEach(n => document.getElementById(n).classList.remove('active'));
+    if (tab === 'home') { document.getElementById('viewHome').classList.remove('hidden'); document.getElementById('navHome').classList.add('active'); }
+    if (tab === 'friends') { document.getElementById('viewFriends').classList.remove('hidden'); document.getElementById('navFriends').classList.add('active'); }
+    if (tab === 'profile') { document.getElementById('viewProfile').classList.remove('hidden'); document.getElementById('navProfile').classList.add('active'); }
+  }
 
-    async function toggleFollowUser(targetUid, targetName) {
-      if (!currentUser) { openModal("authModal"); return; }
-      if (targetUid === currentUser.uid) return;
-      if (followingList.includes(targetUid)) {
-        followingList = followingList.filter(id => id !== targetUid);
-        await updateDoc(doc(db, "users", currentUser.uid), { following: arrayRemove(targetUid) });
-        await updateDoc(doc(db, "users", targetUid), { followers: arrayRemove(userName) }).catch(() => {});
-      } else {
-        followingList.push(targetUid);
-        await updateDoc(doc(db, "users", currentUser.uid), { following: arrayUnion(targetUid) });
-        await updateDoc(doc(db, "users", targetUid), { followers: arrayUnion(userName) }).catch(() => {});
-      }
-      window.syncWallet(); renderFeedList();
-    }
-
-    window.publishPostToCloud = async function(imageDataUrl, caption, trackObj, musicUrl) {
-      if (!currentUser) { openModal("authModal"); return; }
-      try {
-        await addDoc(collection(db, "posts"), { authorUid: currentUser.uid, authorName: userName, imageData: imageDataUrl || "", caption, track: trackObj || null, musicUrl: musicUrl || "", likes: 1, reposts: 0, comments: [], createdAt: serverTimestamp() });
-        alert("🎉 Maxxansi kee maxxanfameera!"); goPage("pageHome");
-      } catch (e) { alert("Dogoggora: " + e.message); }
-    };
-
-    async function deleteMyPost(pid) { if (confirm("Maxxansa kana haquu barbaaddaa?")) await deleteDoc(doc(db, "posts", pid)); }
-    document.getElementById("btnDeleteAllMyPosts").onclick = async function() {
-      if (!currentUser) return;
-      const myIds = Object.keys(cachedPosts).filter(pid => isPostOwner(cachedPosts[pid]));
-      if (myIds.length && confirm("Maxxansaalee kee hunda haquu?")) { for (const pid of myIds) await deleteDoc(doc(db, "posts", pid)); }
-    };
-    async function commentGlobalPost(pid) { if (!currentUser) { openModal("authModal"); return; } const txt = prompt("Yaada kee barreessi:"); if (txt && txt.trim()) await updateDoc(doc(db, "posts", pid), { comments: arrayUnion({ user: userName, text: txt.trim() }) }); }
-    async function repostGlobalPost(pid) {
-      if (!currentUser) { openModal("authModal"); return; }
-      const orig = cachedPosts[pid]; if (!orig) return;
-      await updateDoc(doc(db, "posts", pid), { reposts: increment(1) });
-      await addDoc(collection(db, "posts"), { authorUid: currentUser.uid, authorName: userName, repostedFrom: orig.authorName || "Creator", imageData: orig.imageData || "", caption: orig.caption || "", track: orig.track || null, musicUrl: orig.musicUrl || "", likes: 1, reposts: 0, comments: [], createdAt: serverTimestamp() });
-    }
-    function copyPostLink(pid) { const shareUrl = window.location.origin + window.location.pathname + "?post=" + pid; if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).then(() => alert("🔗 Linkiin copy ta'eera!")); }
-    async function reportGlobalPost(pid) { const reason = prompt("Sababa gabaasa barreessi:"); if (reason && reason.trim()) await addDoc(collection(db, "reports"), { postId: pid, reportedBy: currentUser ? currentUser.email : "Guest", reason: reason.trim(), createdAt: serverTimestamp() }); }
-
-    document.getElementById("btnDoSignup").onclick = async function() {
-      const name = document.getElementById("authName").value.trim() || "Creator", email = document.getElementById("authEmail").value.trim(), pass = document.getElementById("authPass").value.trim();
-      if (!email || pass.length < 6) { alert("Email sirrii fi Password qubee 6 ol galchi!"); return; }
-      try { const cred = await createUserWithEmailAndPassword(auth, email, pass); await setDoc(doc(db, "users", cred.user.uid), { name, email, coins: 100, diamonds: 10, following: [], followers: [], createdAt: serverTimestamp() }); closeModals(); } catch (e) { alert(e.message); }
-    };
-    document.getElementById("btnDoLogin").onclick = async function() {
-      const email = document.getElementById("authEmail").value.trim(), pass = document.getElementById("authPass").value.trim();
-      try { await signInWithEmailAndPassword(auth, email, pass); closeModals(); } catch (e) { alert(e.message); }
-    };
-    document.getElementById("btnDoLogout").onclick = async function() { await signOut(auth); closeModals(); };
-
-    window.sendGift = async function(c) {
-      if (!currentUser) { closeModals(); openModal("authModal"); return; }
-      if (coins < c) { closeModals(); openModal("coinModal"); return; }
-      coins -= c; const earnedDiamonds = Math.round(c * 0.7);
-      if (giftRecipientUid && giftRecipientUid !== currentUser.uid) await updateDoc(doc(db, "users", giftRecipientUid), { diamonds: increment(earnedDiamonds) });
-      else diamonds += earnedDiamonds;
-      window.syncWallet(); await saveWalletToCloud(); closeModals(); alert("🎁 Kennaan ergameera!");
-    };
-
-    window.requestCoins = async function(amount, price) {
-      if (!currentUser) { closeModals(); openModal("authModal"); return; }
-      const refId = prompt("Transaction ID galchi:"); if (!refId) return;
-      await addDoc(collection(db, "coin_orders"), { uid: currentUser.uid, email: currentUser.email, name: userName, coinsRequested: amount, price, transactionRef: refId, status: "pending", createdAt: serverTimestamp() });
-      closeModals(); alert("✅ Gaaffiin kee ergameera!");
-    };
-
-    document.getElementById("btnSubmitCashout").onclick = async function() {
-      if (!currentUser) { closeModals(); openModal("authModal"); return; }
-      const acc = document.getElementById("payAcc").value.trim(), method = document.getElementById("payType").value;
-      if (!acc || diamonds < 50) { alert("Yoo xiqqaate Diamonds 50 qabaachuu qabda!"); return; }
-      const sentDiamonds = diamonds;
-      await addDoc(collection(db, "cashout_requests"), { uid: currentUser.uid, email: currentUser.email, name: userName, method, account: acc, diamonds: sentDiamonds, etbAmount: Math.round(sentDiamonds * 2.5), status: "pending", createdAt: serverTimestamp() });
-      diamonds = 0; window.syncWallet(); await saveWalletToCloud(); closeModals(); alert("✅ Gaaffiin kaffaltii galmaa'eera!");
-    };
-  } catch (err) {}
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 </script>
 </body>
 </html>
