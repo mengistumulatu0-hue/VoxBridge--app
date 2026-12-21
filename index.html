@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#041510">
 <title>VoxBridge Studio</title>
+<!-- FIREBASE V9 COMPAT SDK (AUTH, RTDB, STORAGE) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <style>
   :root {
     --bg: #041510;
@@ -21,6 +26,14 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; user-select: none; }
 
+  /* ERROR BANNER */
+  #globalToast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000;
+    background: var(--red); color: #fff; padding: 10px 16px; border-radius: 14px;
+    font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    max-width: 92%; text-align: center; display: none;
+  }
+
   /* AUTH GATE */
   #authGate {
     position: fixed; inset: 0; background: radial-gradient(circle at top, #0f4c3a, #020b08);
@@ -31,8 +44,8 @@
     border-radius: 24px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); text-align: center;
   }
   .auth-logo {
-    width: 72px; height: 72px; border-radius: 50%; background: var(--card2); border: 3px solid var(--accent);
-    display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 10px;
+    width: 70px; height: 70px; border-radius: 50%; background: var(--card2); border: 3px solid var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 10px;
   }
   .auth-tabs { display: flex; background: var(--bg); border-radius: 14px; padding: 4px; margin: 14px 0; }
   .auth-tab { flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted); font-weight: 700; border-radius: 10px; cursor: pointer; }
@@ -46,13 +59,13 @@
     width: 100%; padding: 13px; border-radius: 14px; border: none; background: var(--accent);
     color: #041510; font-weight: 800; font-size: 15px; cursor: pointer;
   }
-  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
   /* TOP OVERLAY BAR ON HOME */
   .top-overlay {
     position: fixed; top: 0; left: 0; right: 0; z-index: 150;
     padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+    background: linear-gradient(to bottom, rgba(0,0,0,0.78), transparent);
   }
   .feed-tabs { display: flex; gap: 14px; align-items: center; }
   .ftab {
@@ -60,8 +73,8 @@
   }
   .ftab.active { color: #fff; border-bottom: 3px solid var(--accent); }
   .icon-pill {
-    background: rgba(11, 46, 35, 0.85); border: 1px solid var(--border); color: var(--text);
-    padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(11, 46, 35, 0.88); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
   .live-pill { background: var(--red); border: none; color: #fff; }
 
@@ -84,7 +97,7 @@
   }
   .double-heart.show { opacity: 1; transform: scale(1.2); }
 
-  /* RIGHT ACTION SIDEBAR (TIKTOK STYLE) */
+  /* RIGHT ACTION SIDEBAR */
   .reel-actions {
     position: absolute; right: 12px; bottom: 85px; z-index: 40;
     display: flex; flex-direction: column; align-items: center; gap: 16px;
@@ -94,7 +107,7 @@
     text-shadow: 0 2px 6px rgba(0,0,0,0.8);
   }
   .act-icon {
-    width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+    width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.52); backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center; font-size: 21px; border: 1px solid rgba(255,255,255,0.2);
   }
 
@@ -112,19 +125,14 @@
   }
   .red-plus.followed { background: var(--accent); color: #041510; }
 
-  /* BOTTOM CAPTION OVERLAY */
   .reel-info {
     position: absolute; left: 14px; right: 74px; bottom: 20px; z-index: 40;
     text-shadow: 0 2px 8px rgba(0,0,0,0.9);
   }
 
-  /* SCROLLABLE PAGES (DISCOVER/MUSIC, INBOX/CHAT, PROFILE) */
-  .page-view {
-    height: calc(100vh - 64px); overflow-y: auto; padding: 14px; padding-bottom: 30px;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px;
-  }
+  /* PAGES */
+  .page-view { height: calc(100vh - 64px); overflow-y: auto; padding: 14px; padding-bottom: 30px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
   .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
   .stab {
     flex: 1; padding: 9px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
@@ -137,9 +145,7 @@
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
     padding: 12px; height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
   }
-  .msg-bubble {
-    background: var(--card2); padding: 10px 13px; border-radius: 16px; max-width: 84%; align-self: flex-start;
-  }
+  .msg-bubble { background: var(--card2); padding: 10px 13px; border-radius: 16px; max-width: 84%; align-self: flex-start; }
   .msg-bubble.me { background: #134e3d; border: 1px solid var(--accent); align-self: flex-end; }
   .auto-trans-line {
     margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.2);
@@ -167,43 +173,47 @@
 
   /* MODALS */
   .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 600;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 600;
     display: none; align-items: flex-end; justify-content: center;
   }
   .modal.open { display: flex; }
   .sheet {
     width: 100%; max-width: 480px; background: var(--card); border-top-left-radius: 24px; border-top-right-radius: 24px;
-    padding: 20px; border-top: 1px solid var(--border); max-height: 88vh; overflow-y: auto;
+    padding: 20px; border-top: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
   }
+  .progress-bar { width: 100%; height: 8px; background: var(--bg); border-radius: 8px; overflow: hidden; margin-bottom: 10px; display: none; }
+  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: 0.2s; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
-<!-- AUTH GATE (LOGIN & REGISTER WITH SHA-256 SECURITY) -->
+<div id="globalToast"></div>
+
+<!-- AUTH GATE (STRICT FIREBASE AUTHENTICATION) -->
 <div id="authGate">
   <div class="auth-box">
     <div class="auth-logo">🐎</div>
     <h2 style="color:var(--accent);">VoxBridge Studio</h2>
-    <p style="font-size:12px; color:var(--muted); margin-top:4px;">Global Video, Live & Auto-Translated Chat</p>
+    <p style="font-size:12px; color:var(--muted); margin-top:4px;">Verified Social, Live & Auto-Translated Chat</p>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')">Login</button>
       <button class="auth-tab" id="tabReg" onclick="switchAuth('register')">Register</button>
     </div>
     <div id="regFields" class="hidden">
-      <input type="text" id="regName" class="inp" placeholder="Full Name">
+      <input type="text" id="regName" class="inp" placeholder="Full Name (min 2 chars)">
     </div>
-    <input type="text" id="authUser" class="inp" placeholder="Username (e.g. Menge)">
-    <input type="password" id="authPass" class="inp" placeholder="Password">
+    <input type="text" id="authUser" class="inp" placeholder="Username (letters & numbers only)">
+    <input type="password" id="authPass" class="inp" placeholder="Password (min 6 characters)">
     <button class="btn-primary" onclick="handleAuth()" id="authBtn">Login</button>
-    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:8px;"></p>
+    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:10px; font-weight:700;"></p>
   </div>
 </div>
 
 <!-- 1. HOME VIEW (FULL-SCREEN TIKTOK FEED) -->
 <div id="viewHome">
   <div class="top-overlay">
-    <button class="icon-pill live-pill" onclick="openLiveStudio()">🔴 Live</button>
+    <button class="icon-pill live-pill" onclick="openLiveLobby()">🔴 Live <span id="liveCountTag"></span></button>
     <div class="feed-tabs">
       <button class="ftab" id="ftabFollowing" onclick="setFeedMode('following')">Following</button>
       <button class="ftab active" id="ftabForYou" onclick="setFeedMode('foryou')">For You</button>
@@ -213,57 +223,52 @@
   <div id="tiktokFeed"></div>
 </div>
 
-<!-- 2. DISCOVER VIEW (SEARCH USERS, VIDEOS & ONLINE MUSIC) -->
+<!-- 2. DISCOVER VIEW -->
 <div id="viewDiscover" class="page-view hidden">
   <div style="display:flex; gap:8px; margin-bottom:12px;">
-    <input type="text" id="globalSearchInp" class="inp" style="margin:0;" placeholder="Search creators, videos, or songs..." onkeydown="if(event.key==='Enter') runDiscoverSearch()">
+    <input type="text" id="globalSearchInp" class="inp" style="margin:0;" placeholder="Search songs, creators, or videos..." onkeydown="if(event.key==='Enter') runDiscoverSearch()">
     <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="runDiscoverSearch()">Search</button>
   </div>
 
   <div class="sub-tabs">
-    <button class="stab active" id="dstabMusic" onclick="switchDiscoverSub('music')">🎵 Music & Sounds</button>
+    <button class="stab active" id="dstabMusic" onclick="switchDiscoverSub('music')">🎵 Music</button>
     <button class="stab" id="dstabPeople" onclick="switchDiscoverSub('people')">👥 Creators</button>
-    <button class="stab" id="dstabDaily" onclick="switchDiscoverSub('daily')">🏆 Top & Daily</button>
+    <button class="stab" id="dstabDaily" onclick="switchDiscoverSub('daily')">🎁 Daily Bonus</button>
   </div>
 
-  <!-- MUSIC & SOUNDS -->
   <div id="dsubMusic">
     <audio id="musicPlayer" controls class="hidden" style="width:100%; margin-bottom:10px; border-radius:12px;"></audio>
     <div id="musicList">
-      <div class="card" style="text-align:center; color:var(--muted);">Type a song or artist name above and tap Search! 🎧</div>
+      <div class="card" style="text-align:center; color:var(--muted);">Search any song or artist above to listen or post! 🎧</div>
     </div>
   </div>
 
-  <!-- CREATORS LIST -->
   <div id="dsubPeople" class="hidden">
     <div id="creatorsList"></div>
   </div>
 
-  <!-- TOP CREATORS & DAILY BONUS -->
   <div id="dsubDaily" class="hidden">
     <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
       <div>
         <b>🎁 Daily Login Reward</b>
-        <div style="font-size:12px; color:var(--muted);">Claim +25 free coins every day</div>
+        <div style="font-size:12px; color:var(--muted);">Claim +25 free coins once per day</div>
       </div>
       <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="claimDaily()">Claim +25</button>
     </div>
-    <div id="leaderboardBox"></div>
   </div>
 </div>
 
-<!-- 3. INBOX VIEW (AUTOMATIC TWO-WAY TRANSLATED CHAT + NOTIFICATIONS) -->
+<!-- 3. INBOX VIEW (AUTOMATIC TWO-WAY CHAT TRANSLATION + NOTIFICATIONS) -->
 <div id="viewInbox" class="page-view hidden">
   <div class="sub-tabs">
     <button class="stab active" id="itabChat" onclick="switchInboxSub('chat')">💬 Auto-Translate Chat</button>
-    <button class="stab" id="itabNotif" onclick="switchInboxSub('notif')">🔔 Notifications <span id="notifCountBadge"></span></button>
+    <button class="stab" id="itabNotif" onclick="switchInboxSub('notif')">🔔 Notifications</button>
   </div>
 
-  <!-- CHAT SUB-VIEW -->
   <div id="isubChat">
     <div class="card" style="padding:10px; display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
       <div>
-        <span style="font-size:11px; color:var(--muted); display:block;">Chat With:</span>
+        <span style="font-size:11px; color:var(--muted); display:block;">Chat Room:</span>
         <select id="chatRoomSelect" class="inp" style="margin:0; padding:6px 8px; font-size:12px;" onchange="changeChatRoom()">
           <option value="global">🌍 Global Community</option>
         </select>
@@ -289,13 +294,12 @@
     </div>
   </div>
 
-  <!-- NOTIFICATIONS SUB-VIEW -->
   <div id="isubNotif" class="hidden">
     <div id="notifList"></div>
   </div>
 </div>
 
-<!-- 4. PROFILE VIEW (COMPLETE PROFILE + SETTINGS & SECURITY) -->
+<!-- 4. PROFILE VIEW -->
 <div id="viewProfile" class="page-view hidden">
   <div class="card" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
@@ -339,30 +343,31 @@
   <div class="nav-btn" id="navProfile" onclick="switchMainTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
 </div>
 
-<!-- CREATE POST & CAMERA RECORDING MODAL -->
+<!-- CREATE POST & FIREBASE STORAGE UPLOAD MODAL -->
 <div class="modal" id="createModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h3>🎬 Create Video / Post</h3>
       <button onclick="closeModal('createModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-    <textarea id="postCaption" class="inp" rows="2" placeholder="Write a caption... (#Trending #Music #VoxBridge)"></textarea>
+    <textarea id="postCaption" class="inp" rows="2" placeholder="Write a caption... (#VoxBridge #Music)"></textarea>
     <div style="display:flex; gap:8px; margin-bottom:10px;">
       <label class="icon-pill" style="flex:1; justify-content:center; padding:12px;">
         🎥 Record Camera Video
         <input type="file" id="camVideoInput" accept="video/*" capture="environment" class="hidden" onchange="previewUpload(this)">
       </label>
       <label class="icon-pill" style="flex:1; justify-content:center; padding:12px;">
-        📁 Upload Media
+        📁 Upload Media (Max 25MB)
         <input type="file" id="galleryFileInput" accept="video/*,image/*,audio/*" class="hidden" onchange="previewUpload(this)">
       </label>
     </div>
-    <div id="uploadStatus" style="font-size:12px; color:var(--accent); margin-bottom:10px;"></div>
-    <button class="btn-primary" onclick="publishReel()" id="pubBtn">🚀 Publish Now</button>
+    <div id="uploadStatus" style="font-size:12px; color:var(--accent); margin-bottom:8px;"></div>
+    <div class="progress-bar" id="uploadProgBar"><div class="progress-fill" id="uploadProgFill"></div></div>
+    <button class="btn-primary" onclick="publishReel()" id="pubBtn">🚀 Publish to Cloud</button>
   </div>
 </div>
 
-<!-- COMMENTS & REPLY MODAL -->
+<!-- COMMENTS MODAL -->
 <div class="modal" id="commentsModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -371,22 +376,38 @@
     </div>
     <div id="commentsList" style="max-height:45vh; overflow-y:auto; margin-bottom:10px;"></div>
     <div style="display:flex; gap:8px;">
-      <input type="text" id="commentInp" class="inp" style="margin:0;" placeholder="Add a comment or reply...">
+      <input type="text" id="commentInp" class="inp" style="margin:0;" placeholder="Add a comment...">
       <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="submitComment()">Post</button>
     </div>
   </div>
 </div>
 
-<!-- LIVE STREAMING STUDIO MODAL -->
+<!-- MULTI-USER WEBRTC LIVE STREAMING LOBBY & BROADCAST MODAL -->
 <div class="modal" id="liveModal">
-  <div class="sheet" style="text-align:center;">
+  <div class="sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <span style="color:var(--red); font-weight:800;">🔴 LIVE STREAMING STUDIO</span>
-      <button onclick="stopLiveStream()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+      <span style="color:var(--red); font-weight:800;">🔴 LIVE BROADCAST & WATCH</span>
+      <button onclick="leaveLiveModal()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-    <video id="liveCameraPreview" autoplay muted playsinline style="width:100%; height:260px; background:#000; border-radius:16px; object-fit:cover; margin-bottom:10px;"></video>
-    <p id="liveStatusText" style="font-size:12px; color:var(--muted); margin-bottom:10px;">Camera ready. Go live with your followers!</p>
-    <button class="btn-primary" style="background:var(--red); color:#fff;" onclick="stopLiveStream()">End Live Stream</button>
+
+    <!-- ACTIVE LIVE STREAMERS LIST -->
+    <div id="liveLobbySection">
+      <button class="btn-primary" style="background:var(--red); color:#fff; margin-bottom:12px;" onclick="startBroadcasterLive()">🎥 Start My Live Stream</button>
+      <h4 style="font-size:13px; margin-bottom:8px; color:var(--muted);">Active Live Streams Now:</h4>
+      <div id="activeLivesList"></div>
+    </div>
+
+    <!-- ACTIVE VIDEO STAGE (BROADCASTER OR VIEWER) -->
+    <div id="liveStageSection" class="hidden">
+      <video id="liveVideoPlayer" autoplay playsinline style="width:100%; height:240px; background:#000; border-radius:16px; object-fit:cover; margin-bottom:8px;"></video>
+      <div id="liveStageTitle" style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;"></div>
+      <div id="liveCommentsBox" style="height:110px; overflow-y:auto; background:var(--bg); border-radius:12px; padding:8px; font-size:12px; margin-bottom:8px;"></div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="text" id="liveChatInp" class="inp" style="margin:0; padding:8px;" placeholder="Say something in Live chat...">
+        <button class="btn-primary" style="width:auto; padding:0 14px;" onclick="sendLiveComment()">Send</button>
+      </div>
+      <button class="btn-primary" style="background:var(--red); color:#fff;" onclick="leaveLiveModal()">End / Leave Live</button>
+    </div>
   </div>
 </div>
 
@@ -405,7 +426,7 @@
   </div>
 </div>
 
-<!-- SETTINGS & SECURITY MODAL -->
+<!-- SETTINGS & FIREBASE AUTH SECURITY MODAL -->
 <div class="modal" id="settingsModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
@@ -420,14 +441,13 @@
       </div>
     </div>
     <div class="card">
-      <b>🔑 Change Password (SHA-256 Encrypted)</b>
+      <b>🔑 Change Firebase Password (Min 6 chars)</b>
       <input type="password" id="newPassInp" class="inp" style="margin-top:8px;" placeholder="Enter new strong password">
-      <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="updatePassword()">Update Password</button>
+      <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="updateFirebasePassword()">Update Password</button>
     </div>
     <div class="card">
-      <b>🚫 Safety & Reporting</b>
-      <p style="font-size:12px; color:var(--muted); margin:6px 0;">Blocked users cannot send you messages or view your profile.</p>
-      <div id="blockedList" style="font-size:12px; color:var(--red);"></div>
+      <b>🚫 Blocked Users</b>
+      <div id="blockedList" style="font-size:12px; color:var(--red); margin-top:6px;"></div>
     </div>
     <button class="btn-primary" style="background:var(--red); color:#fff;" onclick="logoutUser()">🚪 Logout</button>
   </div>
@@ -455,41 +475,73 @@
 </div>
 
 <script>
-  // CLEAR OLD SERVICE WORKERS & CACHES
+  // UNREGISTER ANY LEGACY CACHE
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
   }
-  if ('caches' in window) {
-    caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-  }
 
-  const DB_URL = "https://voxbridge-studio-default-rtdb.firebaseio.com";
+  // INITIALIZE FIREBASE (AUTH + RTDB + STORAGE)
+  const firebaseConfig = {
+    databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
+    storageBucket: "voxbridge-studio.appspot.com",
+    projectId: "voxbridge-studio"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const storage = firebase.storage();
+
   let authMode = 'login';
-  let currentUser = JSON.parse(localStorage.getItem('vb_user') || 'null');
+  let currentUser = null;
   let allUsers = {};
   let allPosts = [];
   let feedMode = 'foryou';
   let chatRoom = 'global';
   let activePostId = '';
   let selectedFile = null;
-  let liveStreamObj = null;
   const translationCache = {};
 
-  // SHA-256 PASSWORD HASHING
-  async function hashPassword(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  // WEBRTC LIVE VARIABLES
+  let localLiveStream = null;
+  let peerConnections = {};
+  let currentLiveRoomKey = null;
+  let isBroadcaster = false;
+  const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+  function showError(msg) {
+    const t = document.getElementById('globalToast');
+    t.innerText = "⚠️ " + msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 5000);
   }
 
-  window.onload = () => {
+  window.addEventListener('offline', () => showError("No internet connection! Check your network."));
+
+  // MONITOR FIREBASE AUTH STATE
+  auth.onAuthStateChanged(async (fbUser) => {
     const savedLang = localStorage.getItem('vb_chat_lang');
     if (savedLang) document.getElementById('myChatLang').value = savedLang;
-    if (currentUser) {
-      document.getElementById('authGate').classList.add('hidden');
-      syncAll();
-      setInterval(loadChatMessages, 6000);
+
+    if (fbUser) {
+      const uKey = fbUser.email.split('@')[0].toLowerCase();
+      try {
+        const snap = await db.ref(`users/${uKey}`).once('value');
+        if (snap.exists()) {
+          currentUser = snap.val();
+          currentUser.following = currentUser.following || [];
+          currentUser.blocked = currentUser.blocked || [];
+          document.getElementById('authGate').classList.add('hidden');
+          initRealtimeListeners();
+        } else {
+          await auth.signOut();
+        }
+      } catch (err) {
+        showError("Firebase Database Error: " + err.message);
+      }
+    } else {
+      document.getElementById('authGate').classList.remove('hidden');
     }
-  };
+  });
 
   function switchAuth(mode) {
     authMode = mode;
@@ -502,79 +554,112 @@
 
   async function handleAuth() {
     const uRaw = document.getElementById('authUser').value.trim().replace(/^@/, '');
-    const p = document.getElementById('authPass').value.trim();
+    const p = document.getElementById('authPass').value;
     const fullName = document.getElementById('regName').value.trim();
     const errEl = document.getElementById('authErr');
-    if (!uRaw || !p) { errEl.innerText = "Username and Password are required!"; return; }
+    const btn = document.getElementById('authBtn');
+    errEl.innerText = '';
+
+    if (!navigator.onLine) {
+      errEl.innerText = "Offline: Please connect to the internet first.";
+      return;
+    }
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(uRaw)) {
+      errEl.innerText = "Username must be 3-20 letters, numbers, or underscores.";
+      return;
+    }
+    if (p.length < 6) {
+      errEl.innerText = "Password is too short! Must be at least 6 characters.";
+      return;
+    }
 
     const uKey = uRaw.toLowerCase();
-    const pHash = await hashPassword(p);
+    const internalEmail = `${uKey}@voxbridge.app`;
+    btn.disabled = true;
+    btn.innerText = "Please wait...";
 
     try {
-      const res = await fetch(`${DB_URL}/users/${uKey}.json`);
-      const existing = await res.json();
-
       if (authMode === 'register') {
-        if (existing) { errEl.innerText = "Username already exists!"; return; }
+        // STRICT CHECK: PREVENT DUPLICATE USERNAME
+        const userSnap = await db.ref(`users/${uKey}`).once('value');
+        if (userSnap.exists()) {
+          errEl.innerText = `Username "@${uRaw}" is already registered! Choose another.`;
+          btn.disabled = false; btn.innerText = 'Register';
+          return;
+        }
+        const cred = await auth.createUserWithEmailAndPassword(internalEmail, p);
         const newUser = {
-          username: uRaw, key: uKey, fullName: fullName || uRaw, passHash: pHash,
+          uid: cred.user.uid, username: uRaw, key: uKey, fullName: fullName || uRaw,
           coins: 100, diamonds: 10, bio: "VoxBridge Creator", avatar: "", following: [], blocked: [], isPrivate: false
         };
-        await fetch(`${DB_URL}/users/${uKey}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
-        currentUser = newUser;
+        await db.ref(`users/${uKey}`).set(newUser);
       } else {
-        if (!existing) {
-          const newUser = { username: uRaw, key: uKey, fullName: uRaw, passHash: pHash, coins: 100, diamonds: 10, bio: "VoxBridge Creator", avatar: "", following: [], blocked: [], isPrivate: false };
-          await fetch(`${DB_URL}/users/${uKey}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
-          currentUser = newUser;
-        } else if ((existing.passHash && existing.passHash !== pHash) || (!existing.passHash && existing.password && existing.password !== p)) {
-          errEl.innerText = "Incorrect password!"; return;
-        } else {
-          currentUser = existing;
-          currentUser.following = currentUser.following || [];
-          currentUser.blocked = currentUser.blocked || [];
+        // STRICT LOGIN: DO NOT AUTO-CREATE NON-EXISTENT USERS
+        const userSnap = await db.ref(`users/${uKey}`).once('value');
+        if (!userSnap.exists()) {
+          errEl.innerText = `Account "@${uRaw}" does not exist! Tap Register to create an account.`;
+          btn.disabled = false; btn.innerText = 'Login';
+          return;
         }
+        await auth.signInWithEmailAndPassword(internalEmail, p);
       }
-
-      localStorage.setItem('vb_user', JSON.stringify(currentUser));
-      document.getElementById('authGate').classList.add('hidden');
-      syncAll();
-    } catch (e) {
-      errEl.innerText = "Network error. Check connection!";
+    } catch (err) {
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-login-credentials') {
+        errEl.innerText = "Incorrect password! Please try again.";
+      } else if (err.code === 'auth/user-not-found') {
+        errEl.innerText = "User not found! Please register first.";
+      } else if (err.code === 'auth/email-already-in-use') {
+        errEl.innerText = "Username already exists! Please login.";
+      } else if (err.code === 'auth/network-request-failed') {
+        errEl.innerText = "Network error: Unable to reach Firebase servers.";
+      } else {
+        errEl.innerText = "Firebase Error: " + err.message;
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerText = authMode === 'login' ? 'Login' : 'Register';
     }
   }
 
-  function logoutUser() {
-    localStorage.removeItem('vb_user');
+  async function logoutUser() {
+    await auth.signOut();
     location.reload();
   }
 
-  async function syncAll() {
-    if (!currentUser) return;
-    try {
-      const [uRes, pRes, nRes] = await Promise.all([
-        fetch(`${DB_URL}/users.json`),
-        fetch(`${DB_URL}/posts.json`),
-        fetch(`${DB_URL}/notifications/${currentUser.key}.json`)
-      ]);
-      allUsers = (await uRes.json()) || {};
+  /* REAL-TIME FIREBASE RTDB LISTENERS */
+  function initRealtimeListeners() {
+    db.ref('users').on('value', snap => {
+      allUsers = snap.val() || {};
       if (allUsers[currentUser.key]) {
         currentUser = allUsers[currentUser.key];
         currentUser.following = currentUser.following || [];
         currentUser.blocked = currentUser.blocked || [];
-        localStorage.setItem('vb_user', JSON.stringify(currentUser));
       }
-      const pObj = (await pRes.json()) || {};
-      allPosts = Object.keys(pObj).map(id => ({ id, ...pObj[id] })).reverse();
-
-      const nObj = (await nRes.json()) || {};
-      renderNotifications(Object.values(nObj).reverse());
       updateProfileUI();
-      renderTikTokFeed();
-      renderCreatorsAndLeaderboard();
+      renderCreatorsList();
       populateChatDropdown();
-      loadChatMessages();
-    } catch (e) {}
+    }, err => showError("Users sync error: " + err.message));
+
+    db.ref('posts').on('value', snap => {
+      const pObj = snap.val() || {};
+      allPosts = Object.keys(pObj).map(id => ({ id, ...pObj[id] })).reverse();
+      renderTikTokFeed();
+      updateProfileUI();
+    }, err => showError("Feed sync error: " + err.message));
+
+    db.ref(`notifications/${currentUser.key}`).on('value', snap => {
+      const nObj = snap.val() || {};
+      renderNotifications(Object.values(nObj).reverse());
+    });
+
+    db.ref('live_streams').on('value', snap => {
+      const lives = snap.val() || {};
+      const activeKeys = Object.keys(lives);
+      document.getElementById('liveCountTag').innerText = activeKeys.length ? `(${activeKeys.length})` : '';
+      renderActiveLivesList(lives);
+    });
+
+    loadChatMessages();
   }
 
   /* FULL-SCREEN TIKTOK FEED */
@@ -598,7 +683,7 @@
         <div class="reel-slide">
           <div class="reel-text-bg">
             <h2>🎬 No Videos Yet</h2>
-            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to record or upload the first video!</p>
+            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to upload your first video to Firebase Storage!</p>
             <button class="btn-primary" style="width:auto; padding:12px 24px;" onclick="openModal('createModal')">+ Create Video</button>
           </div>
         </div>`;
@@ -611,18 +696,19 @@
       const isF = (currentUser.following || []).includes(aKey);
       const avHtml = uObj.avatar ? `<img src="${uObj.avatar}" class="avatar">` : `<div class="avatar">🐎</div>`;
       const commentCount = p.comments ? Object.keys(p.comments).length : 0;
+      const srcUrl = p.mediaUrl || p.mediaData || '';
 
       let mediaContent = '';
-      if (p.mediaData && p.mediaType === 'video') {
-        mediaContent = `<video src="${p.mediaData}" class="reel-media" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
-      } else if (p.mediaData && p.mediaType === 'image') {
-        mediaContent = `<img src="${p.mediaData}" class="reel-media">`;
-      } else if (p.mediaData && p.mediaType === 'audio') {
+      if (srcUrl && p.mediaType === 'video') {
+        mediaContent = `<video src="${srcUrl}" class="reel-media" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
+      } else if (srcUrl && p.mediaType === 'image') {
+        mediaContent = `<img src="${srcUrl}" class="reel-media">`;
+      } else if (srcUrl && p.mediaType === 'audio') {
         mediaContent = `
           <div class="reel-text-bg">
             <div style="font-size:64px; margin-bottom:14px;">🎵</div>
             <h3 style="margin-bottom:14px;">${p.text || 'Music Track'}</h3>
-            <audio src="${p.mediaData}" controls style="width:90%;"></audio>
+            <audio src="${srcUrl}" controls style="width:90%;"></audio>
           </div>`;
       } else {
         mediaContent = `<div class="reel-text-bg"><h2 style="line-height:1.4;">${p.text || ''}</h2></div>`;
@@ -677,12 +763,13 @@
   }
 
   async function likePost(id, cur, authorKey) {
-    await fetch(`${DB_URL}/posts/${id}/likes.json`, { method: 'PUT', body: JSON.stringify(cur + 1) });
-    pushNotification(authorKey, `❤️ @${currentUser.username} liked your post.`);
-    syncAll();
+    try {
+      await db.ref(`posts/${id}/likes`).set(cur + 1);
+      pushNotification(authorKey, `❤️ @${currentUser.username} liked your post.`);
+    } catch (e) { showError("Like failed: " + e.message); }
   }
 
-  /* COMMENTS & REPLY */
+  /* COMMENTS */
   function openComments(postId) {
     activePostId = postId;
     const post = allPosts.find(x => x.id === postId);
@@ -701,20 +788,235 @@
     const text = document.getElementById('commentInp').value.trim();
     if (!text || !activePostId) return;
     document.getElementById('commentInp').value = '';
-    await fetch(`${DB_URL}/posts/${activePostId}/comments.json`, {
-      method: 'POST',
-      body: JSON.stringify({ user: currentUser.username, text, time: Date.now() })
-    });
-    const post = allPosts.find(x => x.id === activePostId);
-    if (post) pushNotification(post.authorKey, `💬 @${currentUser.username} commented: "${text}"`);
-    closeModal('commentsModal');
-    syncAll();
+    try {
+      await db.ref(`posts/${activePostId}/comments`).push({ user: currentUser.username, text, time: Date.now() });
+      const post = allPosts.find(x => x.id === activePostId);
+      if (post) pushNotification(post.authorKey, `💬 @${currentUser.username} commented: "${text}"`);
+      closeModal('commentsModal');
+    } catch (e) { showError("Comment failed: " + e.message); }
   }
 
   function sharePost(author, text) {
     const shareText = `Watch @${author} on VoxBridge Studio: ${text} - ${location.href}`;
     if (navigator.share) navigator.share({ title: 'VoxBridge Studio', text: shareText });
-    else { navigator.clipboard.writeText(shareText); alert("Link copied to clipboard!"); }
+    else { navigator.clipboard.writeText(shareText); alert("Link copied!"); }
+  }
+
+  /* FIREBASE STORAGE VIDEO / MEDIA UPLOAD (NEVER STORES HEAVY FILES IN RTDB) */
+  function previewUpload(inp) {
+    const file = inp.files[0];
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      showError("File too large! Maximum allowed size is 25MB.");
+      inp.value = '';
+      return;
+    }
+    selectedFile = file;
+    document.getElementById('uploadStatus').innerText = `Ready: ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+  }
+
+  async function publishReel() {
+    const text = document.getElementById('postCaption').value.trim();
+    if (!text && !selectedFile) { showError("Write a caption or select a video/photo!"); return; }
+
+    const btn = document.getElementById('pubBtn');
+    const progBar = document.getElementById('uploadProgBar');
+    const progFill = document.getElementById('uploadProgFill');
+    btn.disabled = true;
+    btn.innerText = "Uploading to Firebase Storage...";
+
+    let mediaUrl = '', mediaType = '';
+    try {
+      if (selectedFile) {
+        mediaType = selectedFile.type.startsWith('video') ? 'video' : (selectedFile.type.startsWith('audio') ? 'audio' : 'image');
+        progBar.style.display = 'block';
+        const filePath = `posts/${currentUser.key}/${Date.now()}_${selectedFile.name}`;
+        const storageRef = storage.ref(filePath);
+        const uploadTask = storageRef.put(selectedFile);
+
+        mediaUrl = await new Promise((resolve, reject) => {
+          uploadTask.on('state_changed',
+            (snap) => {
+              const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+              progFill.style.width = pct + '%';
+              document.getElementById('uploadStatus').innerText = `Uploading: ${pct}%`;
+            },
+            (err) => reject(err),
+            async () => resolve(await uploadTask.snapshot.ref.getDownloadURL())
+          );
+        });
+      }
+
+      // SAVE ONLY METADATA & STORAGE URL TO RTDB
+      await db.ref('posts').push({
+        author: currentUser.username,
+        authorKey: currentUser.key,
+        text,
+        mediaUrl,
+        mediaType,
+        likes: 0,
+        createdAt: Date.now()
+      });
+
+      selectedFile = null;
+      document.getElementById('postCaption').value = '';
+      document.getElementById('uploadStatus').innerText = '';
+      progBar.style.display = 'none';
+      progFill.style.width = '0%';
+      closeModal('createModal');
+      switchMainTab('home');
+    } catch (err) {
+      showError("Firebase Storage Upload Failed: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 Publish to Cloud";
+    }
+  }
+
+  /* MULTI-USER WEBRTC LIVE STREAMING */
+  function openLiveLobby() {
+    openModal('liveModal');
+    document.getElementById('liveLobbySection').classList.remove('hidden');
+    document.getElementById('liveStageSection').classList.add('hidden');
+  }
+
+  function renderActiveLivesList(lives) {
+    const box = document.getElementById('activeLivesList');
+    const entries = Object.entries(lives);
+    if (!entries.length) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:12px;">No one is Live right now. Tap "Start My Live Stream" above!</div>`;
+      return;
+    }
+    box.innerHTML = entries.map(([hostKey, info]) => `
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <b>🔴 @${info.hostName}</b>
+          <div style="font-size:11px; color:var(--muted);">Live Broadcast</div>
+        </div>
+        <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="joinLiveAsViewer('${hostKey}', '${info.hostName}')">Watch Live</button>
+      </div>
+    `).join('');
+  }
+
+  async function startBroadcasterLive() {
+    try {
+      localLiveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      isBroadcaster = true;
+      currentLiveRoomKey = currentUser.key;
+
+      document.getElementById('liveLobbySection').classList.add('hidden');
+      document.getElementById('liveStageSection').classList.remove('hidden');
+      const vid = document.getElementById('liveVideoPlayer');
+      vid.muted = true;
+      vid.srcObject = localLiveStream;
+      document.getElementById('liveStageTitle').innerText = `🔴 You are LIVE (@${currentUser.username})`;
+
+      const roomRef = db.ref(`live_streams/${currentLiveRoomKey}`);
+      await roomRef.set({ hostName: currentUser.username, startedAt: Date.now() });
+      roomRef.onDisconnect().remove();
+
+      // LISTEN FOR VIEWERS JOINING & SEND WEBRTC OFFER
+      roomRef.child('viewers').on('child_added', async (snap) => {
+        const viewerKey = snap.key;
+        const pc = new RTCPeerConnection(rtcConfig);
+        peerConnections[viewerKey] = pc;
+        localLiveStream.getTracks().forEach(track => pc.addTrack(track, localLiveStream));
+
+        pc.onicecandidate = (e) => {
+          if (e.candidate) roomRef.child(`signals/${viewerKey}/hostCandidates`).push(e.candidate.toJSON());
+        };
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await roomRef.child(`signals/${viewerKey}/offer`).set({ type: offer.type, sdp: offer.sdp });
+
+        roomRef.child(`signals/${viewerKey}/answer`).on('value', async (ansSnap) => {
+          const ans = ansSnap.val();
+          if (ans && !pc.currentRemoteDescription) {
+            await pc.setRemoteDescription(new RTCSessionDescription(ans));
+          }
+        });
+
+        roomRef.child(`signals/${viewerKey}/viewerCandidates`).on('child_added', async (cSnap) => {
+          if (cSnap.val()) await pc.addIceCandidate(new RTCIceCandidate(cSnap.val()));
+        });
+      });
+
+      listenLiveComments(currentLiveRoomKey);
+    } catch (err) {
+      showError("Camera/Mic Error: " + err.message);
+    }
+  }
+
+  async function joinLiveAsViewer(hostKey, hostName) {
+    isBroadcaster = false;
+    currentLiveRoomKey = hostKey;
+    document.getElementById('liveLobbySection').classList.add('hidden');
+    document.getElementById('liveStageSection').classList.remove('hidden');
+    const vid = document.getElementById('liveVideoPlayer');
+    vid.muted = false;
+    document.getElementById('liveStageTitle').innerText = `🔴 Watching @${hostName} Live`;
+
+    const roomRef = db.ref(`live_streams/${hostKey}`);
+    const pc = new RTCPeerConnection(rtcConfig);
+    peerConnections[hostKey] = pc;
+
+    pc.ontrack = (event) => {
+      vid.srcObject = event.streams[0];
+    };
+
+    pc.onicecandidate = (e) => {
+      if (e.candidate) roomRef.child(`signals/${currentUser.key}/viewerCandidates`).push(e.candidate.toJSON());
+    };
+
+    await roomRef.child(`viewers/${currentUser.key}`).set(true);
+
+    roomRef.child(`signals/${currentUser.key}/offer`).on('value', async (offSnap) => {
+      const offer = offSnap.val();
+      if (offer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await roomRef.child(`signals/${currentUser.key}/answer`).set({ type: answer.type, sdp: answer.sdp });
+      }
+    });
+
+    roomRef.child(`signals/${currentUser.key}/hostCandidates`).on('child_added', async (cSnap) => {
+      if (cSnap.val()) await pc.addIceCandidate(new RTCIceCandidate(cSnap.val()));
+    });
+
+    listenLiveComments(hostKey);
+  }
+
+  function listenLiveComments(roomKey) {
+    db.ref(`live_streams/${roomKey}/comments`).on('value', snap => {
+      const list = Object.values(snap.val() || {});
+      const box = document.getElementById('liveCommentsBox');
+      box.innerHTML = list.map(c => `<div><b style="color:var(--accent);">@${c.user}:</b> ${c.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+
+  async function sendLiveComment() {
+    const inp = document.getElementById('liveChatInp');
+    const text = inp.value.trim();
+    if (!text || !currentLiveRoomKey) return;
+    inp.value = '';
+    await db.ref(`live_streams/${currentLiveRoomKey}/comments`).push({ user: currentUser.username, text });
+  }
+
+  async function leaveLiveModal() {
+    if (localLiveStream) {
+      localLiveStream.getTracks().forEach(t => t.stop());
+      localLiveStream = null;
+    }
+    Object.values(peerConnections).forEach(pc => pc.close());
+    peerConnections = {};
+    if (isBroadcaster && currentLiveRoomKey) {
+      await db.ref(`live_streams/${currentLiveRoomKey}`).remove();
+    }
+    currentLiveRoomKey = null;
+    closeModal('liveModal');
   }
 
   /* AUTOMATIC TWO-WAY CHAT TRANSLATION */
@@ -748,7 +1050,7 @@
     loadChatMessages();
   }
 
-  function getChatEndpoint() {
+  function getChatPath() {
     return chatRoom === 'global' ? 'public_chat' : 'dms/' + [currentUser.key, chatRoom].sort().join('_');
   }
 
@@ -767,17 +1069,17 @@
     }
   }
 
-  async function loadChatMessages() {
-    try {
-      const res = await fetch(`${DB_URL}/${getChatEndpoint()}.json`);
-      const data = (await res.json()) || {};
-      const entries = Object.entries(data).slice(-35);
+  function loadChatMessages() {
+    db.ref(getChatPath()).limitToLast(35).off();
+    db.ref(getChatPath()).limitToLast(35).on('value', async (snap) => {
+      const data = snap.val() || {};
+      const entries = Object.entries(data);
       const box = document.getElementById('chatStream');
       const targetLang = document.getElementById('myChatLang').value;
       const langName = document.getElementById('myChatLang').selectedOptions[0].text;
 
       if (!entries.length) {
-        box.innerHTML = `<div style="text-align:center; color:var(--muted); margin-top:40px;">Start chatting! Every message translates automatically to ${langName}.</div>`;
+        box.innerHTML = `<div style="text-align:center; color:var(--muted); margin-top:40px;">Start chatting! All messages auto-translate to ${langName}.</div>`;
         return;
       }
 
@@ -799,7 +1101,7 @@
 
       box.innerHTML = rendered.join('');
       box.scrollTop = box.scrollHeight;
-    } catch (e) {}
+    }, err => showError("Chat error: " + err.message));
   }
 
   async function sendChatMsg() {
@@ -807,22 +1109,21 @@
     const text = inp.value.trim();
     if (!text) return;
     inp.value = '';
-    await fetch(`${DB_URL}/${getChatEndpoint()}.json`, {
-      method: 'POST',
-      body: JSON.stringify({ from: currentUser.key, senderName: currentUser.username, text, time: Date.now() })
-    });
-    if (chatRoom !== 'global') {
-      pushNotification(chatRoom, `✉️ New message from @${currentUser.username}: "${text}"`);
-    }
-    loadChatMessages();
+    try {
+      await db.ref(getChatPath()).push({
+        from: currentUser.key, senderName: currentUser.username, text, time: Date.now()
+      });
+      if (chatRoom !== 'global') {
+        pushNotification(chatRoom, `✉️ New message from @${currentUser.username}: "${text}"`);
+      }
+    } catch (e) { showError("Failed to send message: " + e.message); }
   }
 
-  /* NOTIFICATIONS */
+  /* NOTIFICATIONS, DISCOVER, PROFILE & SETTINGS */
   async function pushNotification(toKey, text) {
     if (!toKey || toKey === currentUser.key) return;
-    await fetch(`${DB_URL}/notifications/${toKey}.json`, {
-      method: 'POST',
-      body: JSON.stringify({ text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })
+    await db.ref(`notifications/${toKey}`).push({
+      text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     });
   }
 
@@ -841,7 +1142,6 @@
     `).join('') : `<div class="card" style="text-align:center; color:var(--muted);">No notifications yet.</div>`;
   }
 
-  /* DISCOVER: MUSIC SEARCH, CREATORS & LEADERBOARD */
   function switchDiscoverSub(sub) {
     ['dsubMusic', 'dsubPeople', 'dsubDaily'].forEach(id => document.getElementById(id).classList.add('hidden'));
     ['dstabMusic', 'dstabPeople', 'dstabDaily'].forEach(id => document.getElementById(id).classList.remove('active'));
@@ -870,7 +1170,7 @@
           <button class="icon-pill" onclick="postSong('${t.trackName.replace(/'/g, '')}', '${t.artistName.replace(/'/g, '')}', '${t.previewUrl}')">+ Post</button>
         </div>
       `).join('') || `<div class="card" style="text-align:center;">No results found.</div>`;
-    } catch (e) {}
+    } catch (e) { showError("Music search error: " + e.message); }
   }
 
   function playSong(url) {
@@ -881,21 +1181,16 @@
   }
 
   async function postSong(title, artist, url) {
-    await fetch(`${DB_URL}/posts.json`, {
-      method: 'POST',
-      body: JSON.stringify({
-        author: currentUser.username, authorKey: currentUser.key,
-        text: `🎵 ${title} - ${artist} #Music`, mediaData: url, mediaType: 'audio', likes: 0
-      })
+    await db.ref('posts').push({
+      author: currentUser.username, authorKey: currentUser.key,
+      text: `🎵 ${title} - ${artist} #Music`, mediaUrl: url, mediaType: 'audio', likes: 0
     });
-    alert("Music shared to Feed!");
     switchMainTab('home');
-    syncAll();
   }
 
-  function renderCreatorsAndLeaderboard() {
+  function renderCreatorsList() {
     const users = Object.values(allUsers).filter(u => u.key !== currentUser.key && !(currentUser.blocked || []).includes(u.key));
-    const html = users.map(u => {
+    document.getElementById('creatorsList').innerHTML = users.map(u => {
       const isF = (currentUser.following || []).includes(u.key);
       return `
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
@@ -913,11 +1208,8 @@
         </div>
       `;
     }).join('');
-    document.getElementById('creatorsList').innerHTML = html;
-    document.getElementById('leaderboardBox').innerHTML = html;
   }
 
-  /* FOLLOW, UPLOAD, LIVE, PROFILE & SETTINGS */
   async function toggleFollow(targetKey) {
     if (!targetKey || targetKey === currentUser.key) return;
     let f = currentUser.following || [];
@@ -926,67 +1218,11 @@
       f.push(targetKey);
       pushNotification(targetKey, `➕ @${currentUser.username} started following you!`);
     }
-    currentUser.following = f;
-    await fetch(`${DB_URL}/users/${currentUser.key}/following.json`, { method: 'PUT', body: JSON.stringify(f) });
-    syncAll();
-  }
-
-  function previewUpload(inp) {
-    selectedFile = inp.files[0];
-    if (selectedFile) document.getElementById('uploadStatus').innerText = `Selected: ${selectedFile.name}`;
-  }
-
-  async function publishReel() {
-    const text = document.getElementById('postCaption').value.trim();
-    if (!text && !selectedFile) { alert("Write a caption or select a video/photo!"); return; }
-
-    const btn = document.getElementById('pubBtn');
-    btn.innerText = "Publishing..."; btn.disabled = true;
-
-    let mediaData = '', mediaType = '';
-    if (selectedFile) {
-      mediaType = selectedFile.type.startsWith('video') ? 'video' : (selectedFile.type.startsWith('audio') ? 'audio' : 'image');
-      mediaData = await new Promise(res => {
-        const r = new FileReader();
-        r.onload = () => res(r.result);
-        r.readAsDataURL(selectedFile);
-      });
-    }
-
-    await fetch(`${DB_URL}/posts.json`, {
-      method: 'POST',
-      body: JSON.stringify({ author: currentUser.username, authorKey: currentUser.key, text, mediaData, mediaType, likes: 0 })
-    });
-
-    selectedFile = null;
-    document.getElementById('postCaption').value = '';
-    document.getElementById('uploadStatus').innerText = '';
-    btn.innerText = "🚀 Publish Now"; btn.disabled = false;
-    closeModal('createModal');
-    switchMainTab('home');
-    syncAll();
-  }
-
-  async function openLiveStudio() {
-    openModal('liveModal');
-    try {
-      liveStreamObj = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      document.getElementById('liveCameraPreview').srcObject = liveStreamObj;
-      document.getElementById('liveStatusText').innerText = "🔴 You are LIVE now!";
-    } catch (e) {
-      document.getElementById('liveStatusText').innerText = "Camera permission required to go Live.";
-    }
-  }
-
-  function stopLiveStream() {
-    if (liveStreamObj) {
-      liveStreamObj.getTracks().forEach(t => t.stop());
-      liveStreamObj = null;
-    }
-    closeModal('liveModal');
+    await db.ref(`users/${currentUser.key}/following`).set(f);
   }
 
   function updateProfileUI() {
+    if (!currentUser) return;
     document.getElementById('profHandle').innerText = '@' + currentUser.username;
     document.getElementById('profBio').innerText = currentUser.bio || 'VoxBridge Creator';
     document.getElementById('profCoins').innerText = currentUser.coins || 0;
@@ -1022,77 +1258,67 @@
   async function saveProfileChanges() {
     const bio = document.getElementById('bioInp').value.trim();
     const file = document.getElementById('avatarInp').files[0];
-    if (bio) currentUser.bio = bio;
-    if (file) {
-      currentUser.avatar = await new Promise(res => {
-        const r = new FileReader();
-        r.onload = () => res(r.result);
-        r.readAsDataURL(file);
-      });
-    }
-    await fetch(`${DB_URL}/users/${currentUser.key}.json`, { method: 'PUT', body: JSON.stringify(currentUser) });
-    closeModal('editProfileModal');
-    syncAll();
+    try {
+      if (bio) await db.ref(`users/${currentUser.key}/bio`).set(bio);
+      if (file) {
+        const ref = storage.ref(`avatars/${currentUser.key}_${Date.now()}`);
+        await ref.put(file);
+        const url = await ref.getDownloadURL();
+        await db.ref(`users/${currentUser.key}/avatar`).set(url);
+      }
+      closeModal('editProfileModal');
+    } catch (e) { showError("Profile update error: " + e.message); }
   }
 
   async function togglePrivateAccount() {
-    currentUser.isPrivate = document.getElementById('privateAccToggle').checked;
-    await fetch(`${DB_URL}/users/${currentUser.key}/isPrivate.json`, { method: 'PUT', body: JSON.stringify(currentUser.isPrivate) });
+    const val = document.getElementById('privateAccToggle').checked;
+    await db.ref(`users/${currentUser.key}/isPrivate`).set(val);
   }
 
-  async function updatePassword() {
-    const np = document.getElementById('newPassInp').value.trim();
-    if (!np) return;
-    currentUser.passHash = await hashPassword(np);
-    await fetch(`${DB_URL}/users/${currentUser.key}/passHash.json`, { method: 'PUT', body: JSON.stringify(currentUser.passHash) });
-    document.getElementById('newPassInp').value = '';
-    alert("Password updated securely!");
+  async function updateFirebasePassword() {
+    const np = document.getElementById('newPassInp').value;
+    if (np.length < 6) { showError("Password must be at least 6 characters!"); return; }
+    try {
+      await auth.currentUser.updatePassword(np);
+      document.getElementById('newPassInp').value = '';
+      alert("Firebase Password updated securely!");
+    } catch (e) { showError("Password update failed: " + e.message); }
   }
 
   async function blockUser(targetKey) {
     if (!confirm(`Block @${targetKey}?`)) return;
-    currentUser.blocked = [...new Set([...(currentUser.blocked || []), targetKey])];
-    await fetch(`${DB_URL}/users/${currentUser.key}/blocked.json`, { method: 'PUT', body: JSON.stringify(currentUser.blocked) });
-    syncAll();
+    const updated = [...new Set([...(currentUser.blocked || []), targetKey])];
+    await db.ref(`users/${currentUser.key}/blocked`).set(updated);
   }
 
   async function deletePost(id) {
-    await fetch(`${DB_URL}/posts/${id}.json`, { method: 'DELETE' });
-    syncAll();
+    await db.ref(`posts/${id}`).remove();
   }
 
   async function claimDaily() {
     const today = new Date().toDateString();
-    if (localStorage.getItem('vb_daily') === today) { alert("Already claimed today!"); return; }
-    currentUser.coins = (currentUser.coins || 0) + 25;
-    await fetch(`${DB_URL}/users/${currentUser.key}/coins.json`, { method: 'PUT', body: JSON.stringify(currentUser.coins) });
+    if (localStorage.getItem('vb_daily') === today) { showError("Already claimed today!"); return; }
+    await db.ref(`users/${currentUser.key}/coins`).set((currentUser.coins || 0) + 25);
     localStorage.setItem('vb_daily', today);
     alert("+25 Daily Coins added!");
-    syncAll();
   }
 
   async function sendGift(targetKey) {
     if ((currentUser.coins || 0) < 10) { openModal('coinModal'); return; }
-    currentUser.coins -= 10;
-    await fetch(`${DB_URL}/users/${currentUser.key}/coins.json`, { method: 'PUT', body: JSON.stringify(currentUser.coins) });
+    await db.ref(`users/${currentUser.key}/coins`).set(currentUser.coins - 10);
     if (allUsers[targetKey]) {
-      const nd = (allUsers[targetKey].diamonds || 0) + 7;
-      await fetch(`${DB_URL}/users/${targetKey}/diamonds.json`, { method: 'PUT', body: JSON.stringify(nd) });
+      await db.ref(`users/${targetKey}/diamonds`).set((allUsers[targetKey].diamonds || 0) + 7);
       pushNotification(targetKey, `🎁 @${currentUser.username} sent you a Gift!`);
     }
     alert("Gift sent!");
-    syncAll();
   }
 
   async function submitCoinOrder() {
     const coins = document.getElementById('coinPkg').value;
     const tx = document.getElementById('txIdInp').value.trim();
-    if (!tx) { alert("Enter Transaction ID!"); return; }
-    await fetch(`${DB_URL}/orders.json`, {
-      method: 'POST',
-      body: JSON.stringify({ user: currentUser.username, coins, tx, status: 'pending', time: new Date().toISOString() })
-    });
-    alert("Payment submitted! Admin will approve shortly.");
+    if (!tx) { showError("Enter Transaction ID!"); return; }
+    await db.ref('orders').push({ user: currentUser.username, coins, tx, status: 'pending', time: new Date().toISOString() });
+    alert("Payment submitted!");
     closeModal('coinModal');
   }
 
