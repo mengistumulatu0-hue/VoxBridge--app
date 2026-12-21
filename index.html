@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -6,13 +5,41 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#09090b">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
 
-<!-- M•Chat App Icon (Favicon & Home Screen Icon: Magariisa, Keelloo, Diimaa) -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+<!-- M•Chat App Icon (Magariisa, Keelloo, Diimaa) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='60' y='120' width='392' height='245' rx='75' fill='%2309090b' fill-opacity='0.9'/%3E%3Cpolygon points='145,365 205,365 135,435' fill='%2309090b' fill-opacity='0.9'/%3E%3Ctext x='256' y='272' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='96' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='60' y='120' width='392' height='245' rx='75' fill='%2309090b' fill-opacity='0.9'/%3E%3Cpolygon points='145,365 205,365 135,435' fill='%2309090b' fill-opacity='0.9'/%3E%3Ctext x='256' y='272' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='96' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+
+<!-- Auto-Generated PWA Manifest & Icon (Bakka tokkotti) -->
+<script>
+  (function() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ef4444"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><rect x="60" y="120" width="392" height="245" rx="75" fill="#09090b" fill-opacity="0.9"/><polygon points="145,365 205,365 135,435" fill="#09090b" fill-opacity="0.9"/><text x="256" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="96" fill="#fbbf24">M•Chat</text></svg>`;
+    const iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgIcon)));
+    const manifest = {
+      name: "M•Chat",
+      short_name: "M•Chat",
+      start_url: window.location.href.split('#')[0],
+      scope: "./",
+      display: "standalone",
+      background_color: "#09090b",
+      theme_color: "#09090b",
+      icons: [
+        { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+        { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  })();
+</script>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -44,6 +71,9 @@
 
   /* Toast */
   #toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--tikred); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.7); }
+
+  /* Install Banner */
+  #installBar { position:fixed; bottom:66px; left:12px; right:12px; z-index:400; background:linear-gradient(135deg,#18181b,#09090b); border:1px solid var(--gold); border-radius:16px; padding:10px 14px; display:none; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 8px 30px rgba(0,0,0,0.85); }
 
   /* Auth Gate & M•Chat App Icon */
   #authGate { position:fixed; inset:0; background:#09090b; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -191,6 +221,21 @@
 <body>
 <div id="toast"></div>
 
+<!-- INSTALL APP BANNER -->
+<div id="installBar">
+  <div style="display:flex; align-items:center; gap:10px;">
+    <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#000;">M•Chat</div>
+    <div>
+      <div style="font-size:13px;font-weight:800;">M•Chat App Buusi</div>
+      <div style="font-size:11px;color:var(--muted);">Bilbila kee irratti akka App-tti kaa'i</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <button type="button" class="pill" style="background:var(--tikred);border:none;padding:8px 14px;" onclick="triggerPWAInstall()">Install</button>
+    <button type="button" onclick="document.getElementById('installBar').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:16px;padding:4px;">✕</button>
+  </div>
+</div>
+
 <!-- AUTH SCREEN WITH M•Chat LOGO -->
 <div id="authGate">
   <div class="auth-box">
@@ -336,6 +381,7 @@
       <h3>☰ Settings & Wallet</h3>
       <button type="button" onclick="closeModal('menuModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
+    <button type="button" class="btn" style="background:var(--accent); color:#000; margin-bottom:10px;" onclick="closeModal('menuModal');triggerPWAInstall()">📲 Install M•Chat App</button>
     <button type="button" class="btn" style="background:#18181b; border:1px solid var(--border); margin-bottom:10px;" onclick="closeModal('menuModal');openWallet()">🪙 Buy Coins / Wallet</button>
     <button type="button" class="btn" style="background:#18181b; border:1px solid var(--border); margin-bottom:10px;" onclick="closeModal('menuModal');openEditProfile()">✏️ Edit Profile</button>
     <button type="button" class="btn" style="background:var(--tikred);" onclick="logout()">🚪 Logout</button>
@@ -470,6 +516,37 @@
 </div>
 
 <script>
+  // PWA Service Worker & Install Handler (Bakka Tokkotti)
+  let deferredPrompt = null;
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      self.addEventListener('install', e => self.skipWaiting());
+      self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+      self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+    `;
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const bar = document.getElementById('installBar');
+    if (bar) bar.style.display = 'flex';
+  });
+
+  async function triggerPWAInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBar').style.display = 'none';
+      if (outcome === 'accepted') toast('🎉 M•Chat App bu\'aa jira!');
+    } else {
+      toast('Chrome gubbaa tuqaa sadii (⋮) tuqii "Add to Home screen" ykn "Install app" filadhu.');
+    }
+  }
+
   const firebaseConfig = {
     apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
     authDomain: "voxbridge-studio.firebaseapp.com",
@@ -1153,3 +1230,4 @@
 </script>
 </body>
 </html>
+
