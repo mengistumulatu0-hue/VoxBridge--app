@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#062119">
 <title>VoxBridge Studio</title>
-<link rel="manifest" href="manifest.json">
 <style>
   :root {
     --bg: #062119;
@@ -203,7 +202,7 @@
   <div class="auth-box">
     <div class="auth-logo">🐎</div>
     <h2 style="color:var(--accent);">VoxBridge Studio</h2>
-    <p style="font-size:13px; color:var(--muted); margin-top:4px;">Sign in or create a new account 💚</p>
+    <p style="font-size:13px; color:var(--muted); margin-top:4px;">Sign in or create a new account</p>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')">Login</button>
       <button class="auth-tab" id="tabReg" onclick="switchAuth('register')">Register</button>
@@ -222,7 +221,7 @@
 <div class="topbar">
   <div class="brand">🐎 VoxBridge</div>
   <div style="display:flex; gap:6px; align-items:center;">
-    <div class="pill live-badge" onclick="alert('🔴 Live Studio is opening soon!')">🔴 Live</div>
+    <div class="pill live-badge" onclick="alert('Live Studio is opening soon!')">🔴 Live</div>
     <div class="pill" onclick="claimDaily()" title="Daily Reward">🎁 Daily</div>
     <div class="pill" onclick="openModal('coinModal')" style="color:var(--gold);">🪙 <span id="topCoins">100</span></div>
   </div>
@@ -263,7 +262,7 @@
     <div class="search-wrap">
       <div class="search-bar">
         <span>🎵</span>
-        <input type="text" id="musicQuery" placeholder="Search artist or song (e.g. Hachalu, Ali Birra)..." onkeydown="if(event.key==='Enter') searchOnlineMusic()">
+        <input type="text" id="musicQuery" placeholder="Search artist or song name..." onkeydown="if(event.key==='Enter') searchOnlineMusic()">
         <button class="search-go" onclick="searchOnlineMusic()">Search</button>
       </div>
     </div>
@@ -272,7 +271,7 @@
     </div>
     <div class="feed" id="musicResults">
       <div style="text-align:center; padding:30px; color:var(--muted);">
-        Search any song or artist above to play & post music! 🎧
+        Search any song or artist above to play & share music! 🎧
       </div>
     </div>
   </div>
@@ -329,7 +328,7 @@
     </div>
 
     <h3 id="profHandle" style="margin-top:8px;">@Menge</h3>
-    <p id="profBio" style="font-size:13px; color:var(--muted); margin-top:4px;">VoxBridge Studio Creator 🐎💚</p>
+    <p id="profBio" style="font-size:13px; color:var(--muted); margin-top:4px;">VoxBridge Studio Creator</p>
 
     <div class="stats-row">
       <div><div class="stat-num" id="statFollowing">0</div><div style="font-size:11px; color:var(--muted);">Following</div></div>
@@ -428,6 +427,18 @@
 </div>
 
 <script>
+  // UNREGISTER ANY OLD SERVICE WORKER CACHE SO ENGLISH UI LOADS IMMEDIATELY
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      for (let reg of regs) reg.unregister();
+    });
+  }
+  if ('caches' in window) {
+    caches.keys().then(names => {
+      for (let name of names) caches.delete(name);
+    });
+  }
+
   const DB_URL = "https://voxbridge-studio-default-rtdb.firebaseio.com";
   let authMode = 'login';
   let currentUser = JSON.parse(localStorage.getItem('vb_user') || 'null');
@@ -468,13 +479,13 @@
         if (existing) { errEl.innerText = "Username already taken, choose another!"; return; }
         const newUser = {
           username: uRaw, key: uKey, fullName: fullName || uRaw, password: p,
-          coins: 100, diamonds: 10, bio: "VoxBridge Studio Creator 🐎💚", avatar: "", following: []
+          coins: 100, diamonds: 10, bio: "VoxBridge Studio Creator", avatar: "", following: []
         };
         await fetch(`${DB_URL}/users/${uKey}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
         currentUser = newUser;
       } else {
         if (!existing) {
-          const newUser = { username: uRaw, key: uKey, fullName: uRaw, password: p, coins: 100, diamonds: 10, bio: "VoxBridge Studio Creator 🐎💚", avatar: "", following: [] };
+          const newUser = { username: uRaw, key: uKey, fullName: uRaw, password: p, coins: 100, diamonds: 10, bio: "VoxBridge Studio Creator", avatar: "", following: [] };
           await fetch(`${DB_URL}/users/${uKey}.json`, { method: 'PUT', body: JSON.stringify(newUser) });
           currentUser = newUser;
         } else if (existing.password && existing.password !== p) {
@@ -522,7 +533,7 @@
     document.getElementById('topCoins').innerText = currentUser.coins || 0;
     document.getElementById('profDiamonds').innerText = currentUser.diamonds || 0;
     document.getElementById('profHandle').innerText = '@' + currentUser.username;
-    document.getElementById('profBio').innerText = currentUser.bio || 'VoxBridge Studio Creator 🐎💚';
+    document.getElementById('profBio').innerText = currentUser.bio || 'VoxBridge Studio Creator';
 
     const avBox = document.getElementById('profAvatarBox');
     avBox.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🐎';
@@ -553,10 +564,10 @@
       switchTab('profile');
       return;
     }
-    const u = allUsers[targetKey] || { username: targetKey, key: targetKey, bio: 'VoxBridge Creator 🐎💚', avatar: '' };
+    const u = allUsers[targetKey] || { username: targetKey, key: targetKey, bio: 'VoxBridge Creator', avatar: '' };
     const isF = (currentUser.following || []).includes(targetKey);
     document.getElementById('pubProfHandle').innerText = '@' + u.username;
-    document.getElementById('pubProfBio').innerText = u.bio || 'VoxBridge Creator 🐎💚';
+    document.getElementById('pubProfBio').innerText = u.bio || 'VoxBridge Creator';
     document.getElementById('pubProfAvatar').innerHTML = u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🐎';
     const plusEl = document.getElementById('pubProfPlus');
     plusEl.className = 'red-plus lg ' + (isF ? 'followed' : '');
@@ -839,13 +850,13 @@
   async function claimDaily() {
     const today = new Date().toDateString();
     if (localStorage.getItem('vb_daily') === today) {
-      alert("You already claimed today's bonus! Come back tomorrow 🎁");
+      alert("You already claimed today's bonus! Come back tomorrow.");
       return;
     }
     currentUser.coins = (currentUser.coins || 0) + 25;
     await fetch(`${DB_URL}/users/${currentUser.key}/coins.json`, { method: 'PUT', body: JSON.stringify(currentUser.coins) });
     localStorage.setItem('vb_daily', today);
-    alert("🎉 Congrats! You received +25 Daily Bonus Coins!");
+    alert("Congrats! You received +25 Daily Bonus Coins!");
     updateUI();
   }
 
@@ -903,7 +914,7 @@
       const newD = (allUsers[targetKey].diamonds || 0) + 7;
       await fetch(`${DB_URL}/users/${targetKey}/diamonds.json`, { method: 'PUT', body: JSON.stringify(newD) });
     }
-    alert("🎁 Gift (10 Coins) sent!");
+    alert("Gift (10 Coins) sent!");
     syncAll();
   }
 
@@ -931,7 +942,7 @@
       method: 'POST',
       body: JSON.stringify({ user: currentUser.username, coins, tx, status: 'pending', time: new Date().toISOString() })
     });
-    alert("✅ Order submitted! Admin will approve and credit your coins.");
+    alert("Order submitted! Admin will approve and credit your coins.");
     closeModal('coinModal');
   }
 
