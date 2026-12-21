@@ -1,10 +1,19 @@
+
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>VoxBridge Studio</title>
+<meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="M•Chat">
+<title>M•Chat</title>
+
+<!-- M•Chat App Icon (Favicon & Home Screen Icon: Magariisa, Keelloo, Diimaa) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -36,9 +45,28 @@
   /* Toast */
   #toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--tikred); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.7); }
 
-  /* Auth Gate */
+  /* Auth Gate & M•Chat App Icon */
   #authGate { position:fixed; inset:0; background:#09090b; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
   .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:24px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.8); }
+  .mchat-app-icon {
+    width:84px; height:84px; margin:0 auto 10px auto; border-radius:22px;
+    background:linear-gradient(135deg, #10b981 0%, #fbbf24 50%, #ef4444 100%);
+    padding:3px; box-shadow:0 8px 24px rgba(251,191,36,0.28);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .mchat-app-icon-inner {
+    width:100%; height:100%; border-radius:19px;
+    background:linear-gradient(145deg, rgba(16,185,129,0.22), rgba(251,191,36,0.22), rgba(239,68,68,0.22)), #121212;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
+  }
+  .mchat-bubbles { display:flex; gap:4px; margin-bottom:2px; }
+  .mchat-b1 { width:16px; height:11px; border-radius:6px; background:#10b981; }
+  .mchat-b2 { width:16px; height:11px; border-radius:6px; background:#ef4444; margin-top:3px; }
+  .mchat-logo-text {
+    font-size:17px; font-weight:900; letter-spacing:-0.4px;
+    background:linear-gradient(90deg, #10b981, #fbbf24, #ef4444);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
 
   /* Top TikTok Tabs */
   .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent); }
@@ -56,7 +84,7 @@
   /* TikTok Right Action Bar */
   .actions { position:absolute; right:10px; bottom:24px; display:flex; flex-direction:column; gap:16px; align-items:center; z-index:20; }
   .avatar-wrap { position:relative; width:48px; height:48px; margin-bottom:6px; }
-  .avatar-circle { width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,var(--tikcyan),var(--tikred)); padding:2px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .avatar-circle { width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444); padding:2px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .avatar-inner { width:100%; height:100%; border-radius:50%; background:#18181b; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#fff; object-fit:cover; }
   .follow-plus { position:absolute; bottom:-7px; left:50%; transform:translateX(-50%); width:22px; height:22px; border-radius:50%; background:var(--tikred); color:#fff; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; border:2px solid #000; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5); transition:0.2s; }
   .follow-plus.following { background:#27272a; color:var(--accent); font-size:12px; }
@@ -82,7 +110,7 @@
   .nbtn { text-align:center; font-size:10px; color:var(--muted); cursor:pointer; flex:1; }
   .nbtn.active { color:#fff; font-weight:800; }
 
-  /* NEW EXACT TIKTOK PROFILE HEADER (LIKE SCREENSHOT) */
+  /* Profile Header */
   .tk-prof-top { display:flex; justify-content:space-between; align-items:center; padding:2px 0 14px 0; }
   .tk-icon-btn { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; position:relative; padding:4px; }
   .tk-badge-red { position:absolute; top:0; right:-2px; background:var(--tikred); color:#fff; font-size:10px; font-weight:800; padding:1px 5px; border-radius:10px; }
@@ -104,7 +132,7 @@
   .tk-bubble::after { content:''; position:absolute; bottom:-5px; left:24px; width:8px; height:8px; background:#27272a; transform:rotate(45deg); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
   .tk-avatar-big { width:88px; height:88px; border-radius:50%; background:#18181b; border:2px solid var(--border); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; }
   .tk-avatar-big img { width:100%; height:100%; object-fit:cover; }
-  .tk-cyan-plus { position:absolute; bottom:2px; right:2px; width:26px; height:26px; border-radius:50%; background:var(--tkblue); color:#000; font-size:18px; font-weight:900; border:3px solid #09090b; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .tk-cyan-plus { position:absolute; bottom:2px; right:2px; width:26px; height:26px; border-radius:50%; background:var(--tikblue); color:#000; font-size:18px; font-weight:900; border:3px solid #09090b; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 
   .tk-bio { font-size:14px; color:#f4f4f5; margin:6px 0 10px 0; }
   .tk-sub-pill { display:inline-flex; align-items:center; gap:6px; background:#18181b; border:1px solid var(--border); padding:7px 14px; border-radius:20px; font-size:13px; font-weight:700; color:#fff; cursor:pointer; margin-bottom:12px; }
@@ -122,8 +150,8 @@
   .tgrid-stats { position:absolute; bottom:5px; left:6px; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 4px #000; display:flex; align-items:center; gap:4px; pointer-events:none; }
   .tgrid-del { position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; }
 
-  /* TikTok Create (+) Button */
-  .tik-plus { width:44px; height:30px; border-radius:8px; background:#fff; color:#000; font-size:22px; font-weight:900; margin:0 auto; display:flex; align-items:center; justify-content:center; box-shadow:-3px 0 0 var(--tikcyan), 3px 0 0 var(--tikred); }
+  /* Create (+) Button */
+  .tik-plus { width:44px; height:30px; border-radius:8px; background:#fff; color:#000; font-size:22px; font-weight:900; margin:0 auto; display:flex; align-items:center; justify-content:center; box-shadow:-3px 0 0 #10b981, 3px 0 0 #ef4444; }
 
   /* Modals */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:600; display:none; align-items:flex-end; justify-content:center; }
@@ -163,11 +191,19 @@
 <body>
 <div id="toast"></div>
 
-<!-- AUTH SCREEN -->
+<!-- AUTH SCREEN WITH M•Chat LOGO -->
 <div id="authGate">
   <div class="auth-box">
-    <div style="font-size:48px;">🐎</div>
-    <h2 style="margin:6px 0; background:linear-gradient(90deg,var(--tikcyan),#fff,var(--tikred)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">VoxBridge Studio</h2>
+    <div class="mchat-app-icon">
+      <div class="mchat-app-icon-inner">
+        <div class="mchat-bubbles">
+          <div class="mchat-b1"></div>
+          <div class="mchat-b2"></div>
+        </div>
+        <div class="mchat-logo-text">M•Chat</div>
+      </div>
+    </div>
+    <h2 style="margin:6px 0; background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900;">M•Chat Studio</h2>
     <div style="display:flex; gap:8px; margin:14px 0;">
       <button type="button" class="btn" id="tabLogin">Login</button>
       <button type="button" class="btn" id="tabReg" style="background:#18181b; color:#fff; border:1px solid var(--border);">Register</button>
@@ -224,9 +260,8 @@
   </div>
 </div>
 
-<!-- PROFILE PAGE (EXACT SCREENSHOT LAYOUT) -->
+<!-- PROFILE PAGE -->
 <div id="vProfile" class="page hidden">
-  <!-- Top Row: Edit Pencil on Left, Coins + Add Friend + Menu on Right -->
   <div class="tk-prof-top">
     <button type="button" class="tk-icon-btn" onclick="openEditProfile()" title="Edit Profile">✏️</button>
     <div style="display:flex; align-items:center; gap:14px;">
@@ -236,7 +271,6 @@
     </div>
   </div>
 
-  <!-- Hero Section: Name & Stats on Left, Big Avatar + Thought Bubble + Cyan Plus on Right -->
   <div class="tk-hero">
     <div class="tk-hero-left">
       <div class="tk-display-row">
@@ -265,13 +299,11 @@
     </div>
   </div>
 
-  <!-- Bio & Subscription Pill -->
   <div class="tk-bio" id="pBio">God is good!</div>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <button type="button" class="tk-sub-pill" onclick="openWallet()">🪐 Subscription • <span style="color:var(--gold);">💎 <span id="stDiam">10</span></span></button>
   </div>
 
-  <!-- Profile Grid Tabs -->
   <div class="prof-tabs">
     <div class="ptab active" id="ptPosts" onclick="setProfTab('posts')">▤</div>
     <div class="ptab" id="ptLiked" onclick="setProfTab('liked')">♡</div>
@@ -316,7 +348,7 @@
   <div id="playerBody" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
 </div>
 
-<!-- BOTTOM NAV (MATCHING SCREENSHOT: Home, Friends, +, Inbox, Profile) -->
+<!-- BOTTOM NAV -->
 <div class="nav">
   <div class="nbtn active" id="nHome" onclick="goTab('home')">🏠<br>Home</div>
   <div class="nbtn" id="nDiscover" onclick="goTab('discover')">👥<br>Friends</div>
@@ -329,7 +361,7 @@
 <div class="modal" id="studioModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h3>🎬 TikTok Studio & Effects</h3>
+      <h3>🎬 M•Chat Studio & Effects</h3>
       <button type="button" onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:22px;">✕</button>
     </div>
 
@@ -341,7 +373,6 @@
       <button type="button" class="shutter" id="shutBtn" onclick="toggleRec()"></button>
     </div>
 
-    <!-- EFFECTS / FILTERS BAR -->
     <div style="font-size:12px; color:var(--muted); font-weight:700;">✨ Halluu & Effects Filadhu:</div>
     <div class="filter-strip" id="filterStrip">
       <div class="fchip active" onclick="setFilter('fx-none', this)">Normal</div>
@@ -362,7 +393,6 @@
       <button type="button" class="pill" style="flex:1; padding:10px;" onclick="openSoundPicker()">🎵 Add Music</button>
     </div>
 
-    <!-- Quick Sound Picker Box -->
     <div id="soundPickerBox" class="card hidden" style="padding:10px;">
       <div style="display:flex; gap:6px; margin-bottom:6px;">
         <input id="stMusicQ" class="inp" style="margin:0; padding:8px; font-size:13px;" placeholder="Maqaa sirbaa barreessi...">
@@ -712,7 +742,6 @@
     closeModal('commModal');
   }
 
-  /* PROFILE PHOTO & EDITING */
   function changeProfilePic(inp) {
     const f = inp.files[0]; if (!f) return;
     const reader = new FileReader();
@@ -761,7 +790,6 @@
     toast('✅ Profile haaromfameera!');
   }
 
-  /* STUDIO, EFFECTS & SOUND */
   function setFilter(fxClass, el) {
     currentFx = fxClass;
     document.querySelectorAll('.fchip').forEach(c => c.classList.remove('active'));
@@ -876,7 +904,6 @@
     toast('✅ Viidiyoon maxxanfameera!');
   }
 
-  /* FOLLOW SYSTEM */
   function toggleFollow(k) {
     if (!k || k === me.key) return;
     let f = Array.isArray(me.following) ? [...me.following] : [];
@@ -1024,7 +1051,6 @@
     closeModal('liveModal');
   }
 
-  /* TIKTOK PROFILE GRID & SINGLE POST PLAYER */
   function setProfTab(t) {
     profTab = t;
     document.getElementById('ptPosts').classList.toggle('active', t === 'posts');
@@ -1127,4 +1153,3 @@
 </script>
 </body>
 </html>
-
