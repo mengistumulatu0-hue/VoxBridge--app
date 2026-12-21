@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#041510">
 <title>VoxBridge Studio</title>
-<!-- FIREBASE V9 COMPAT SDK (AUTH, RTDB, STORAGE) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -26,7 +25,6 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; user-select: none; }
 
-  /* ERROR BANNER */
   #globalToast {
     position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000;
     background: var(--red); color: #fff; padding: 10px 16px; border-radius: 14px;
@@ -34,7 +32,6 @@
     max-width: 92%; text-align: center; display: none;
   }
 
-  /* AUTH GATE */
   #authGate {
     position: fixed; inset: 0; background: radial-gradient(circle at top, #0f4c3a, #020b08);
     z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -61,7 +58,6 @@
   }
   .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-  /* TOP OVERLAY BAR ON HOME */
   .top-overlay {
     position: fixed; top: 0; left: 0; right: 0; z-index: 150;
     padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
@@ -78,7 +74,6 @@
   }
   .live-pill { background: var(--red); border: none; color: #fff; }
 
-  /* FULL-SCREEN TIKTOK VERTICAL FEED */
   #tiktokFeed {
     height: calc(100vh - 64px); overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
   }
@@ -97,7 +92,6 @@
   }
   .double-heart.show { opacity: 1; transform: scale(1.2); }
 
-  /* RIGHT ACTION SIDEBAR */
   .reel-actions {
     position: absolute; right: 12px; bottom: 85px; z-index: 40;
     display: flex; flex-direction: column; align-items: center; gap: 16px;
@@ -111,7 +105,6 @@
     display: flex; align-items: center; justify-content: center; font-size: 21px; border: 1px solid rgba(255,255,255,0.2);
   }
 
-  /* AVATAR + RED PLUS FOLLOW BADGE */
   .avatar-wrap { position: relative; display: inline-block; }
   .avatar {
     width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
@@ -130,7 +123,6 @@
     text-shadow: 0 2px 8px rgba(0,0,0,0.9);
   }
 
-  /* PAGES */
   .page-view { height: calc(100vh - 64px); overflow-y: auto; padding: 14px; padding-bottom: 30px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
   .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
@@ -140,7 +132,6 @@
   }
   .stab.active { background: var(--accent); color: #041510; }
 
-  /* AUTOMATIC TWO-WAY CHAT TRANSLATION */
   .chat-stream {
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
     padding: 12px; height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
@@ -152,7 +143,6 @@
     font-size: 12px; color: #a7f3d0;
   }
 
-  /* BOTTOM NAVIGATION */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #020b08;
     border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 200;
@@ -171,7 +161,6 @@
     color: #041510; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
   }
 
-  /* MODALS */
   .modal {
     position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 600;
     display: none; align-items: flex-end; justify-content: center;
@@ -190,7 +179,7 @@
 
 <div id="globalToast"></div>
 
-<!-- AUTH GATE (STRICT FIREBASE AUTHENTICATION) -->
+<!-- AUTH GATE -->
 <div id="authGate">
   <div class="auth-box">
     <div class="auth-logo">🐎</div>
@@ -210,7 +199,7 @@
   </div>
 </div>
 
-<!-- 1. HOME VIEW (FULL-SCREEN TIKTOK FEED) -->
+<!-- 1. HOME VIEW -->
 <div id="viewHome">
   <div class="top-overlay">
     <button class="icon-pill live-pill" onclick="openLiveLobby()">🔴 Live <span id="liveCountTag"></span></button>
@@ -258,7 +247,7 @@
   </div>
 </div>
 
-<!-- 3. INBOX VIEW (AUTOMATIC TWO-WAY CHAT TRANSLATION + NOTIFICATIONS) -->
+<!-- 3. INBOX VIEW -->
 <div id="viewInbox" class="page-view hidden">
   <div class="sub-tabs">
     <button class="stab active" id="itabChat" onclick="switchInboxSub('chat')">💬 Auto-Translate Chat</button>
@@ -343,7 +332,7 @@
   <div class="nav-btn" id="navProfile" onclick="switchMainTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
 </div>
 
-<!-- CREATE POST & FIREBASE STORAGE UPLOAD MODAL -->
+<!-- CREATE POST MODAL -->
 <div class="modal" id="createModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -382,22 +371,18 @@
   </div>
 </div>
 
-<!-- MULTI-USER WEBRTC LIVE STREAMING LOBBY & BROADCAST MODAL -->
+<!-- MULTI-USER WEBRTC LIVE MODAL -->
 <div class="modal" id="liveModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <span style="color:var(--red); font-weight:800;">🔴 LIVE BROADCAST & WATCH</span>
       <button onclick="leaveLiveModal()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-
-    <!-- ACTIVE LIVE STREAMERS LIST -->
     <div id="liveLobbySection">
       <button class="btn-primary" style="background:var(--red); color:#fff; margin-bottom:12px;" onclick="startBroadcasterLive()">🎥 Start My Live Stream</button>
       <h4 style="font-size:13px; margin-bottom:8px; color:var(--muted);">Active Live Streams Now:</h4>
       <div id="activeLivesList"></div>
     </div>
-
-    <!-- ACTIVE VIDEO STAGE (BROADCASTER OR VIEWER) -->
     <div id="liveStageSection" class="hidden">
       <video id="liveVideoPlayer" autoplay playsinline style="width:100%; height:240px; background:#000; border-radius:16px; object-fit:cover; margin-bottom:8px;"></video>
       <div id="liveStageTitle" style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;"></div>
@@ -426,7 +411,7 @@
   </div>
 </div>
 
-<!-- SETTINGS & FIREBASE AUTH SECURITY MODAL -->
+<!-- SETTINGS MODAL -->
 <div class="modal" id="settingsModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
@@ -475,49 +460,49 @@
 </div>
 
 <script>
-  // UNREGISTER ANY LEGACY CACHE
+  var authMode = 'login';
+  var currentUser = null;
+  var allUsers = {};
+  var allPosts = [];
+  var feedMode = 'foryou';
+  var chatRoom = 'global';
+  var activePostId = '';
+  var selectedFile = null;
+  var translationCache = {};
+  var localLiveStream = null;
+  var peerConnections = {};
+  var currentLiveRoomKey = null;
+  var isBroadcaster = false;
+  var rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
   }
 
-  // INITIALIZE FIREBASE (AUTH + RTDB + STORAGE)
   const firebaseConfig = {
+    apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
+    authDomain: "voxbridge-studio.firebaseapp.com",
     databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
-    storageBucket: "voxbridge-studio.appspot.com",
-    projectId: "voxbridge-studio"
+    projectId: "voxbridge-studio",
+    storageBucket: "voxbridge-studio.firebasestorage.app",
+    messagingSenderId: "310852389364",
+    appId: "1:310852389364:web:189abe2beaaede337791a1"
   };
+
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
   const db = firebase.database();
   const storage = firebase.storage();
 
-  let authMode = 'login';
-  let currentUser = null;
-  let allUsers = {};
-  let allPosts = [];
-  let feedMode = 'foryou';
-  let chatRoom = 'global';
-  let activePostId = '';
-  let selectedFile = null;
-  const translationCache = {};
-
-  // WEBRTC LIVE VARIABLES
-  let localLiveStream = null;
-  let peerConnections = {};
-  let currentLiveRoomKey = null;
-  let isBroadcaster = false;
-  const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-
   function showError(msg) {
     const t = document.getElementById('globalToast');
     t.innerText = "⚠️ " + msg;
     t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 5000);
+    setTimeout(() => { t.style.display = 'none'; }, 5500);
   }
 
   window.addEventListener('offline', () => showError("No internet connection! Check your network."));
 
-  // MONITOR FIREBASE AUTH STATE
   auth.onAuthStateChanged(async (fbUser) => {
     const savedLang = localStorage.getItem('vb_chat_lang');
     if (savedLang) document.getElementById('myChatLang').value = savedLang;
@@ -580,11 +565,9 @@
 
     try {
       if (authMode === 'register') {
-        // STRICT CHECK: PREVENT DUPLICATE USERNAME
         const userSnap = await db.ref(`users/${uKey}`).once('value');
         if (userSnap.exists()) {
           errEl.innerText = `Username "@${uRaw}" is already registered! Choose another.`;
-          btn.disabled = false; btn.innerText = 'Register';
           return;
         }
         const cred = await auth.createUserWithEmailAndPassword(internalEmail, p);
@@ -594,11 +577,9 @@
         };
         await db.ref(`users/${uKey}`).set(newUser);
       } else {
-        // STRICT LOGIN: DO NOT AUTO-CREATE NON-EXISTENT USERS
         const userSnap = await db.ref(`users/${uKey}`).once('value');
         if (!userSnap.exists()) {
-          errEl.innerText = `Account "@${uRaw}" does not exist! Tap Register to create an account.`;
-          btn.disabled = false; btn.innerText = 'Login';
+          errEl.innerText = `Account "@${uRaw}" does not exist! Tap Register first.`;
           return;
         }
         await auth.signInWithEmailAndPassword(internalEmail, p);
@@ -610,6 +591,8 @@
         errEl.innerText = "User not found! Please register first.";
       } else if (err.code === 'auth/email-already-in-use') {
         errEl.innerText = "Username already exists! Please login.";
+      } else if (err.code === 'auth/operation-not-allowed') {
+        errEl.innerText = "Enable Email/Password in Firebase Authentication console first!";
       } else if (err.code === 'auth/network-request-failed') {
         errEl.innerText = "Network error: Unable to reach Firebase servers.";
       } else {
@@ -626,7 +609,6 @@
     location.reload();
   }
 
-  /* REAL-TIME FIREBASE RTDB LISTENERS */
   function initRealtimeListeners() {
     db.ref('users').on('value', snap => {
       allUsers = snap.val() || {};
@@ -662,7 +644,6 @@
     loadChatMessages();
   }
 
-  /* FULL-SCREEN TIKTOK FEED */
   function setFeedMode(mode) {
     feedMode = mode;
     document.getElementById('ftabForYou').classList.toggle('active', mode === 'foryou');
@@ -671,6 +652,7 @@
   }
 
   function renderTikTokFeed() {
+    if (!currentUser) return;
     const blocked = currentUser.blocked || [];
     let list = allPosts.filter(p => !blocked.includes((p.authorKey || '').toLowerCase()));
     if (feedMode === 'following') {
@@ -683,7 +665,7 @@
         <div class="reel-slide">
           <div class="reel-text-bg">
             <h2>🎬 No Videos Yet</h2>
-            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to upload your first video to Firebase Storage!</p>
+            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to upload your first video!</p>
             <button class="btn-primary" style="width:auto; padding:12px 24px;" onclick="openModal('createModal')">+ Create Video</button>
           </div>
         </div>`;
@@ -718,40 +700,33 @@
         <div class="reel-slide" ondblclick="doubleTapLike('${p.id}', ${p.likes || 0}, '${aKey}', this)">
           <div class="double-heart">❤️</div>
           ${mediaContent}
-
           <div class="reel-actions">
             <div class="avatar-wrap">
               <div onclick="openChatWith('${aKey}')">${avHtml}</div>
               ${aKey !== currentUser.key ? `<div class="red-plus ${isF ? 'followed' : ''}" onclick="toggleFollow('${aKey}')">${isF ? '✓' : '+'}</div>` : ''}
             </div>
-
             <div class="act-circle" onclick="likePost('${p.id}', ${p.likes || 0}, '${aKey}')">
               <div class="act-icon">❤️</div>
               <span>${p.likes || 0}</span>
             </div>
-
             <div class="act-circle" onclick="openComments('${p.id}')">
               <div class="act-icon">💬</div>
               <span>${commentCount}</span>
             </div>
-
             <div class="act-circle" onclick="sendGift('${aKey}')">
               <div class="act-icon">🎁</div>
               <span>Gift</span>
             </div>
-
             <div class="act-circle" onclick="sharePost('${p.author}', \`${(p.text || '').replace(/`/g, '')}\`)">
               <div class="act-icon">↗️</div>
               <span>Share</span>
             </div>
           </div>
-
           <div class="reel-info">
             <div style="font-weight:800; font-size:15px; margin-bottom:4px;">@${p.author || 'Creator'}</div>
             <div style="font-size:13px; opacity:0.92;">${p.text || ''}</div>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('');
   }
 
@@ -769,7 +744,6 @@
     } catch (e) { showError("Like failed: " + e.message); }
   }
 
-  /* COMMENTS */
   function openComments(postId) {
     activePostId = postId;
     const post = allPosts.find(x => x.id === postId);
@@ -802,7 +776,6 @@
     else { navigator.clipboard.writeText(shareText); alert("Link copied!"); }
   }
 
-  /* FIREBASE STORAGE VIDEO / MEDIA UPLOAD (NEVER STORES HEAVY FILES IN RTDB) */
   function previewUpload(inp) {
     const file = inp.files[0];
     if (!file) return;
@@ -823,7 +796,7 @@
     const progBar = document.getElementById('uploadProgBar');
     const progFill = document.getElementById('uploadProgFill');
     btn.disabled = true;
-    btn.innerText = "Uploading to Firebase Storage...";
+    btn.innerText = "Uploading...";
 
     let mediaUrl = '', mediaType = '';
     try {
@@ -847,15 +820,9 @@
         });
       }
 
-      // SAVE ONLY METADATA & STORAGE URL TO RTDB
       await db.ref('posts').push({
-        author: currentUser.username,
-        authorKey: currentUser.key,
-        text,
-        mediaUrl,
-        mediaType,
-        likes: 0,
-        createdAt: Date.now()
+        author: currentUser.username, authorKey: currentUser.key,
+        text, mediaUrl, mediaType, likes: 0, createdAt: Date.now()
       });
 
       selectedFile = null;
@@ -866,14 +833,13 @@
       closeModal('createModal');
       switchMainTab('home');
     } catch (err) {
-      showError("Firebase Storage Upload Failed: " + err.message);
+      showError("Storage Upload Failed: " + err.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "🚀 Publish to Cloud";
     }
   }
 
-  /* MULTI-USER WEBRTC LIVE STREAMING */
   function openLiveLobby() {
     openModal('liveModal');
     document.getElementById('liveLobbySection').classList.remove('hidden');
@@ -889,10 +855,7 @@
     }
     box.innerHTML = entries.map(([hostKey, info]) => `
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <b>🔴 @${info.hostName}</b>
-          <div style="font-size:11px; color:var(--muted);">Live Broadcast</div>
-        </div>
+        <div><b>🔴 @${info.hostName}</b><div style="font-size:11px; color:var(--muted);">Live Broadcast</div></div>
         <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="joinLiveAsViewer('${hostKey}', '${info.hostName}')">Watch Live</button>
       </div>
     `).join('');
@@ -915,7 +878,6 @@
       await roomRef.set({ hostName: currentUser.username, startedAt: Date.now() });
       roomRef.onDisconnect().remove();
 
-      // LISTEN FOR VIEWERS JOINING & SEND WEBRTC OFFER
       roomRef.child('viewers').on('child_added', async (snap) => {
         const viewerKey = snap.key;
         const pc = new RTCPeerConnection(rtcConfig);
@@ -932,9 +894,7 @@
 
         roomRef.child(`signals/${viewerKey}/answer`).on('value', async (ansSnap) => {
           const ans = ansSnap.val();
-          if (ans && !pc.currentRemoteDescription) {
-            await pc.setRemoteDescription(new RTCSessionDescription(ans));
-          }
+          if (ans && !pc.currentRemoteDescription) await pc.setRemoteDescription(new RTCSessionDescription(ans));
         });
 
         roomRef.child(`signals/${viewerKey}/viewerCandidates`).on('child_added', async (cSnap) => {
@@ -961,10 +921,7 @@
     const pc = new RTCPeerConnection(rtcConfig);
     peerConnections[hostKey] = pc;
 
-    pc.ontrack = (event) => {
-      vid.srcObject = event.streams[0];
-    };
-
+    pc.ontrack = (event) => { vid.srcObject = event.streams[0]; };
     pc.onicecandidate = (e) => {
       if (e.candidate) roomRef.child(`signals/${currentUser.key}/viewerCandidates`).push(e.candidate.toJSON());
     };
@@ -1019,13 +976,13 @@
     closeModal('liveModal');
   }
 
-  /* AUTOMATIC TWO-WAY CHAT TRANSLATION */
   function saveChatLang() {
     localStorage.setItem('vb_chat_lang', document.getElementById('myChatLang').value);
     loadChatMessages();
   }
 
   function populateChatDropdown() {
+    if (!currentUser) return;
     const sel = document.getElementById('chatRoomSelect');
     const prev = sel.value;
     const blocked = currentUser.blocked || [];
@@ -1070,6 +1027,7 @@
   }
 
   function loadChatMessages() {
+    if (!db || !currentUser) return;
     db.ref(getChatPath()).limitToLast(35).off();
     db.ref(getChatPath()).limitToLast(35).on('value', async (snap) => {
       const data = snap.val() || {};
@@ -1095,8 +1053,7 @@
             </div>
             <div style="font-size:14px;">${m.text}</div>
             ${showSub ? `<div class="auto-trans-line">🌐 <b>${langName}:</b> ${translated}</div>` : ''}
-          </div>
-        `;
+          </div>`;
       }));
 
       box.innerHTML = rendered.join('');
@@ -1119,7 +1076,6 @@
     } catch (e) { showError("Failed to send message: " + e.message); }
   }
 
-  /* NOTIFICATIONS, DISCOVER, PROFILE & SETTINGS */
   async function pushNotification(toKey, text) {
     if (!toKey || toKey === currentUser.key) return;
     await db.ref(`notifications/${toKey}`).push({
@@ -1189,6 +1145,7 @@
   }
 
   function renderCreatorsList() {
+    if (!currentUser) return;
     const users = Object.values(allUsers).filter(u => u.key !== currentUser.key && !(currentUser.blocked || []).includes(u.key));
     document.getElementById('creatorsList').innerHTML = users.map(u => {
       const isF = (currentUser.following || []).includes(u.key);
@@ -1196,17 +1153,13 @@
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
           <div style="display:flex; align-items:center; gap:10px;">
             <div class="avatar">${u.avatar ? `<img src="${u.avatar}" class="avatar">` : '🐎'}</div>
-            <div>
-              <b>@${u.username}</b>
-              <div style="font-size:11px; color:var(--muted);">${u.bio || 'Creator'}</div>
-            </div>
+            <div><b>@${u.username}</b><div style="font-size:11px; color:var(--muted);">${u.bio || 'Creator'}</div></div>
           </div>
           <div style="display:flex; gap:6px;">
             <button class="icon-pill" onclick="openChatWith('${u.key}')">💬</button>
             <button class="icon-pill" style="background:${isF ? 'var(--card2)' : 'var(--red)'};" onclick="toggleFollow('${u.key}')">${isF ? '✓ Following' : '+ Follow'}</button>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('');
   }
 
@@ -1242,10 +1195,7 @@
 
     document.getElementById('myVideosGrid').innerHTML = myPosts.map(p => `
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <b>${p.text || 'Media Post'}</b>
-          <div style="font-size:11px; color:var(--muted);">❤️ ${p.likes || 0} Likes</div>
-        </div>
+        <div><b>${p.text || 'Media Post'}</b><div style="font-size:11px; color:var(--muted);">❤️ ${p.likes || 0} Likes</div></div>
         <button class="icon-pill" style="background:var(--red);" onclick="deletePost('${p.id}')">Delete</button>
       </div>
     `).join('');
@@ -1271,8 +1221,7 @@
   }
 
   async function togglePrivateAccount() {
-    const val = document.getElementById('privateAccToggle').checked;
-    await db.ref(`users/${currentUser.key}/isPrivate`).set(val);
+    await db.ref(`users/${currentUser.key}/isPrivate`).set(document.getElementById('privateAccToggle').checked);
   }
 
   async function updateFirebasePassword() {
@@ -1291,9 +1240,7 @@
     await db.ref(`users/${currentUser.key}/blocked`).set(updated);
   }
 
-  async function deletePost(id) {
-    await db.ref(`posts/${id}`).remove();
-  }
+  async function deletePost(id) { await db.ref(`posts/${id}`).remove(); }
 
   async function claimDaily() {
     const today = new Date().toDateString();
@@ -1322,7 +1269,6 @@
     closeModal('coinModal');
   }
 
-  /* NAVIGATION */
   function switchMainTab(tab) {
     ['viewHome', 'viewDiscover', 'viewInbox', 'viewProfile'].forEach(id => document.getElementById(id).classList.add('hidden'));
     ['navHome', 'navDiscover', 'navInbox', 'navProfile'].forEach(id => document.getElementById(id).classList.remove('active'));
