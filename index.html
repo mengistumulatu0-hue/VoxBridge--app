@@ -4,496 +4,433 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#041510">
 <title>VoxBridge Studio</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
-  :root {
-    --bg: #041510;
-    --card: #0b2e23;
-    --card2: #114233;
-    --accent: #10b981;
-    --gold: #fbbf24;
-    --red: #ef4444;
-    --text: #f0fdf4;
-    --muted: #94a3b8;
-    --border: rgba(16, 185, 129, 0.28);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; user-select: none; }
-
-  #globalToast {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000;
-    background: var(--red); color: #fff; padding: 10px 16px; border-radius: 14px;
-    font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-    max-width: 92%; text-align: center; display: none;
-  }
-
-  /* GIFT FLY ANIMATION */
-  #giftBanner {
-    position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.5); z-index: 9500;
-    background: rgba(11, 46, 35, 0.95); border: 2px solid var(--gold); border-radius: 26px;
-    padding: 20px 28px; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.85);
-    opacity: 0; pointer-events: none; transition: 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  }
-  #giftBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-  #authGate {
-    position: fixed; inset: 0; background: radial-gradient(circle at top, #0f4c3a, #020b08);
-    z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;
-  }
-  .auth-box {
-    width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
-    border-radius: 24px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); text-align: center;
-  }
-  .auth-logo {
-    width: 70px; height: 70px; border-radius: 50%; background: var(--card2); border: 3px solid var(--accent);
-    display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 10px;
-  }
-  .auth-tabs { display: flex; background: var(--bg); border-radius: 14px; padding: 4px; margin: 14px 0; }
-  .auth-tab { flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted); font-weight: 700; border-radius: 10px; cursor: pointer; }
-  .auth-tab.active { background: var(--accent); color: #041510; }
-  .inp {
-    width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none;
-  }
-  .inp:focus { border-color: var(--accent); }
-  .btn-primary {
-    width: 100%; padding: 13px; border-radius: 14px; border: none; background: var(--accent);
-    color: #041510; font-weight: 800; font-size: 15px; cursor: pointer;
-  }
-  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-  .top-overlay {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 150;
-    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.78), transparent);
-  }
-  .feed-tabs { display: flex; gap: 14px; align-items: center; }
-  .ftab {
-    background: none; border: none; color: rgba(255,255,255,0.65); font-size: 15px; font-weight: 800; cursor: pointer; padding-bottom: 4px;
-  }
-  .ftab.active { color: #fff; border-bottom: 3px solid var(--accent); }
-  .icon-pill {
-    background: rgba(11, 46, 35, 0.88); border: 1px solid var(--border); color: var(--text);
-    padding: 6px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-  }
-  .live-pill { background: var(--red); border: none; color: #fff; }
-
-  #tiktokFeed {
-    height: calc(100vh - 64px); overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
-  }
-  #tiktokFeed::-webkit-scrollbar { display: none; }
-  .reel-slide {
-    position: relative; height: calc(100vh - 64px); width: 100%; scroll-snap-align: start;
-    background: #020b08; display: flex; align-items: center; justify-content: center; overflow: hidden;
-  }
-  .reel-media { width: 100%; height: 100%; object-fit: cover; }
-  .reel-text-bg {
-    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 30px; text-align: center; background: radial-gradient(circle, #114233, #041510);
-  }
-  .double-heart {
-    position: absolute; font-size: 86px; opacity: 0; transform: scale(0.5); transition: 0.35s; pointer-events: none; z-index: 50;
-  }
-  .double-heart.show { opacity: 1; transform: scale(1.2); }
-
-  .reel-actions {
-    position: absolute; right: 12px; bottom: 85px; z-index: 40;
-    display: flex; flex-direction: column; align-items: center; gap: 16px;
-  }
-  .act-circle {
-    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: #fff; font-size: 12px; font-weight: 700;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
-  }
-  .act-icon {
-    width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.52); backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center; font-size: 21px; border: 1px solid rgba(255,255,255,0.2);
-  }
-
-  .avatar-wrap { position: relative; display: inline-block; }
-  .avatar {
-    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-    background: var(--card2); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 22px;
-  }
-  .avatar-lg { width: 82px; height: 82px; font-size: 36px; border: 3px solid var(--accent); }
-  .red-plus {
-    position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 21px; height: 21px; border-radius: 50%;
-    background: var(--red); color: #fff; border: 2px solid #fff; font-size: 13px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-  }
-  .red-plus.followed { background: var(--accent); color: #041510; }
-
-  .reel-info {
-    position: absolute; left: 14px; right: 74px; bottom: 20px; z-index: 40;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
-  }
-
-  .page-view { height: calc(100vh - 64px); overflow-y: auto; padding: 14px; padding-bottom: 30px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
-  .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .stab {
-    flex: 1; padding: 9px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
-    color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
-  }
-  .stab.active { background: var(--accent); color: #041510; }
-
-  .chat-stream {
-    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-    padding: 12px; height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
-  }
-  .msg-bubble { background: var(--card2); padding: 10px 13px; border-radius: 16px; max-width: 84%; align-self: flex-start; }
-  .msg-bubble.me { background: #134e3d; border: 1px solid var(--accent); align-self: flex-end; }
-  .auto-trans-line {
-    margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.2);
-    font-size: 12px; color: #a7f3d0;
-  }
-
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #020b08;
-    border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; z-index: 200;
-  }
-  .nav-btn {
-    display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--muted);
-    font-size: 10px; font-weight: 700; cursor: pointer; flex: 1; position: relative;
-  }
-  .nav-btn.active { color: var(--accent); }
-  .badge-dot {
-    position: absolute; top: -2px; right: 26%; background: var(--red); color: #fff;
-    font-size: 10px; padding: 1px 5px; border-radius: 10px; font-weight: 800;
-  }
-  .create-plus {
-    width: 48px; height: 34px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #34d399);
-    color: #041510; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-  }
-
-  .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 600;
-    display: none; align-items: flex-end; justify-content: center;
-  }
-  .modal.open { display: flex; }
-  .sheet {
-    width: 100%; max-width: 480px; background: var(--card); border-top-left-radius: 24px; border-top-right-radius: 24px;
-    padding: 18px; border-top: 1px solid var(--border); max-height: 92vh; overflow-y: auto;
-  }
-
-  /* GIFT GRID */
-  .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
-  .gift-item {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px 8px;
-    text-align: center; cursor: pointer; transition: 0.2s;
-  }
-  .gift-item:active { transform: scale(0.95); border-color: var(--gold); }
-
-  .studio-cam-box {
-    position: relative; width: 100%; height: 290px; background: #000; border-radius: 18px; overflow: hidden; margin-bottom: 10px;
-    border: 1px solid var(--border);
-  }
-  .studio-cam-box video { width: 100%; height: 100%; object-fit: cover; }
-  .rec-timer {
-    position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.65); color: #fff;
-    padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px;
-  }
-  .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: none; }
-  .rec-dot.active { display: inline-block; animation: blink 1s infinite; }
-  @keyframes blink { 50% { opacity: 0.2; } }
-  .cam-flip-btn {
-    position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-    padding: 6px 10px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .rec-shutter-wrap {
-    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
-  }
-  .rec-shutter {
-    width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff; background: var(--red);
-    cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
-  }
-  .rec-shutter.recording { border-radius: 16px; transform: scale(0.88); }
-
-  .progress-bar { width: 100%; height: 8px; background: var(--bg); border-radius: 8px; overflow: hidden; margin-bottom: 10px; display: none; }
-  .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: 0.2s; }
-  .hidden { display: none !important; }
+  :root { --bg:#041510; --card:#0b2e23; --card2:#114233; --accent:#10b981; --gold:#fbbf24; --red:#ef4444; --text:#f0fdf4; --muted:#94a3b8; --border:rgba(16,185,129,0.28); }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+  body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
+  .hidden { display:none !important; }
+  .inp { width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:10px; font-size:14px; }
+  .btn { width:100%; padding:12px; border-radius:12px; border:none; background:var(--accent); color:#041510; font-weight:800; font-size:14px; cursor:pointer; }
+  .pill { background:var(--card2); border:1px solid var(--border); color:#fff; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--red); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; display:none; }
+  #authGate { position:fixed; inset:0; background:#03110d; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:24px; text-align:center; }
+  .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:12px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent); }
+  #feed { height:calc(100vh - 60px); overflow-y:scroll; scroll-snap-type:y mandatory; }
+  .slide { position:relative; height:calc(100vh - 60px); width:100%; scroll-snap-align:start; background:#020b08; display:flex; align-items:center; justify-content:center; }
+  .slide video, .slide img { width:100%; height:100%; object-fit:cover; }
+  .actions { position:absolute; right:12px; bottom:80px; display:flex; flex-direction:column; gap:14px; align-items:center; z-index:20; }
+  .act { text-align:center; font-size:12px; font-weight:700; cursor:pointer; }
+  .act-circle { width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; font-size:20px; border:1px solid rgba(255,255,255,0.2); }
+  .info { position:absolute; left:14px; right:70px; bottom:20px; z-index:20; text-shadow:0 2px 6px #000; }
+  .page { height:calc(100vh - 60px); overflow-y:auto; padding:14px; }
+  .nav { position:fixed; bottom:0; left:0; right:0; height:60px; background:#020b08; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; z-index:150; }
+  .nbtn { text-align:center; font-size:11px; color:var(--muted); cursor:pointer; flex:1; }
+  .nbtn.active { color:var(--accent); font-weight:800; }
+  .plus { width:44px; height:32px; border-radius:10px; background:var(--accent); color:#041510; font-size:22px; font-weight:900; margin:0 auto; display:flex; align-items:center; justify-content:center; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:600; display:none; align-items:flex-end; justify-content:center; }
+  .modal.open { display:flex; }
+  .sheet { width:100%; max-width:460px; background:var(--card); border-top-left-radius:22px; border-top-right-radius:22px; padding:18px; max-height:90vh; overflow-y:auto; }
+  .gift-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+  .gitem { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:10px; text-align:center; cursor:pointer; }
+  .cam-box { position:relative; width:100%; height:260px; background:#000; border-radius:16px; overflow:hidden; margin-bottom:10px; }
+  .cam-box video { width:100%; height:100%; object-fit:cover; }
+  .shutter { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); width:56px; height:56px; border-radius:50%; border:4px solid #fff; background:var(--red); cursor:pointer; }
+  .shutter.rec { border-radius:14px; }
 </style>
 </head>
 <body>
+<div id="toast"></div>
 
-<div id="globalToast"></div>
-<div id="giftBanner">
-  <div id="giftBannerEmoji" style="font-size:56px;">🎁</div>
-  <div id="giftBannerText" style="font-weight:800; color:var(--gold); margin-top:6px;">Gift Sent!</div>
-</div>
-
-<!-- AUTH GATE -->
 <div id="authGate">
   <div class="auth-box">
-    <div class="auth-logo">🐎</div>
-    <h2 style="color:var(--accent);">VoxBridge Studio</h2>
-    <p style="font-size:12px; color:var(--muted); margin-top:4px;">Verified Social, Live & Auto-Translated Chat</p>
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabLogin" onclick="switchAuth('login')">Login</button>
-      <button class="auth-tab" id="tabReg" onclick="switchAuth('register')">Register</button>
+    <div style="font-size:44px;">🐎</div>
+    <h2 style="color:var(--accent); margin:6px 0;">VoxBridge Studio</h2>
+    <div style="display:flex; gap:6px; margin:12px 0;">
+      <button class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
+      <button class="btn" id="tabReg" style="background:var(--bg); color:#fff;" onclick="setAuth('register')">Register</button>
     </div>
-    <div id="regFields" class="hidden">
-      <input type="text" id="regName" class="inp" placeholder="Full Name (min 2 chars)">
-    </div>
-    <input type="text" id="authUser" class="inp" placeholder="Username (letters & numbers only)">
-    <input type="password" id="authPass" class="inp" placeholder="Password (min 6 characters)">
-    <button class="btn-primary" onclick="handleAuth()" id="authBtn">Login</button>
-    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:10px; font-weight:700;"></p>
+    <input id="regName" class="inp hidden" placeholder="Full Name">
+    <input id="uInp" class="inp" placeholder="Username (letters & numbers)">
+    <input id="pInp" type="password" class="inp" placeholder="Password (min 6 chars)">
+    <button class="btn" id="authBtn" onclick="doAuth()">Login</button>
+    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:8px;"></p>
   </div>
 </div>
 
-<!-- 1. HOME VIEW -->
-<div id="viewHome">
-  <div class="top-overlay">
-    <button class="icon-pill live-pill" onclick="openLiveLobby()">🔴 Live <span id="liveCountTag"></span></button>
-    <div class="feed-tabs">
-      <button class="ftab" id="ftabFollowing" onclick="setFeedMode('following')">Following</button>
-      <button class="ftab active" id="ftabForYou" onclick="setFeedMode('foryou')">For You</button>
-    </div>
-    <button class="icon-pill" onclick="switchMainTab('discover')">🔍</button>
+<div id="vHome">
+  <div class="top-bar">
+    <button class="pill" style="background:var(--red);" onclick="openModal('liveModal')">🔴 Live</button>
+    <span style="font-weight:800;">For You</span>
+    <button class="pill" onclick="goTab('discover')">🔍</button>
   </div>
-  <div id="tiktokFeed"></div>
+  <div id="feed"></div>
 </div>
 
-<!-- 2. DISCOVER VIEW -->
-<div id="viewDiscover" class="page-view hidden">
-  <div style="display:flex; gap:8px; margin-bottom:12px;">
-    <input type="text" id="globalSearchInp" class="inp" style="margin:0;" placeholder="Search songs, creators, or videos..." onkeydown="if(event.key==='Enter') runDiscoverSearch()">
-    <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="runDiscoverSearch()">Search</button>
+<div id="vDiscover" class="page hidden">
+  <div style="display:flex; gap:6px; margin-bottom:12px;">
+    <input id="searchInp" class="inp" style="margin:0;" placeholder="Search songs...">
+    <button class="btn" style="width:auto; padding:0 16px;" onclick="searchMusic()">Search</button>
   </div>
-
-  <div class="sub-tabs">
-    <button class="stab active" id="dstabMusic" onclick="switchDiscoverSub('music')">🎵 Music</button>
-    <button class="stab" id="dstabPeople" onclick="switchDiscoverSub('people')">👥 Creators</button>
-    <button class="stab" id="dstabDaily" onclick="switchDiscoverSub('daily')">🎁 Daily Bonus</button>
+  <audio id="mPlayer" controls class="hidden" style="width:100%; margin-bottom:10px;"></audio>
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+    <span>🎁 Daily Bonus (+25 Coins)</span>
+    <button class="pill" style="background:var(--accent); color:#041510;" onclick="claimDaily()">Claim</button>
   </div>
+  <div id="musicList"></div>
+  <h4 style="margin:10px 0;">👥 Creators</h4>
+  <div id="creatorList"></div>
+</div>
 
-  <div id="dsubMusic">
-    <audio id="musicPlayer" controls class="hidden" style="width:100%; margin-bottom:10px; border-radius:12px;"></audio>
-    <div id="musicList">
-      <div class="card" style="text-align:center; color:var(--muted);">Search any song or artist above to listen or post! 🎧</div>
-    </div>
+<div id="vInbox" class="page hidden">
+  <div class="card" style="display:flex; gap:8px; justify-content:space-between;">
+    <select id="roomSel" class="inp" style="margin:0; padding:6px;" onchange="loadChat()"><option value="global">🌍 Global Chat</option></select>
+    <select id="langSel" class="inp" style="margin:0; padding:6px;" onchange="loadChat()">
+      <option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option><option value="ar">Arabic</option>
+    </select>
   </div>
-
-  <div id="dsubPeople" class="hidden">
-    <div id="creatorsList"></div>
-  </div>
-
-  <div id="dsubDaily" class="hidden">
-    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <b>🎁 Daily Login Reward</b>
-        <div style="font-size:12px; color:var(--muted);">Claim +25 free coins once per day</div>
-      </div>
-      <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="claimDaily()">Claim +25</button>
-    </div>
+  <div id="chatBox" class="card" style="height:55vh; overflow-y:auto;"></div>
+  <div style="display:flex; gap:6px;">
+    <input id="msgInp" class="inp" style="margin:0;" placeholder="Type message...">
+    <button class="btn" style="width:auto; padding:0 16px;" onclick="sendChat()">Send</button>
   </div>
 </div>
 
-<!-- 3. INBOX VIEW -->
-<div id="viewInbox" class="page-view hidden">
-  <div class="sub-tabs">
-    <button class="stab active" id="itabChat" onclick="switchInboxSub('chat')">💬 Auto-Translate Chat</button>
-    <button class="stab" id="itabNotif" onclick="switchInboxSub('notif')">🔔 Notifications</button>
-  </div>
-
-  <div id="isubChat">
-    <div class="card" style="padding:10px; display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-      <div>
-        <span style="font-size:11px; color:var(--muted); display:block;">Chat Room:</span>
-        <select id="chatRoomSelect" class="inp" style="margin:0; padding:6px 8px; font-size:12px;" onchange="changeChatRoom()">
-          <option value="global">🌍 Global Community</option>
-        </select>
-      </div>
-      <div>
-        <span style="font-size:11px; color:var(--gold); display:block;">🌐 Auto-Translate All To:</span>
-        <select id="myChatLang" class="inp" style="margin:0; padding:6px 8px; font-size:12px;" onchange="saveChatLang()">
-          <option value="en">English</option>
-          <option value="om">Afaan Oromoo</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="am">Amharic (አማርኛ)</option>
-          <option value="fr">French (Français)</option>
-          <option value="es">Spanish (Español)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="chat-stream" id="chatStream"></div>
-
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="chatMsgInput" class="inp" style="margin:0;" placeholder="Write in any language..." onkeydown="if(event.key==='Enter') sendChatMsg()">
-      <button class="btn-primary" style="width:auto; padding:0 18px;" onclick="sendChatMsg()">Send</button>
-    </div>
-  </div>
-
-  <div id="isubNotif" class="hidden">
-    <div id="notifList"></div>
-  </div>
-</div>
-
-<!-- 4. PROFILE VIEW -->
-<div id="viewProfile" class="page-view hidden">
+<div id="vProfile" class="page hidden">
   <div class="card" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-      <button class="icon-pill" style="color:var(--gold);" onclick="openWalletModal()">🪙 <span id="profCoins">100</span> Buy</button>
-      <button class="icon-pill" onclick="openModal('settingsModal')">⚙️ Settings & Security</button>
+      <button class="pill" style="color:var(--gold);" onclick="openWallet()">🪙 <span id="pCoins">100</span> Buy</button>
+      <button class="pill" style="background:var(--red);" onclick="logout()">Logout</button>
     </div>
-
-    <div class="avatar-wrap" style="margin:6px auto;">
-      <div id="profAvatar" class="avatar avatar-lg">🐎</div>
-      <div class="red-plus" onclick="openModal('editProfileModal')">+</div>
-    </div>
-
-    <h3 id="profHandle" style="margin-top:8px;">@User</h3>
-    <p id="profBio" style="font-size:12px; color:var(--muted); margin-top:4px;">VoxBridge Creator</p>
-
-    <div style="display:flex; justify-content:space-around; margin:14px 0; padding:10px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-      <div><b style="color:var(--accent); font-size:17px;" id="stFollowing">0</b><div style="font-size:11px; color:var(--muted);">Following</div></div>
-      <div><b style="color:var(--accent); font-size:17px;" id="stFollowers">0</b><div style="font-size:11px; color:var(--muted);">Followers</div></div>
-      <div><b style="color:var(--accent); font-size:17px;" id="stLikes">0</b><div style="font-size:11px; color:var(--muted);">Likes</div></div>
-    </div>
-
-    <div style="display:flex; gap:8px;">
-      <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="openModal('editProfileModal')">✏️ Edit Profile</button>
-      <button class="icon-pill" style="flex:1; justify-content:center;" onclick="openWalletModal()">💎 <span id="profDiamonds">10</span> Wallet</button>
+    <div style="font-size:46px;">🐎</div>
+    <h3 id="pName">@User</h3>
+    <div style="display:flex; justify-content:space-around; margin:12px 0;">
+      <div><b id="stFing">0</b><div style="font-size:11px; color:var(--muted);">Following</div></div>
+      <div><b id="stFers">0</b><div style="font-size:11px; color:var(--muted);">Followers</div></div>
+      <div><b id="stDiam">10</b><div style="font-size:11px; color:var(--muted);">Diamonds</div></div>
     </div>
   </div>
-
-  <h4 style="margin:10px 0;">🎬 My Videos & Posts</h4>
-  <div id="myVideosGrid"></div>
+  <div id="myPosts"></div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
-<div class="bottom-nav">
-  <div class="nav-btn active" id="navHome" onclick="switchMainTab('home')"><span style="font-size:20px;">🏠</span>Home</div>
-  <div class="nav-btn" id="navDiscover" onclick="switchMainTab('discover')"><span style="font-size:20px;">🔍</span>Discover</div>
-  <div class="nav-btn" onclick="openCreateStudio()"><div class="create-plus">+</div></div>
-  <div class="nav-btn" id="navInbox" onclick="switchMainTab('inbox')">
-    <span style="font-size:20px;">💬</span>Inbox
-    <span id="navBadge" class="badge-dot hidden">0</span>
+<div class="nav">
+  <div class="nbtn active" id="nHome" onclick="goTab('home')">🏠<br>Home</div>
+  <div class="nbtn" id="nDiscover" onclick="goTab('discover')">🔍<br>Discover</div>
+  <div class="nbtn" onclick="openStudio()"><div class="plus">+</div></div>
+  <div class="nbtn" id="nInbox" onclick="goTab('inbox')">💬<br>Inbox</div>
+  <div class="nbtn" id="nProfile" onclick="goTab('profile')">👤<br>Profile</div>
+</div>
+
+<!-- STUDIO MODAL -->
+<div class="modal" id="studioModal">
+  <div class="sheet">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <h3>🎬 Record / Upload Video</h3>
+      <button onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+    </div>
+    <div class="cam-box">
+      <video id="camVid" autoplay playsinline></video>
+      <button class="pill" style="position:absolute; top:10px; right:10px;" onclick="flipCam()">🔄 Flip</button>
+      <button class="shutter" id="shutBtn" onclick="toggleRec()"></button>
+    </div>
+    <label class="pill" style="width:100%; display:block; text-align:center; padding:10px; margin-bottom:8px;">
+      📁 Or Pick Video/Photo from Gallery (Max 8MB)
+      <input type="file" accept="video/*,image/*" class="hidden" onchange="pickFile(this)">
+    </label>
+    <input id="capInp" class="inp" placeholder="Write caption...">
+    <div id="upStat" style="font-size:12px; color:var(--accent); margin-bottom:8px;"></div>
+    <button class="btn" id="pubBtn" onclick="publishPost()">🚀 Post Video Now</button>
   </div>
-  <div class="nav-btn" id="navProfile" onclick="switchMainTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
 </div>
 
-<!-- TIKTOK GIFT BOX MODAL -->
+<!-- GIFT MODAL -->
 <div class="modal" id="giftModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h3>🎁 Send Gift to <span id="giftRecipientLabel" style="color:var(--accent);">@Creator</span></h3>
-      <button onclick="closeModal('giftModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--gold); margin-bottom:8px;">
-      <span>Your Balance: 🪙 <b id="giftModalCoins">0</b> Coins</span>
-      <button class="icon-pill" style="color:var(--gold);" onclick="closeModal('giftModal'); openWalletModal();">+ Buy Coins</button>
+    <div style="display:flex; justify-content:space-between;">
+      <h3>🎁 Send Gift to <span id="gTo">@User</span></h3>
+      <button onclick="closeModal('giftModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
     <div class="gift-grid">
-      <div class="gift-item" onclick="confirmSendGift('🌹', 'Rose', 5)">
-        <div style="font-size:32px;">🌹</div>
-        <div style="font-weight:800; font-size:13px; margin-top:4px;">Rose</div>
-        <div style="font-size:11px; color:var(--gold);">🪙 5</div>
-      </div>
-      <div class="gift-item" onclick="confirmSendGift('❤️', 'Heart', 10)">
-        <div style="font-size:32px;">❤️</div>
-        <div style="font-weight:800; font-size:13px; margin-top:4px;">Heart</div>
-        <div style="font-size:11px; color:var(--gold);">🪙 10</div>
-      </div>
-      <div class="gift-item" onclick="confirmSendGift('🐎', 'Oromo Horse', 25)">
-        <div style="font-size:32px;">🐎</div>
-        <div style="font-weight:800; font-size:13px; margin-top:4px;">Horse</div>
-        <div style="font-size:11px; color:var(--gold);">🪙 25</div>
-      </div>
-      <div class="gift-item" onclick="confirmSendGift('🦁', 'Lion', 100)">
-        <div style="font-size:32px;">🦁</div>
-        <div style="font-weight:800; font-size:13px; margin-top:4px;">Lion</div>
-        <div style="font-size:11px; color:var(--gold);">🪙 100</div>
-      </div>
-      <div class="gift-item" onclick="confirmSendGift('👑', 'Crown', 500)">
-        <div style="font-size:32px;">👑</div>
-        <div style="font-weight:800; font-size:13px; margin-top:4px;">Crown</div>
-        <div style="font-size:11px; color:var(--gold);">🪙 500</div>
-      </div>
-      <div class="gift-item" onclick="confirmSendGift('🚀', 'Rocket', 1000)">
-        <div style="font-size:32px;">🚀</div>
-        <div style="font-weight:800; font-size:13px; margin-top:4px;">Rocket</div>
-        <div style="font-size:11px; color:var(--gold);">🪙 1000</div>
-      </div>
+      <div class="gitem" onclick="sendGift('🌹','Rose',5)">🌹<br><b>Rose</b><br><small style="color:var(--gold);">5 Coins</small></div>
+      <div class="gitem" onclick="sendGift('❤️','Heart',10)">❤️<br><b>Heart</b><br><small style="color:var(--gold);">10 Coins</small></div>
+      <div class="gitem" onclick="sendGift('🐎','Horse',25)">🐎<br><b>Horse</b><br><small style="color:var(--gold);">25 Coins</small></div>
+      <div class="gitem" onclick="sendGift('🦁','Lion',100)">🦁<br><b>Lion</b><br><small style="color:var(--gold);">100 Coins</small></div>
+      <div class="gitem" onclick="sendGift('👑','Crown',500)">👑<br><b>Crown</b><br><small style="color:var(--gold);">500 Coins</small></div>
+      <div class="gitem" onclick="sendGift('🚀','Rocket',1000)">🚀<br><b>Rocket</b><br><small style="color:var(--gold);">1000 Coins</small></div>
     </div>
   </div>
 </div>
 
-<!-- TIKTOK STUDIO CAMERA & UPLOAD MODAL -->
-<div class="modal" id="createModal">
+<!-- WALLET MODAL -->
+<div class="modal" id="walletModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>🎬 VoxBridge Studio</h3>
-      <button onclick="closeCreateStudio()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <h3>🪙 Buy Coins</h3>
+      <button onclick="closeModal('walletModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
-
-    <div class="sub-tabs">
-      <button class="stab active" id="stabCam" onclick="switchStudioMode('camera')">🎥 Record Camera</button>
-      <button class="stab" id="stabGallery" onclick="switchStudioMode('gallery')">📁 Upload Gallery</button>
-    </div>
-
-    <div id="studioCameraPane">
-      <div class="studio-cam-box">
-        <video id="studioCamPreview" autoplay playsinline></video>
-        <div class="rec-timer"><span class="rec-dot" id="recDot"></span><span id="recTimerText">00:00</span></div>
-        <button class="cam-flip-btn" onclick="flipStudioCamera()">🔄 Flip</button>
-        <div class="rec-shutter-wrap">
-          <button class="rec-shutter" id="recShutterBtn" onclick="toggleStudioRecording()" title="Start / Stop Recording"></button>
-        </div>
-      </div>
-    </div>
-
-    <div id="studioGalleryPane" class="hidden">
-      <label class="icon-pill" style="width:100%; justify-content:center; padding:18px; margin-bottom:10px; border-style:dashed;">
-        📁 Tap to Select Video, Photo or Audio (Max 8MB)
-        <input type="file" id="galleryFileInput" accept="video/*,image/*,audio/*" class="hidden" onchange="previewUpload(this)">
-      </label>
-    </div>
-
-    <textarea id="postCaption" class="inp" rows="2" placeholder="Write a caption... (#VoxBridge #Viral)"></textarea>
-    <div id="uploadStatus" style="font-size:12px; color:var(--accent); margin-bottom:8px; font-weight:700;"></div>
-    <div class="progress-bar" id="uploadProgBar"><div class="progress-fill" id="uploadProgFill"></div></div>
-    <button class="btn-primary" onclick="publishReel()" id="pubBtn">🚀 Post Video Now</button>
+    <div class="card" style="font-size:12px;">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
+    <select id="pkgSel" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option><option value="1500">1500 Coins - 500 ETB</option></select>
+    <input id="txInp" class="inp" placeholder="Enter Transaction ID...">
+    <button class="btn" onclick="buyCoins()">✅ Submit Order</button>
+    <div id="adminBox" class="hidden" style="margin-top:12px;"><h4>👑 Admin Orders</h4><div id="orderList"></div></div>
   </div>
 </div>
 
 <!-- COMMENTS MODAL -->
-<div class="modal" id="commentsModal">
+<div class="modal" id="commModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>💬 Comments</h3>
-      <button onclick="closeModal('commentsModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <div id="commentsList" style="max-height:45vh; overflow-y:auto; margin-bottom:10px;"></div>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="commentInp" class="inp" style="margin:0;" placeholder="Add a comment...">
-      <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="submitComment()">Post</button>
-    </div>
+    <div style="display:flex; justify-content:space-between;"><h3>💬 Comments</h3><button onclick="closeModal('commModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
+    <div id="commList" style="max-height:40vh; overflow-y:auto; margin:10px 0;"></div>
+    <div style="display:flex; gap:6px;"><input id="cInp" class="inp" style="margin:0;" placeholder="Comment..."><button class="btn" style="width:auto; padding:0 14px;" onclick="addComm()">Post</button></div>
   </div>
 </div>
 
-<!-- MULTI-USER WEBRTC LIVE MODAL -->
+<!-- LIVE MODAL -->
 <div class="modal" id="liveModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <span style="color:var(--red); font-weight:800;">🔴 LIVE BROADCAST & WATCH</span>
-      <button onclick="leaveLiveModal()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
-    </div>
-    <div id="liveLobbySection">
-      <button class="btn-primary" style="background:var(--red); color:#fff; margin-bottom:12px;" onclick="startBroadcasterLive()">🎥 Start My Live Stream</button>
-      <h4 style="font-size:13px; margin-bottom:8px; color:var(--muted);">Active Live Streams Now:</h4>
-      <div id="activeLivesList"></div>
-    </div>
-    <div id="liveStageSection" class="hidden">
-      <video id="liveVideoPlayer" autoplay playsinline style="width:100%; height:240px; background:#000; border-radius:16px; object-fit:cover; margin-bottom:8px;"></video>
-      <div id="liveStageTitle" style="font-size:12px; color:var(--gold); font-weight:700; margin-bottom:6px;"></div>
-      <div id="liveCommentsBox" style="height:110px; overflow-y:auto; background:var(--bg); border-radius:12px; padding:8px; font-size:12px; margin-bottom:8px;"></div>
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" id="liveChatInp" class="inp" style="margin:0; padding:8px;" placeholder="Say something in Live chat...">
-        <button class="btn-primary" style="width:auto; padding:0 14px;" onclick="sendLiveComment()">Send</
+    <div style="display:flex; justify-content:space-between;"><h3>🔴 Live Stream</h3><button onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
+    <video id="liveVid" autoplay playsinline muted style="width:100%; height:220px; background:#000; border-radius:14px; margin:10px 0;"></video>
+    <button class="btn" style="background:var(--red); color:#fff;" onclick="startLive()">🎥 Start Camera Live</button>
+  </div>
+</div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
+    authDomain: "voxbridge-studio.firebaseapp.com",
+    databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
+    projectId: "voxbridge-studio",
+    storageBucket: "voxbridge-studio.firebasestorage.app",
+    messagingSenderId: "310852389364",
+    appId: "1:310852389364:web:189abe2beaaede337791a1"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth(), db = firebase.database();
+
+  let mode = 'login', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
+  let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
+
+  function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 4000); }
+
+  auth.onAuthStateChanged(async u => {
+    if (u) {
+      const k = u.email.split('@')[0].toLowerCase();
+      const s = await db.ref('users/' + k).once('value');
+      if (s.exists()) {
+        me = s.val(); me.following = me.following || [];
+        document.getElementById('authGate').classList.add('hidden');
+        startSync();
+      } else auth.signOut();
+    } else document.getElementById('authGate').classList.remove('hidden');
+  });
+
+  function setAuth(m) {
+    mode = m;
+    document.getElementById('tabLogin').style.background = m === 'login' ? 'var(--accent)' : 'var(--bg)';
+    document.getElementById('tabLogin').style.color = m === 'login' ? '#041510' : '#fff';
+    document.getElementById('tabReg').style.background = m === 'register' ? 'var(--accent)' : 'var(--bg)';
+    document.getElementById('tabReg').style.color = m === 'register' ? '#041510' : '#fff';
+    document.getElementById('regName').classList.toggle('hidden', m === 'login');
+    document.getElementById('authBtn').innerText = m === 'login' ? 'Login' : 'Register';
+  }
+
+  async function doAuth() {
+    const u = document.getElementById('uInp').value.trim().replace(/^@/, '');
+    const p = document.getElementById('pInp').value;
+    const err = document.getElementById('authErr'); err.innerText = '';
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(u)) { err.innerText = 'Username: 3-20 letters/numbers'; return; }
+    if (p.length < 6) { err.innerText = 'Password min 6 chars'; return; }
+    const k = u.toLowerCase(), email = k + '@voxbridge.app';
+    try {
+      if (mode === 'register') {
+        const ex = await db.ref('users/' + k).once('value');
+        if (ex.exists()) { err.innerText = 'Username taken!'; return; }
+        const c = await auth.createUserWithEmailAndPassword(email, p);
+        await db.ref('users/' + k).set({ uid: c.user.uid, username: u, key: k, coins: 100, diamonds: 10, following: [] });
+      } else {
+        const ex = await db.ref('users/' + k).once('value');
+        if (!ex.exists()) { err.innerText = 'User not found! Register first.'; return; }
+        await auth.signInWithEmailAndPassword(email, p);
+      }
+    } catch (e) { err.innerText = e.message; }
+  }
+
+  function logout() { auth.signOut().then(() => location.reload()); }
+
+  function startSync() {
+    db.ref('users').on('value', s => {
+      users = s.val() || {};
+      if (users[me.key]) { me = users[me.key]; me.following = me.following || []; }
+      renderProfile(); renderCreators();
+      document.getElementById('roomSel').innerHTML = '<option value="global">🌍 Global Chat</option>' +
+        Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
+    });
+    db.ref('posts').on('value', s => {
+      const o = s.val() || {};
+      posts = Object.keys(o).map(id => ({ id, ...o[id] })).reverse();
+      renderFeed(); renderProfile();
+    });
+    db.ref('orders').on('value', s => renderOrders(s.val() || {}));
+    loadChat();
+  }
+
+  function renderFeed() {
+    const f = document.getElementById('feed');
+    if (!posts.length) {
+      f.innerHTML = `<div class="slide"><div style="text-align:center;"><h3>🎬 No Videos Yet</h3><br><button class="btn" style="width:auto;padding:12px 22px;" onclick="openStudio()">+ Record Video</button></div></div>`;
+      return;
+    }
+    f.innerHTML = posts.map(p => {
+      const k = (p.authorKey || '').toLowerCase();
+      const isF = (me.following || []).includes(k);
+      let media = `<div style="padding:30px;text-align:center;"><h2>${p.text || ''}</h2></div>`;
+      if (p.mediaUrl && p.mediaType === 'video') media = `<video src="${p.mediaUrl}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
+      else if (p.mediaUrl && p.mediaType === 'image') media = `<img src="${p.mediaUrl}">`;
+      else if (p.mediaUrl && p.mediaType === 'audio') media = `<div style="text-align:center;padding:20px;"><h3>${p.text}</h3><br><audio src="${p.mediaUrl}" controls></audio></div>`;
+      return `<div class="slide">${media}
+        <div class="actions">
+          ${k !== me.key ? `<div class="act" onclick="toggleFollow('${k}')"><div class="act-circle" style="background:${isF?'var(--accent)':'var(--red)'}">${isF?'✓':'+'}</div></div>` : ''}
+          <div class="act" onclick="likePost('${p.id}',${p.likes||0})"><div class="act-circle">❤️</div>${p.likes||0}</div>
+          <div class="act" onclick="openComm('${p.id}')"><div class="act-circle">💬</div>${p.comments?Object.keys(p.comments).length:0}</div>
+          <div class="act" onclick="openGift('${k}')"><div class="act-circle" style="border-color:var(--gold);">🎁</div>Gift</div>
+        </div>
+        <div class="info"><b>@${p.author}</b><div>${p.text||''}</div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function likePost(id, c) { db.ref('posts/' + id + '/likes').set(c + 1); }
+
+  function openComm(id) {
+    activePost = id;
+    const p = posts.find(x => x.id === id);
+    const list = p && p.comments ? Object.values(p.comments) : [];
+    document.getElementById('commList').innerHTML = list.map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>@${c.user}:</b> ${c.text}</div>`).join('') || 'No comments';
+    openModal('commModal');
+  }
+  function addComm() {
+    const t = document.getElementById('cInp').value.trim(); if (!t) return;
+    document.getElementById('cInp').value = '';
+    db.ref('posts/' + activePost + '/comments').push({ user: me.username, text: t });
+    closeModal('commModal');
+  }
+
+  async function openStudio() {
+    openModal('studioModal');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: 480 }, audio: true });
+      const v = document.getElementById('camVid'); v.srcObject = camStream; v.muted = true; v.play();
+    } catch (e) { document.getElementById('upStat').innerText = 'Camera blocked — pick file from Gallery'; }
+  }
+  function closeStudio() {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    closeModal('studioModal');
+  }
+  function flipCam() { facing = facing === 'user' ? 'environment' : 'user'; closeStudio(); openStudio(); }
+  function toggleRec() {
+    const b = document.getElementById('shutBtn');
+    if (!rec || rec.state === 'inactive') {
+      if (!camStream) return;
+      chunks = []; rec = new MediaRecorder(camStream, { videoBitsPerSecond: 500000 });
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        selFile = new File([blob], 'cam.webm', { type: 'video/webm' });
+        const v = document.getElementById('camVid'); v.srcObject = null; v.src = URL.createObjectURL(blob); v.muted = false; v.controls = true;
+        document.getElementById('upStat').innerText = '✅ Video ready (' + (blob.size/1048576).toFixed(1) + ' MB)';
+      };
+      rec.start(); b.classList.add('rec'); document.getElementById('upStat').innerText = '🔴 Recording... Tap again to stop';
+    } else { rec.stop(); b.classList.remove('rec'); }
+  }
+  function pickFile(inp) {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 8 * 1048576) { toast('Max 8MB!'); return; }
+    selFile = f; document.getElementById('upStat').innerText = '✅ Selected: ' + f.name;
+  }
+  async function publishPost() {
+    const text = document.getElementById('capInp').value.trim();
+    if (!text && !selFile) { toast('Record video or write text!'); return; }
+    const btn = document.getElementById('pubBtn'); btn.disabled = true; btn.innerText = 'Posting...';
+    let mediaUrl = '', mediaType = '';
+    if (selFile) {
+      mediaType = selFile.type.startsWith('video') ? 'video' : 'image';
+      mediaUrl = await new Promise(r => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(selFile); });
+    }
+    await db.ref('posts').push({ author: me.username, authorKey: me.key, text, mediaUrl, mediaType, likes: 0 });
+    selFile = null; document.getElementById('capInp').value = ''; btn.disabled = false; btn.innerText = '🚀 Post Video Now';
+    closeStudio(); goTab('home');
+  }
+
+  function openGift(k) { giftTo = k; document.getElementById('gTo').innerText = '@' + k; openModal('giftModal'); }
+  async function sendGift(em, name, cost) {
+    if ((me.coins || 0) < cost) { closeModal('giftModal'); toast('Not enough coins!'); openWallet(); return; }
+    await db.ref('users/' + me.key + '/coins').set(me.coins - cost);
+    if (users[giftTo]) await db.ref('users/' + giftTo + '/diamonds').set((users[giftTo].diamonds || 0) + Math.round(cost * 0.7));
+    closeModal('giftModal'); toast(em + ' Sent ' + name + '!');
+  }
+
+  function openWallet() {
+    openModal('walletModal');
+    document.getElementById('adminBox').classList.toggle('hidden', !['mulatu', 'mengee', 'admin'].includes(me.key));
+  }
+  async function buyCoins() {
+    const coins = Number(document.getElementById('pkgSel').value);
+    const tx = document.getElementById('txInp').value.trim();
+    if (!tx) { toast('Enter Transaction ID!'); return; }
+    await db.ref('orders').push({ user: me.username, userKey: me.key, coins, tx, status: 'pending' });
+    document.getElementById('txInp').value = ''; toast('✅ Order submitted!'); closeModal('walletModal');
+  }
+  function renderOrders(o) {
+    document.getElementById('orderList').innerHTML = Object.entries(o).reverse().map(([id, x]) => `
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>
+        ${x.status === 'pending' ? `<button class="pill" style="background:var(--accent);color:#041510;" onclick="approveOrder('${id}','${x.userKey}',${x.coins})">Approve</button>` : '✅'}
+      </div>`).join('');
+  }
+  async function approveOrder(id, k, c) {
+    if (!users[k]) return;
+    await db.ref('users/' + k + '/coins').set((users[k].coins || 0) + Number(c));
+    await db.ref('orders/' + id + '/status').set('approved');
+    toast('Approved +' + c + ' Coins!');
+  }
+
+  async function searchMusic() {
+    const q = document.getElementById('searchInp').value.trim(); if (!q) return;
+    const r = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&limit=10');
+    const d = await r.json();
+    document.getElementById('musicList').innerHTML = (d.results || []).map(t => `
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b>${t.trackName}</b><br><small>${t.artistName}</small></div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill" onclick="const p=document.getElementById('mPlayer');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play();">▶️</button>
+          <button class="pill" onclick="db.ref('posts').push({author:me.username,authorKey:me.key,text:'🎵 ${t.trackName}',mediaUrl:'${t.previewUrl}',mediaType:'audio',likes:0});goTab('home');">+Post</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function claimDaily() {
+    const d = new Date().toDateString();
+    if (localStorage.getItem('vb_d') === d) { toast('Already claimed today!'); return; }
+    db.ref('users/' + me.key + '/coins').set((me.coins || 0) + 25);
+    localStorage.setItem('vb_d', d); toast('+25 Coins added!');
+  }
+
+  function renderCreators() {
+    if (!me) return;
+    document.getElementById('creatorList').innerHTML = Object.values(users).filter(u => u.key !== me.key).map(u => {
+      const isF = (me.following || []).includes(u.key);
+      return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <b>@${u.username}</b>
+        <button class="pill" style="background:${isF?'var(--card2)':'var(--red)'}" onclick="toggleFollow('${u.key}')">${isF?'Following':'+ Follow'}</button>
+      </div>`;
+    }).join('');
+  }
+  function toggleFollow(k) {
+    let f = me.following || [];
+    f = f.includes(
 
