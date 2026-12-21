@@ -1,8 +1,8 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#041510">
 <title>VoxBridge Studio</title>
@@ -162,14 +162,41 @@
   }
 
   .modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 600;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 600;
     display: none; align-items: flex-end; justify-content: center;
   }
   .modal.open { display: flex; }
   .sheet {
     width: 100%; max-width: 480px; background: var(--card); border-top-left-radius: 24px; border-top-right-radius: 24px;
-    padding: 20px; border-top: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
+    padding: 18px; border-top: 1px solid var(--border); max-height: 92vh; overflow-y: auto;
   }
+
+  /* TIKTOK STUDIO CAMERA UI */
+  .studio-cam-box {
+    position: relative; width: 100%; height: 290px; background: #000; border-radius: 18px; overflow: hidden; margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+  .studio-cam-box video { width: 100%; height: 100%; object-fit: cover; }
+  .rec-timer {
+    position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.65); color: #fff;
+    padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px;
+  }
+  .rec-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: none; }
+  .rec-dot.active { display: inline-block; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  .cam-flip-btn {
+    position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 10px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .rec-shutter-wrap {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px;
+  }
+  .rec-shutter {
+    width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff; background: var(--red);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
+  }
+  .rec-shutter.recording { border-radius: 16px; transform: scale(0.88); }
+
   .progress-bar { width: 100%; height: 8px; background: var(--bg); border-radius: 8px; overflow: hidden; margin-bottom: 10px; display: none; }
   .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: 0.2s; }
   .hidden { display: none !important; }
@@ -265,8 +292,8 @@
       <div>
         <span style="font-size:11px; color:var(--gold); display:block;">🌐 Auto-Translate All To:</span>
         <select id="myChatLang" class="inp" style="margin:0; padding:6px 8px; font-size:12px;" onchange="saveChatLang()">
-          <option value="om">Afaan Oromoo</option>
           <option value="en">English</option>
+          <option value="om">Afaan Oromoo</option>
           <option value="ar">Arabic (العربية)</option>
           <option value="am">Amharic (አማርኛ)</option>
           <option value="fr">French (Français)</option>
@@ -324,7 +351,7 @@
 <div class="bottom-nav">
   <div class="nav-btn active" id="navHome" onclick="switchMainTab('home')"><span style="font-size:20px;">🏠</span>Home</div>
   <div class="nav-btn" id="navDiscover" onclick="switchMainTab('discover')"><span style="font-size:20px;">🔍</span>Discover</div>
-  <div class="nav-btn" onclick="openModal('createModal')"><div class="create-plus">+</div></div>
+  <div class="nav-btn" onclick="openCreateStudio()"><div class="create-plus">+</div></div>
   <div class="nav-btn" id="navInbox" onclick="switchMainTab('inbox')">
     <span style="font-size:20px;">💬</span>Inbox
     <span id="navBadge" class="badge-dot hidden">0</span>
@@ -332,27 +359,43 @@
   <div class="nav-btn" id="navProfile" onclick="switchMainTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
 </div>
 
-<!-- CREATE POST MODAL -->
+<!-- TIKTOK STUDIO CAMERA & UPLOAD MODAL -->
 <div class="modal" id="createModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3>🎬 Create Video / Post</h3>
-      <button onclick="closeModal('createModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>🎬 VoxBridge Studio</h3>
+      <button onclick="closeCreateStudio()" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-    <textarea id="postCaption" class="inp" rows="2" placeholder="Write a caption... (#VoxBridge #Music)"></textarea>
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <label class="icon-pill" style="flex:1; justify-content:center; padding:12px;">
-        🎥 Record Camera Video
-        <input type="file" id="camVideoInput" accept="video/*" capture="environment" class="hidden" onchange="previewUpload(this)">
-      </label>
-      <label class="icon-pill" style="flex:1; justify-content:center; padding:12px;">
-        📁 Upload Media (Max 25MB)
+
+    <div class="sub-tabs">
+      <button class="stab active" id="stabCam" onclick="switchStudioMode('camera')">🎥 Record Camera</button>
+      <button class="stab" id="stabGallery" onclick="switchStudioMode('gallery')">📁 Upload Gallery</button>
+    </div>
+
+    <!-- IN-APP TIKTOK CAMERA RECORDER -->
+    <div id="studioCameraPane">
+      <div class="studio-cam-box">
+        <video id="studioCamPreview" autoplay playsinline></video>
+        <div class="rec-timer"><span class="rec-dot" id="recDot"></span><span id="recTimerText">00:00</span></div>
+        <button class="cam-flip-btn" onclick="flipStudioCamera()">🔄 Flip</button>
+        <div class="rec-shutter-wrap">
+          <button class="rec-shutter" id="recShutterBtn" onclick="toggleStudioRecording()" title="Start / Stop Recording"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY FILE UPLOADER -->
+    <div id="studioGalleryPane" class="hidden">
+      <label class="icon-pill" style="width:100%; justify-content:center; padding:18px; margin-bottom:10px; border-style:dashed;">
+        📁 Tap to Select Video, Photo or Audio (Max 25MB)
         <input type="file" id="galleryFileInput" accept="video/*,image/*,audio/*" class="hidden" onchange="previewUpload(this)">
       </label>
     </div>
-    <div id="uploadStatus" style="font-size:12px; color:var(--accent); margin-bottom:8px;"></div>
+
+    <textarea id="postCaption" class="inp" rows="2" placeholder="Write a caption... (#VoxBridge #Viral)"></textarea>
+    <div id="uploadStatus" style="font-size:12px; color:var(--accent); margin-bottom:8px; font-weight:700;"></div>
     <div class="progress-bar" id="uploadProgBar"><div class="progress-fill" id="uploadProgFill"></div></div>
-    <button class="btn-primary" onclick="publishReel()" id="pubBtn">🚀 Publish to Cloud</button>
+    <button class="btn-primary" onclick="publishReel()" id="pubBtn">🚀 Post Video Now</button>
   </div>
 </div>
 
@@ -426,7 +469,7 @@
       </div>
     </div>
     <div class="card">
-      <b>🔑 Change Firebase Password (Min 6 chars)</b>
+      <b>🔑 Change Password (Min 6 chars)</b>
       <input type="password" id="newPassInp" class="inp" style="margin-top:8px;" placeholder="Enter new strong password">
       <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="updateFirebasePassword()">Update Password</button>
     </div>
@@ -475,6 +518,14 @@
   var isBroadcaster = false;
   var rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
+  // IN-APP CAMERA RECORDER STATE
+  var studioStream = null;
+  var studioRecorder = null;
+  var recordedChunks = [];
+  var recTimerInterval = null;
+  var recSeconds = 0;
+  var facingMode = 'user';
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
   }
@@ -504,8 +555,8 @@
   window.addEventListener('offline', () => showError("No internet connection! Check your network."));
 
   auth.onAuthStateChanged(async (fbUser) => {
-    const savedLang = localStorage.getItem('vb_chat_lang');
-    if (savedLang) document.getElementById('myChatLang').value = savedLang;
+    const savedLang = localStorage.getItem('vb_chat_lang') || 'en';
+    document.getElementById('myChatLang').value = savedLang;
 
     if (fbUser) {
       const uKey = fbUser.email.split('@')[0].toLowerCase();
@@ -521,7 +572,7 @@
           await auth.signOut();
         }
       } catch (err) {
-        showError("Firebase Database Error: " + err.message);
+        showError("Database Error: " + err.message);
       }
     } else {
       document.getElementById('authGate').classList.remove('hidden');
@@ -591,12 +642,10 @@
         errEl.innerText = "User not found! Please register first.";
       } else if (err.code === 'auth/email-already-in-use') {
         errEl.innerText = "Username already exists! Please login.";
-      } else if (err.code === 'auth/operation-not-allowed') {
-        errEl.innerText = "Enable Email/Password in Firebase Authentication console first!";
       } else if (err.code === 'auth/network-request-failed') {
-        errEl.innerText = "Network error: Unable to reach Firebase servers.";
+        errEl.innerText = "Network error: Unable to reach servers.";
       } else {
-        errEl.innerText = "Firebase Error: " + err.message;
+        errEl.innerText = "Auth Error: " + err.message;
       }
     } finally {
       btn.disabled = false;
@@ -665,8 +714,8 @@
         <div class="reel-slide">
           <div class="reel-text-bg">
             <h2>🎬 No Videos Yet</h2>
-            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to upload your first video!</p>
-            <button class="btn-primary" style="width:auto; padding:12px 24px;" onclick="openModal('createModal')">+ Create Video</button>
+            <p style="color:var(--muted); margin:10px 0 18px;">Tap the <b>+</b> button below to record or upload your first video!</p>
+            <button class="btn-primary" style="width:auto; padding:12px 24px;" onclick="openCreateStudio()">+ Record Video</button>
           </div>
         </div>`;
       return;
@@ -776,6 +825,112 @@
     else { navigator.clipboard.writeText(shareText); alert("Link copied!"); }
   }
 
+  // TIKTOK IN-APP CAMERA STUDIO FUNCTIONS
+  async function openCreateStudio() {
+    openModal('createModal');
+    switchStudioMode('camera');
+  }
+
+  async function switchStudioMode(mode) {
+    document.getElementById('stabCam').classList.toggle('active', mode === 'camera');
+    document.getElementById('stabGallery').classList.toggle('active', mode === 'gallery');
+    document.getElementById('studioCameraPane').classList.toggle('hidden', mode !== 'camera');
+    document.getElementById('studioGalleryPane').classList.toggle('hidden', mode !== 'gallery');
+
+    if (mode === 'camera') {
+      await startStudioCamera();
+    } else {
+      stopStudioCamera();
+    }
+  }
+
+  async function startStudioCamera() {
+    stopStudioCamera();
+    try {
+      studioStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facingMode },
+        audio: true
+      });
+      const vid = document.getElementById('studioCamPreview');
+      vid.srcObject = studioStream;
+      vid.muted = true;
+      vid.controls = false;
+      vid.play();
+    } catch (err) {
+      document.getElementById('uploadStatus').innerText = "Camera blocked or unavailable — use Gallery tab to upload.";
+    }
+  }
+
+  function stopStudioCamera() {
+    clearInterval(recTimerInterval);
+    if (studioRecorder && studioRecorder.state !== 'inactive') {
+      studioRecorder.stop();
+    }
+    if (studioStream) {
+      studioStream.getTracks().forEach(t => t.stop());
+      studioStream = null;
+    }
+  }
+
+  async function flipStudioCamera() {
+    facingMode = facingMode === 'user' ? 'environment' : 'user';
+    await startStudioCamera();
+  }
+
+  function toggleStudioRecording() {
+    const shutter = document.getElementById('recShutterBtn');
+    const dot = document.getElementById('recDot');
+    const timerEl = document.getElementById('recTimerText');
+
+    if (!studioRecorder || studioRecorder.state === 'inactive') {
+      if (!studioStream) { showError("Camera not ready! Allow camera permission first."); return; }
+      recordedChunks = [];
+      selectedFile = null;
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+      studioRecorder = new MediaRecorder(studioStream, { mimeType: mime });
+
+      studioRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      studioRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        selectedFile = new File([blob], `voxbridge_cam_${Date.now()}.webm`, { type: 'video/webm' });
+        const previewUrl = URL.createObjectURL(blob);
+        const vid = document.getElementById('studioCamPreview');
+        vid.srcObject = null;
+        vid.src = previewUrl;
+        vid.muted = false;
+        vid.controls = true;
+        vid.play();
+        document.getElementById('uploadStatus').innerText = `✅ Video Recorded (${(blob.size / (1024*1024)).toFixed(1)} MB) - Ready to Post!`;
+      };
+
+      studioRecorder.start();
+      shutter.classList.add('recording');
+      dot.classList.add('active');
+      recSeconds = 0;
+      timerEl.innerText = "00:00";
+      document.getElementById('uploadStatus').innerText = "🔴 Recording... Tap button again to stop.";
+      recTimerInterval = setInterval(() => {
+        recSeconds++;
+        const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+        const s = String(recSeconds % 60).padStart(2, '0');
+        timerEl.innerText = `${m}:${s}`;
+      }, 1000);
+    } else {
+      studioRecorder.stop();
+      shutter.classList.remove('recording');
+      dot.classList.remove('active');
+      clearInterval(recTimerInterval);
+    }
+  }
+
+  function closeCreateStudio() {
+    stopStudioCamera();
+    closeModal('createModal');
+  }
+
   function previewUpload(inp) {
     const file = inp.files[0];
     if (!file) return;
@@ -785,12 +940,12 @@
       return;
     }
     selectedFile = file;
-    document.getElementById('uploadStatus').innerText = `Ready: ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+    document.getElementById('uploadStatus').innerText = `✅ Selected: ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
   }
 
   async function publishReel() {
     const text = document.getElementById('postCaption').value.trim();
-    if (!text && !selectedFile) { showError("Write a caption or select a video/photo!"); return; }
+    if (!text && !selectedFile) { showError("Record a video, select a file, or write a caption!"); return; }
 
     const btn = document.getElementById('pubBtn');
     const progBar = document.getElementById('uploadProgBar');
@@ -830,13 +985,13 @@
       document.getElementById('uploadStatus').innerText = '';
       progBar.style.display = 'none';
       progFill.style.width = '0%';
-      closeModal('createModal');
+      closeCreateStudio();
       switchMainTab('home');
     } catch (err) {
       showError("Storage Upload Failed: " + err.message);
     } finally {
       btn.disabled = false;
-      btn.innerText = "🚀 Publish to Cloud";
+      btn.innerText = "🚀 Post Video Now";
     }
   }
 
@@ -1230,7 +1385,7 @@
     try {
       await auth.currentUser.updatePassword(np);
       document.getElementById('newPassInp').value = '';
-      alert("Firebase Password updated securely!");
+      alert("Password updated securely!");
     } catch (e) { showError("Password update failed: " + e.message); }
   }
 
@@ -1295,3 +1450,4 @@
 </script>
 </body>
 </html>
+
