@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,11 +60,11 @@
   .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; color: var(--accent); }
   .pill {
     background: var(--card2); border: 1px solid var(--border); padding: 6px 10px;
-    border-radius: 20px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text);
+    border-radius: 20px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text);
   }
   .live-badge { background: var(--red); color: #fff; border: none; }
 
-  /* HOME SUB-TABS (FEED | MUSIC SEARCH | HOME CHAT) */
+  /* HOME SUB-TABS */
   .home-tabs {
     display: flex; gap: 6px; padding: 10px 14px 4px; position: sticky; top: 53px; z-index: 90; background: var(--bg);
   }
@@ -130,27 +129,35 @@
 
   /* MUSIC CARD */
   .music-item {
-    display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border);
     border-radius: 16px; padding: 10px;
   }
-  .music-cover { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+  .music-cover { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
 
-  /* CHAT BOX ON HOME (WITH TRANSLATE BUTTON) */
+  /* CHAT BOX ON HOME (WITH LANGUAGE SELECTOR & TRANSLATE) */
   .home-chat-wrap { padding: 10px 14px; }
+  .chat-controls {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); padding: 8px 10px; border-radius: 14px; margin-bottom: 8px;
+  }
+  .chat-select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; outline: none;
+  }
   .chat-stream {
     background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-    padding: 12px; height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+    padding: 12px; height: 48vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
   }
   .chat-msg {
     background: var(--card2); padding: 10px 12px; border-radius: 14px; max-width: 86%; align-self: flex-start;
   }
   .chat-msg.me { background: #134e3d; border: 1px solid var(--accent); align-self: flex-end; }
   .trans-btn {
-    margin-top: 6px; background: rgba(6, 33, 25, 0.7); border: 1px solid var(--border); color: var(--gold);
-    padding: 3px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 6px; background: rgba(6, 33, 25, 0.8); border: 1px solid var(--border); color: var(--gold);
+    padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
   .trans-result {
-    margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--border); font-size: 12px; color: #a7f3d0; font-style: italic;
+    margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); font-size: 12px; color: #a7f3d0;
   }
 
   /* PROFILE VIEW */
@@ -191,7 +198,7 @@
 </head>
 <body>
 
-<!-- 1. LOGIN & REGISTER GATE FIRST -->
+<!-- 1. LOGIN & REGISTER GATE -->
 <div id="authGate">
   <div class="auth-box">
     <div class="auth-logo">🐎</div>
@@ -223,7 +230,7 @@
 
 <!-- HOME VIEW -->
 <div id="viewHome">
-  <!-- HOME SUB-NAVIGATION: FEED | MUSIC SEARCH | CHAT -->
+  <!-- HOME SUB-TABS -->
   <div class="home-tabs">
     <button class="htab active" id="htabFeed" onclick="switchHomeSub('feed')">🏠 Feed</button>
     <button class="htab" id="htabMusic" onclick="switchHomeSub('music')">🎵 Music Search</button>
@@ -265,28 +272,42 @@
     </div>
     <div class="feed" id="musicResults">
       <div style="text-align:center; padding:30px; color:var(--muted);">
-        Search any song or artist name above to stream & share music! 🎧
+        Search any song or artist above to play & post music! 🎧
       </div>
     </div>
   </div>
 
-  <!-- SUB-VIEW 3: HOME CHAT (WITH TRANSLATE INSIDE CHAT ONLY) -->
+  <!-- SUB-VIEW 3: HOME CHAT (WITH LANGUAGE SELECTOR & TRANSLATION INSIDE CHAT ONLY) -->
   <div id="subChat" class="hidden home-chat-wrap">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span style="font-weight:800; font-size:14px;" id="chatRoomTitle">🌍 Community Live Chat</span>
-      <select id="chatTargetSelect" class="pill" onchange="switchChatTarget()" style="max-width:160px;">
-        <option value="global">🌍 Public Room</option>
-      </select>
+    <div class="chat-controls">
+      <div>
+        <span style="font-size:11px; color:var(--muted); display:block;">Chat Room:</span>
+        <select id="chatTargetSelect" class="chat-select" onchange="switchChatTarget()">
+          <option value="global">🌍 Community Chat</option>
+        </select>
+      </div>
+      <div>
+        <span style="font-size:11px; color:var(--gold); display:block;">🌐 Translate Chat To:</span>
+        <select id="chatLangSelect" class="chat-select">
+          <option value="om">Afaan Oromoo</option>
+          <option value="en">English</option>
+          <option value="am">Amharic (አማርኛ)</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="fr">French (Français)</option>
+        </select>
+      </div>
     </div>
+
     <div class="chat-stream" id="homeChatBox"></div>
+
     <div style="display:flex; gap:8px;">
-      <input type="text" id="homeChatInput" class="inp" style="margin:0;" placeholder="Write a message..." onkeydown="if(event.key==='Enter') sendHomeChat()">
+      <input type="text" id="homeChatInput" class="inp" style="margin:0;" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendHomeChat()">
       <button class="btn-primary" style="width:auto; padding:0 18px;" onclick="sendHomeChat()">Send</button>
     </div>
   </div>
 </div>
 
-<!-- FRIENDS VIEW -->
+<!-- FRIENDS & CREATORS VIEW -->
 <div id="viewFriends" class="hidden" style="padding:14px;">
   <h3 style="margin-bottom:12px;">👥 Creators & Friends</h3>
   <div id="friendsList" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -316,7 +337,8 @@
       <div><div class="stat-num" id="statPosts">0</div><div style="font-size:11px; color:var(--muted);">Posts</div></div>
     </div>
 
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="act-btn" onclick="openChatWithUser('global')">💬 Open Chat</button>
       <button class="act-btn" onclick="openModal('editProfileModal')">🖼️ Photo & Bio</button>
       <button class="act-btn" onclick="openModal('coinModal')">🪙 Buy Coins</button>
     </div>
@@ -326,10 +348,30 @@
   <div class="feed" id="myPostsContainer"></div>
 </div>
 
+<!-- PUBLIC CREATOR PROFILE MODAL (WITH CHAT BUTTON) -->
+<div class="modal" id="userProfileModal">
+  <div class="modal-sheet" style="text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="font-weight:800; color:var(--accent);">Creator Profile</span>
+      <button onclick="closeModal('userProfileModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
+    </div>
+    <div class="avatar-wrap" style="margin:6px auto;">
+      <div id="pubProfAvatar" class="avatar avatar-lg">🐎</div>
+      <div id="pubProfPlus" class="red-plus lg">+</div>
+    </div>
+    <h3 id="pubProfHandle" style="margin-top:8px;">@Creator</h3>
+    <p id="pubProfBio" style="font-size:13px; color:var(--muted); margin:6px 0 14px;">VoxBridge Creator</p>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-primary" id="pubProfChatBtn">💬 Start Chat</button>
+      <button class="act-btn" id="pubProfFollowBtn" style="padding:12px;">+ Follow</button>
+    </div>
+  </div>
+</div>
+
 <!-- BOTTOM NAV -->
 <div class="bottom-nav">
   <div class="nav-item active" id="navHome" onclick="switchTab('home')"><span style="font-size:20px;">🏠</span>Home</div>
-  <div class="nav-item" id="navFriends" onclick="switchTab('friends')"><span style="font-size:20px;">👥</span>Friend</div>
+  <div class="nav-item" id="navFriends" onclick="switchTab('friends')"><span style="font-size:20px;">👥</span>Friends</div>
   <div class="nav-item" onclick="openModal('createModal')"><div class="nav-plus">+</div></div>
   <div class="nav-item" id="navProfile" onclick="switchTab('profile')"><span style="font-size:20px;">👤</span>Profile</div>
 </div>
@@ -341,7 +383,7 @@
       <h3>➕ Create New Post</h3>
       <button onclick="closeModal('createModal')" style="background:none;border:none;color:var(--text);font-size:20px;">✕</button>
     </div>
-    <textarea id="postText" class="inp" rows="3" placeholder="What's on your mind? (#Music #Oromo #VoxBridge)"></textarea>
+    <textarea id="postText" class="inp" rows="3" placeholder="What's on your mind? (#Music #Trending #VoxBridge)"></textarea>
     <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">📸 Select Photo, 🎥 Video or 🎵 Audio from device:</label>
     <input type="file" id="postFile" accept="image/*,video/*,audio/*" class="inp">
     <button class="btn-primary" onclick="publishPost()" id="pubBtn">🚀 Publish Post</button>
@@ -492,10 +534,9 @@
     document.getElementById('statFollowers').innerText = followersCount;
     document.getElementById('statPosts').innerText = myPosts.length;
 
-    // Populate Chat Target Dropdown
     const sel = document.getElementById('chatTargetSelect');
     const prev = sel.value;
-    sel.innerHTML = `<option value="global">🌍 Public Room</option>` +
+    sel.innerHTML = `<option value="global">🌍 Community Chat</option>` +
       Object.values(allUsers).filter(u => u.key !== currentUser.key)
         .map(u => `<option value="${u.key}">💬 @${u.username}</option>`).join('');
     if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
@@ -504,6 +545,28 @@
     renderFeed();
     renderFriends();
     renderMyPosts(myPosts);
+  }
+
+  /* OPEN PUBLIC USER PROFILE MODAL (WITH CHAT BUTTON) */
+  function openUserProfile(targetKey) {
+    if (!targetKey || targetKey === currentUser.key) {
+      switchTab('profile');
+      return;
+    }
+    const u = allUsers[targetKey] || { username: targetKey, key: targetKey, bio: 'VoxBridge Creator 🐎💚', avatar: '' };
+    const isF = (currentUser.following || []).includes(targetKey);
+    document.getElementById('pubProfHandle').innerText = '@' + u.username;
+    document.getElementById('pubProfBio').innerText = u.bio || 'VoxBridge Creator 🐎💚';
+    document.getElementById('pubProfAvatar').innerHTML = u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🐎';
+    const plusEl = document.getElementById('pubProfPlus');
+    plusEl.className = 'red-plus lg ' + (isF ? 'followed' : '');
+    plusEl.innerText = isF ? '✓' : '+';
+    plusEl.onclick = () => { toggleFollow(targetKey); closeModal('userProfileModal'); };
+
+    document.getElementById('pubProfFollowBtn').innerText = isF ? '✓ Following' : '+ Follow';
+    document.getElementById('pubProfFollowBtn').onclick = () => { toggleFollow(targetKey); closeModal('userProfileModal'); };
+    document.getElementById('pubProfChatBtn').onclick = () => { closeModal('userProfileModal'); openChatWithUser(targetKey); };
+    openModal('userProfileModal');
   }
 
   /* HOME SUB-TABS */
@@ -515,7 +578,7 @@
     if (sub === 'chat') { document.getElementById('subChat').classList.remove('hidden'); document.getElementById('htabChat').classList.add('active'); loadHomeChat(); }
   }
 
-  /* REAL ONLINE MUSIC SEARCH (iTunes API) */
+  /* REAL ONLINE MUSIC SEARCH */
   async function searchOnlineMusic() {
     const q = document.getElementById('musicQuery').value.trim();
     if (!q) return;
@@ -567,10 +630,9 @@
     syncAll();
   }
 
-  /* HOME CHAT + IN-CHAT TRANSLATOR ONLY */
+  /* HOME CHAT + LANGUAGE SELECTOR & TRANSLATION INSIDE CHAT ONLY */
   function switchChatTarget() {
     chatTarget = document.getElementById('chatTargetSelect').value;
-    document.getElementById('chatRoomTitle').innerText = chatTarget === 'global' ? '🌍 Community Live Chat' : '💬 Chat with @' + chatTarget;
     loadHomeChat();
   }
 
@@ -591,11 +653,12 @@
       }
       box.innerHTML = entries.map(([id, m]) => {
         const isMe = m.from === currentUser.key;
+        const safeText = (m.text || '').replace(/`/g, "'").replace(/</g, "&lt;");
         return `
           <div class="chat-msg ${isMe ? 'me' : ''}">
-            <div style="font-size:11px; font-weight:800; color:var(--gold); margin-bottom:3px;">@${m.senderName || m.from}</div>
-            <div style="font-size:14px;">${m.text}</div>
-            <button class="trans-btn" onclick="translateChatMsg('${id}', \`${m.text.replace(/`/g, '')}\`)">🌐 Translate (Afaan Hiiki)</button>
+            <div style="font-size:11px; font-weight:800; color:var(--gold); margin-bottom:3px; cursor:pointer;" onclick="openUserProfile('${m.from}')">@${m.senderName || m.from}</div>
+            <div style="font-size:14px;">${safeText}</div>
+            <button class="trans-btn" onclick="translateChatMsg('${id}', \`${safeText}\`)">🌐 Translate</button>
             <div id="tr_${id}" class="trans-result hidden"></div>
           </div>
         `;
@@ -618,17 +681,16 @@
 
   async function translateChatMsg(id, text) {
     const out = document.getElementById('tr_' + id);
+    const targetLang = document.getElementById('chatLangSelect').value;
+    const langLabel = document.getElementById('chatLangSelect').selectedOptions[0].text;
     out.classList.remove('hidden');
-    out.innerText = "Translating...";
+    out.innerText = `Translating to ${langLabel}...`;
     try {
-      // Auto-detect: translate English <-> Afaan Oromoo (om)
-      const isEnglish = /^[A-Za-z0-9\s.,!?'"-]+$/.test(text);
-      const targetLang = isEnglish ? 'om' : 'en';
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
       const res = await fetch(url);
       const data = await res.json();
       const translated = data[0].map(x => x[0]).join('');
-      out.innerText = `🌐 (${targetLang.toUpperCase()}): ${translated}`;
+      out.innerText = `🌐 [${langLabel}]: ${translated}`;
     } catch (e) {
       out.innerText = "Translation unavailable offline.";
     }
@@ -638,8 +700,14 @@
     switchTab('home');
     switchHomeSub('chat');
     chatTarget = targetKey;
-    document.getElementById('chatTargetSelect').value = targetKey;
-    document.getElementById('chatRoomTitle').innerText = '💬 Chat with @' + targetKey;
+    const sel = document.getElementById('chatTargetSelect');
+    if (![...sel.options].some(o => o.value === targetKey)) {
+      const opt = document.createElement('option');
+      opt.value = targetKey;
+      opt.text = '💬 @' + targetKey;
+      sel.appendChild(opt);
+    }
+    sel.value = targetKey;
     loadHomeChat();
   }
 
@@ -652,11 +720,11 @@
       const av = u.avatar ? `<img src="${u.avatar}" class="avatar">` : `<div class="avatar">🐎</div>`;
       return `
         <div class="leader-item">
-          <div class="avatar-wrap" onclick="toggleFollow('${u.key}')">
-            ${av}
-            <div class="red-plus ${isF ? 'followed' : ''}">${isF ? '✓' : '+'}</div>
+          <div class="avatar-wrap">
+            <div onclick="openUserProfile('${u.key}')">${av}</div>
+            <div class="red-plus ${isF ? 'followed' : ''}" onclick="toggleFollow('${u.key}')">${isF ? '✓' : '+'}</div>
           </div>
-          <div style="font-size:11px; font-weight:700; margin-top:4px; overflow:hidden; text-overflow:ellipsis;">@${u.username}</div>
+          <div onclick="openUserProfile('${u.key}')" style="font-size:11px; font-weight:700; margin-top:4px; overflow:hidden; text-overflow:ellipsis;">@${u.username}</div>
         </div>
       `;
     }).join('');
@@ -692,11 +760,11 @@
         <div class="post-card">
           <div class="post-head">
             <div class="post-user">
-              <div class="avatar-wrap" onclick="toggleFollow('${aKey}')">
-                ${avHtml}
-                <div class="red-plus ${isF ? 'followed' : ''}" title="Follow">${isF ? '✓' : '+'}</div>
+              <div class="avatar-wrap">
+                <div onclick="openUserProfile('${aKey}')">${avHtml}</div>
+                <div class="red-plus ${isF ? 'followed' : ''}" onclick="toggleFollow('${aKey}')" title="Follow">${isF ? '✓' : '+'}</div>
               </div>
-              <div>
+              <div onclick="openUserProfile('${aKey}')" style="cursor:pointer;">
                 <div style="font-weight:800; font-size:14px;">@${p.author || 'Creator'}</div>
                 <div style="font-size:11px; color:var(--muted);">${p.time || 'Now'}</div>
               </div>
@@ -737,11 +805,11 @@
       return `
         <div class="post-card" style="display:flex; align-items:center; justify-content:space-between;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <div class="avatar-wrap" onclick="toggleFollow('${u.key}')">
-              ${av}
-              <div class="red-plus ${isF ? 'followed' : ''}">${isF ? '✓' : '+'}</div>
+            <div class="avatar-wrap">
+              <div onclick="openUserProfile('${u.key}')">${av}</div>
+              <div class="red-plus ${isF ? 'followed' : ''}" onclick="toggleFollow('${u.key}')">${isF ? '✓' : '+'}</div>
             </div>
-            <div>
+            <div onclick="openUserProfile('${u.key}')" style="cursor:pointer;">
               <b>@${u.username}</b>
               <div style="font-size:12px; color:var(--muted);">${u.bio || ''}</div>
             </div>
@@ -880,3 +948,4 @@
 </script>
 </body>
 </html>
+
