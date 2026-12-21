@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -11,17 +10,19 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
   :root { --bg:#041510; --card:#0b2e23; --card2:#114233; --accent:#10b981; --gold:#fbbf24; --red:#ef4444; --text:#f0fdf4; --muted:#94a3b8; --border:rgba(16,185,129,0.28); }
-  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
   body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
   .hidden { display:none !important; }
-  .inp { width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:10px; font-size:14px; outline:none; }
-  .btn { width:100%; padding:13px; border-radius:12px; border:none; background:var(--accent); color:#041510; font-weight:800; font-size:15px; cursor:pointer; }
+  .inp { width:100%; padding:13px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:10px; font-size:15px; outline:none; }
+  .inp:focus { border-color:var(--accent); }
+  .btn { width:100%; padding:14px; border-radius:12px; border:none; background:var(--accent); color:#041510; font-weight:800; font-size:15px; cursor:pointer; touch-action:manipulation; }
+  .btn:active { transform:scale(0.98); }
   .btn:disabled { opacity:0.6; }
   .pill { background:var(--card2); border:1px solid var(--border); color:#fff; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
-  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--red); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--accent); color:#041510; padding:10px 18px; border-radius:12px; font-size:13px; font-weight:800; display:none; text-align:center; max-width:90%; box-shadow:0 4px 15px rgba(0,0,0,0.5); }
   #authGate { position:fixed; inset:0; background:#03110d; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:24px; text-align:center; }
+  .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:24px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.6); }
   .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:12px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent); }
   #feed { height:calc(100vh - 60px); overflow-y:scroll; scroll-snap-type:y mandatory; }
   .slide { position:relative; height:calc(100vh - 60px); width:100%; scroll-snap-align:start; background:#020b08; display:flex; align-items:center; justify-content:center; }
@@ -49,65 +50,70 @@
 <body>
 <div id="toast"></div>
 
+<!-- AUTH SCREEN -->
 <div id="authGate">
   <div class="auth-box">
-    <div style="font-size:44px;">🐎</div>
+    <div style="font-size:46px;">🐎</div>
     <h2 style="color:var(--accent); margin:6px 0;">VoxBridge Studio</h2>
-    <div style="display:flex; gap:6px; margin:12px 0;">
-      <button type="button" class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
-      <button type="button" class="btn" id="tabReg" style="background:var(--bg); color:#fff;" onclick="setAuth('register')">Register</button>
+    <div style="display:flex; gap:8px; margin:14px 0;">
+      <button type="button" class="btn" id="tabLogin">Login</button>
+      <button type="button" class="btn" id="tabReg" style="background:var(--bg); color:#fff; border:1px solid var(--border);">Register</button>
     </div>
-    <input type="text" id="regName" class="inp hidden" placeholder="Full Name">
-    <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
-    <input type="password" id="pInp" class="inp" placeholder="Password (min 4 chars)">
-    <button type="button" class="btn" id="authBtn" onclick="doAuth()">Login</button>
-    <p id="authErr" style="color:var(--red); font-size:12px; margin-top:10px; font-weight:700;"></p>
+    <input type="text" id="regName" class="inp hidden" placeholder="Maqaa Guutuu (Full Name)">
+    <input type="text" id="uInp" class="inp" placeholder="Username (fkn. mulatu)" autocomplete="off">
+    <input type="password" id="pInp" class="inp" placeholder="Password (yoo xiqqaate 4)" autocomplete="off">
+    <button type="button" class="btn" id="authBtn">Login</button>
+    <p id="authErr" style="color:var(--red); font-size:13px; margin-top:10px; font-weight:700; min-height:18px;"></p>
   </div>
 </div>
 
+<!-- HOME FEED -->
 <div id="vHome">
   <div class="top-bar">
-    <button class="pill" style="background:var(--red);" onclick="openModal('liveModal')">🔴 Live</button>
+    <button type="button" class="pill" style="background:var(--red);" onclick="openModal('liveModal')">🔴 Live</button>
     <span style="font-weight:800;">For You</span>
-    <button class="pill" onclick="goTab('discover')">🔍</button>
+    <button type="button" class="pill" onclick="goTab('discover')">🔍</button>
   </div>
   <div id="feed"></div>
 </div>
 
+<!-- DISCOVER PAGE -->
 <div id="vDiscover" class="page hidden">
   <div style="display:flex; gap:6px; margin-bottom:12px;">
     <input id="searchInp" class="inp" style="margin:0;" placeholder="Search songs...">
-    <button class="btn" style="width:auto; padding:0 16px;" onclick="searchMusic()">Search</button>
+    <button type="button" class="btn" style="width:auto; padding:0 16px;" onclick="searchMusic()">Search</button>
   </div>
   <audio id="mPlayer" controls class="hidden" style="width:100%; margin-bottom:10px;"></audio>
   <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
     <span>🎁 Daily Bonus (+25 Coins)</span>
-    <button class="pill" style="background:var(--accent); color:#041510;" onclick="claimDaily()">Claim</button>
+    <button type="button" class="pill" style="background:var(--accent); color:#041510;" onclick="claimDaily()">Claim</button>
   </div>
   <div id="musicList"></div>
   <h4 style="margin:10px 0;">👥 Creators</h4>
   <div id="creatorList"></div>
 </div>
 
+<!-- INBOX / CHAT PAGE -->
 <div id="vInbox" class="page hidden">
   <div class="card" style="display:flex; gap:8px; justify-content:space-between;">
     <select id="roomSel" class="inp" style="margin:0; padding:6px;" onchange="loadChat()"><option value="global">🌍 Global Chat</option></select>
     <select id="langSel" class="inp" style="margin:0; padding:6px;" onchange="loadChat()">
-      <option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option><option value="ar">Arabic</option>
+      <option value="om">Afaan Oromoo</option><option value="en">English</option><option value="am">Amharic</option><option value="ar">Arabic</option>
     </select>
   </div>
   <div id="chatBox" class="card" style="height:55vh; overflow-y:auto;"></div>
   <div style="display:flex; gap:6px;">
-    <input id="msgInp" class="inp" style="margin:0;" placeholder="Type message...">
-    <button class="btn" style="width:auto; padding:0 16px;" onclick="sendChat()">Send</button>
+    <input id="msgInp" class="inp" style="margin:0;" placeholder="Ergaa barreessi...">
+    <button type="button" class="btn" style="width:auto; padding:0 16px;" onclick="sendChat()">Send</button>
   </div>
 </div>
 
+<!-- PROFILE PAGE -->
 <div id="vProfile" class="page hidden">
   <div class="card" style="text-align:center;">
     <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-      <button class="pill" style="color:var(--gold);" onclick="openWallet()">🪙 <span id="pCoins">100</span> Buy</button>
-      <button class="pill" style="background:var(--red);" onclick="logout()">Logout</button>
+      <button type="button" class="pill" style="color:var(--gold);" onclick="openWallet()">🪙 <span id="pCoins">100</span> Buy</button>
+      <button type="button" class="pill" style="background:var(--red);" onclick="logout()">Logout</button>
     </div>
     <div style="font-size:46px;">🐎</div>
     <h3 id="pName">@User</h3>
@@ -120,6 +126,7 @@
   <div id="myPosts"></div>
 </div>
 
+<!-- BOTTOM NAV -->
 <div class="nav">
   <div class="nbtn active" id="nHome" onclick="goTab('home')">🏠<br>Home</div>
   <div class="nbtn" id="nDiscover" onclick="goTab('discover')">🔍<br>Discover</div>
@@ -133,12 +140,12 @@
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
       <h3>🎬 Record / Upload Video</h3>
-      <button onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+      <button type="button" onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
     <div class="cam-box">
       <video id="camVid" autoplay playsinline></video>
-      <button class="pill" style="position:absolute; top:10px; right:10px;" onclick="flipCam()">🔄 Flip</button>
-      <button class="shutter" id="shutBtn" onclick="toggleRec()"></button>
+      <button type="button" class="pill" style="position:absolute; top:10px; right:10px;" onclick="flipCam()">🔄 Flip</button>
+      <button type="button" class="shutter" id="shutBtn" onclick="toggleRec()"></button>
     </div>
     <label class="pill" style="width:100%; display:block; text-align:center; padding:10px; margin-bottom:8px;">
       📁 Or Pick Video/Photo from Gallery (Max 8MB)
@@ -146,7 +153,7 @@
     </label>
     <input id="capInp" class="inp" placeholder="Write caption...">
     <div id="upStat" style="font-size:12px; color:var(--accent); margin-bottom:8px;"></div>
-    <button class="btn" id="pubBtn" onclick="publishPost()">🚀 Post Video Now</button>
+    <button type="button" class="btn" id="pubBtn" onclick="publishPost()">🚀 Post Video Now</button>
   </div>
 </div>
 
@@ -155,7 +162,7 @@
   <div class="sheet">
     <div style="display:flex; justify-content:space-between;">
       <h3>🎁 Send Gift to <span id="gTo">@User</span></h3>
-      <button onclick="closeModal('giftModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+      <button type="button" onclick="closeModal('giftModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
     <div class="gift-grid">
       <div class="gitem" onclick="sendGift('🌹','Rose',5)">🌹<br><b>Rose</b><br><small style="color:var(--gold);">5 Coins</small></div>
@@ -173,12 +180,12 @@
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
       <h3>🪙 Buy Coins</h3>
-      <button onclick="closeModal('walletModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+      <button type="button" onclick="closeModal('walletModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
     <div class="card" style="font-size:12px;">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
     <select id="pkgSel" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option><option value="1500">1500 Coins - 500 ETB</option></select>
     <input id="txInp" class="inp" placeholder="Enter Transaction ID...">
-    <button class="btn" onclick="buyCoins()">✅ Submit Order</button>
+    <button type="button" class="btn" onclick="buyCoins()">✅ Submit Order</button>
     <div id="adminBox" class="hidden" style="margin-top:12px;"><h4>👑 Admin Orders</h4><div id="orderList"></div></div>
   </div>
 </div>
@@ -186,18 +193,18 @@
 <!-- COMMENTS MODAL -->
 <div class="modal" id="commModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between;"><h3>💬 Comments</h3><button onclick="closeModal('commModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
+    <div style="display:flex; justify-content:space-between;"><h3>💬 Comments</h3><button type="button" onclick="closeModal('commModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
     <div id="commList" style="max-height:40vh; overflow-y:auto; margin:10px 0;"></div>
-    <div style="display:flex; gap:6px;"><input id="cInp" class="inp" style="margin:0;" placeholder="Comment..."><button class="btn" style="width:auto; padding:0 14px;" onclick="addComm()">Post</button></div>
+    <div style="display:flex; gap:6px;"><input id="cInp" class="inp" style="margin:0;" placeholder="Comment..."><button type="button" class="btn" style="width:auto; padding:0 14px;" onclick="addComm()">Post</button></div>
   </div>
 </div>
 
 <!-- LIVE MODAL -->
 <div class="modal" id="liveModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between;"><h3>🔴 Live Stream</h3><button onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
+    <div style="display:flex; justify-content:space-between;"><h3>🔴 Live Stream</h3><button type="button" onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
     <video id="liveVid" autoplay playsinline muted style="width:100%; height:220px; background:#000; border-radius:14px; margin:10px 0;"></video>
-    <button class="btn" style="background:var(--red); color:#fff;" onclick="startLive()">🎥 Start Camera Live</button>
+    <button type="button" class="btn" style="background:var(--red); color:#fff;" onclick="startLive()">🎥 Start Camera Live</button>
   </div>
 </div>
 
@@ -214,50 +221,59 @@
 
   let auth = null, db = null;
   try {
-    firebase.initializeApp(firebaseConfig);
-    auth = firebase.auth();
-    db = firebase.database();
-  } catch (e) {
-    console.error("Firebase init error:", e);
-  }
+    if (typeof firebase !== 'undefined') {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.database();
+    }
+  } catch (e) {}
 
   let mode = 'login', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
   let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
 
-  function toast(m) {
+  function toast(m, isErr = false) {
     const t = document.getElementById('toast');
+    t.style.background = isErr ? 'var(--red)' : 'var(--accent)';
+    t.style.color = isErr ? '#fff' : '#041510';
     t.innerText = m;
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 4500);
+    setTimeout(() => t.style.display = 'none', 4000);
+  }
+
+  function safeGet(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
   }
 
   function enterApp(userObj) {
     me = userObj;
     me.following = me.following || [];
-    localStorage.setItem('vb_saved_user', JSON.stringify(me));
+    safeSet('vb_saved_user', me);
     document.getElementById('authGate').classList.add('hidden');
+    toast('Baga nagaan dhufte, @' + me.username + '!');
     startSync();
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const cached = localStorage.getItem('vb_saved_user');
-    if (cached) {
-      try {
-        const u = JSON.parse(cached);
-        if (u && u.key) enterApp(u);
-      } catch (e) {}
-    }
-  });
-
   function setAuth(m) {
     mode = m;
-    document.getElementById('tabLogin').style.background = m === 'login' ? 'var(--accent)' : 'var(--bg)';
-    document.getElementById('tabLogin').style.color = m === 'login' ? '#041510' : '#fff';
-    document.getElementById('tabReg').style.background = m === 'register' ? 'var(--accent)' : 'var(--bg)';
-    document.getElementById('tabReg').style.color = m === 'register' ? '#041510' : '#fff';
+    const tL = document.getElementById('tabLogin');
+    const tR = document.getElementById('tabReg');
+    tL.style.background = m === 'login' ? 'var(--accent)' : 'var(--bg)';
+    tL.style.color = m === 'login' ? '#041510' : '#fff';
+    tR.style.background = m === 'register' ? 'var(--accent)' : 'var(--bg)';
+    tR.style.color = m === 'register' ? '#041510' : '#fff';
     document.getElementById('regName').classList.toggle('hidden', m === 'login');
     document.getElementById('authBtn').innerText = m === 'login' ? 'Login' : 'Register';
     document.getElementById('authErr').innerText = '';
+  }
+
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+    ]);
   }
 
   async function doAuth() {
@@ -270,7 +286,7 @@
 
     const cleanU = rawU.replace(/[^a-zA-Z0-9_]/g, '');
     if (cleanU.length < 3) {
-      err.innerText = 'Username yoo xiqqaate qubee 3 ta\'uu qaba!';
+      err.innerText = 'Maqaan (Username) yoo xiqqaate qubee 3 ta\'uu qaba!';
       return;
     }
     if (p.length < 4) {
@@ -280,24 +296,27 @@
 
     const k = cleanU.toLowerCase();
     const email = k + '@voxbridge.app';
-    const fbPass = p.length < 6 ? p + '00' : p; // Firebase Auth min 6 chars
+    const fbPass = p.length < 6 ? p + '00' : p;
     btn.disabled = true;
-    btn.innerText = 'Connecting...';
+    btn.innerText = 'Seenaa jira...';
 
-    // Local storage backup for offline/permission issues
-    let localUsers = {};
-    try { localUsers = JSON.parse(localStorage.getItem('vb_all_users') || '{}'); } catch(e) {}
+    let localUsers = safeGet('vb_all_users', {});
 
     try {
       if (mode === 'register') {
-        if (auth) {
-          try { await auth.createUserWithEmailAndPassword(email, fbPass); } catch (e) {
-            if (e.code === 'auth/email-already-in-use') {
-              err.innerText = 'Username "' + cleanU + '" duraan galmaa\'eera! Login tuqi.';
-              btn.disabled = false; btn.innerText = 'Register'; return;
-            }
-          }
+        let existsInDb = false;
+        if (db) {
+          try {
+            const snap = await withTimeout(db.ref('users/' + k).once('value'), 3000);
+            if (snap.exists()) existsInDb = true;
+          } catch (e) {}
         }
+
+        if (existsInDb) {
+          err.innerText = 'Username "' + cleanU + '" duraan galmaa\'eera! Login tuqi.';
+          btn.disabled = false; btn.innerText = 'Register'; return;
+        }
+
         const newUser = {
           username: cleanU,
           key: k,
@@ -307,45 +326,61 @@
           diamonds: 10,
           following: []
         };
+
         localUsers[k] = newUser;
-        localStorage.setItem('vb_all_users', JSON.stringify(localUsers));
-        if (db) {
-          try { await db.ref('users/' + k).set(newUser); } catch(dbErr) { console.warn(dbErr); }
-        }
+        safeSet('vb_all_users', localUsers);
+
+        // Background Firebase save so it never blocks entry
+        if (auth) auth.createUserWithEmailAndPassword(email, fbPass).catch(() => {});
+        if (db) db.ref('users/' + k).set(newUser).catch(() => {});
+
         enterApp(newUser);
       } else {
-        if (auth) {
-          try { await auth.signInWithEmailAndPassword(email, fbPass); } catch (e) {}
-        }
         let foundUser = null;
         if (db) {
           try {
-            const snap = await db.ref('users/' + k).once('value');
+            const snap = await withTimeout(db.ref('users/' + k).once('value'), 3500);
             if (snap.exists()) foundUser = snap.val();
-          } catch (dbErr) { console.warn(dbErr); }
+          } catch (e) {}
         }
+
         if (!foundUser && localUsers[k]) foundUser = localUsers[k];
 
         if (!foundUser) {
-          err.innerText = 'Akkaawuntiin "' + cleanU + '" hin argamne! Jalqaba Register godhi.';
+          err.innerText = 'Akkaawuntiin "' + cleanU + '" hin argamne! Jalqaba Register tuqii galmaa\'i.';
           btn.disabled = false; btn.innerText = 'Login'; return;
         }
+
         if (foundUser.pass && foundUser.pass !== p) {
           err.innerText = 'Password dogoggora! Irra deebi\'ii yaali.';
           btn.disabled = false; btn.innerText = 'Login'; return;
         }
+
+        if (auth) auth.signInWithEmailAndPassword(email, fbPass).catch(() => {});
         enterApp(foundUser);
       }
     } catch (e) {
-      err.innerText = 'Rakkoo: ' + e.message;
+      err.innerText = 'Dogoggora: ' + e.message;
     } finally {
       btn.disabled = false;
       btn.innerText = mode === 'login' ? 'Login' : 'Register';
     }
   }
 
+  // Bind buttons reliably
+  document.getElementById('tabLogin').addEventListener('click', () => setAuth('login'));
+  document.getElementById('tabReg').addEventListener('click', () => setAuth('register'));
+  document.getElementById('authBtn').addEventListener('click', doAuth);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const cached = safeGet('vb_saved_user', null);
+    if (cached && cached.key) {
+      enterApp(cached);
+    }
+  });
+
   function logout() {
-    localStorage.removeItem('vb_saved_user');
+    try { localStorage.removeItem('vb_saved_user'); } catch(e) {}
     if (auth) auth.signOut().catch(() => {});
     location.reload();
   }
@@ -360,13 +395,13 @@
       if (users[me.key]) {
         me = users[me.key];
         me.following = me.following || [];
-        localStorage.setItem('vb_saved_user', JSON.stringify(me));
+        safeSet('vb_saved_user', me);
       }
       renderProfile();
       renderCreators();
       document.getElementById('roomSel').innerHTML = '<option value="global">🌍 Global Chat</option>' +
         Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
-    }, e => console.warn('Sync warning:', e.message));
+    });
 
     db.ref('posts').on('value', s => {
       const o = s.val() || {};
@@ -382,7 +417,7 @@
   function renderFeed() {
     const f = document.getElementById('feed');
     if (!posts.length) {
-      f.innerHTML = `<div class="slide"><div style="text-align:center;"><h3>🎬 No Videos Yet</h3><br><button class="btn" style="width:auto;padding:12px 22px;" onclick="openStudio()">+ Record Video</button></div></div>`;
+      f.innerHTML = `<div class="slide"><div style="text-align:center;"><h3>🎬 Viidiyoon Hin Jiru</h3><br><button type="button" class="btn" style="width:auto;padding:12px 22px;" onclick="openStudio()">+ Viidiyoo Waraabi</button></div></div>`;
       return;
     }
     f.innerHTML = posts.map(p => {
@@ -410,7 +445,7 @@
     activePost = id;
     const p = posts.find(x => x.id === id);
     const list = p && p.comments ? Object.values(p.comments) : [];
-    document.getElementById('commList').innerHTML = list.map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>@${c.user}:</b> ${c.text}</div>`).join('') || 'No comments';
+    document.getElementById('commList').innerHTML = list.map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>@${c.user}:</b> ${c.text}</div>`).join('') || 'Yaadni hin jiru';
     openModal('commModal');
   }
   function addComm() {
@@ -425,7 +460,7 @@
     try {
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: 480 }, audio: true });
       const v = document.getElementById('camVid'); v.srcObject = camStream; v.muted = true; v.play();
-    } catch (e) { document.getElementById('upStat').innerText = 'Camera blocked — pick file from Gallery'; }
+    } catch (e) { document.getElementById('upStat').innerText = 'Camera hin banamne — Gallery irraa filadhu'; }
   }
   function closeStudio() {
     if (camStream) camStream.getTracks().forEach(t => t.stop());
@@ -442,20 +477,20 @@
         const blob = new Blob(chunks, { type: 'video/webm' });
         selFile = new File([blob], 'cam.webm', { type: 'video/webm' });
         const v = document.getElementById('camVid'); v.srcObject = null; v.src = URL.createObjectURL(blob); v.muted = false; v.controls = true;
-        document.getElementById('upStat').innerText = '✅ Video ready (' + (blob.size/1048576).toFixed(1) + ' MB)';
+        document.getElementById('upStat').innerText = '✅ Video qophaa\'eera (' + (blob.size/1048576).toFixed(1) + ' MB)';
       };
-      rec.start(); b.classList.add('rec'); document.getElementById('upStat').innerText = '🔴 Recording... Tap again to stop';
+      rec.start(); b.classList.add('rec'); document.getElementById('upStat').innerText = '🔴 Waraabaa jira... Dhaabuuf irra deebi\'ii tuqi';
     } else { rec.stop(); b.classList.remove('rec'); }
   }
   function pickFile(inp) {
     const f = inp.files[0]; if (!f) return;
-    if (f.size > 8 * 1048576) { toast('Max 8MB!'); return; }
-    selFile = f; document.getElementById('upStat').innerText = '✅ Selected: ' + f.name;
+    if (f.size > 8 * 1048576) { toast('Max 8MB qofa!', true); return; }
+    selFile = f; document.getElementById('upStat').innerText = '✅ Filatameera: ' + f.name;
   }
   async function publishPost() {
     const text = document.getElementById('capInp').value.trim();
-    if (!text && !selFile) { toast('Record video or write text!'); return; }
-    const btn = document.getElementById('pubBtn'); btn.disabled = true; btn.innerText = 'Posting...';
+    if (!text && !selFile) { toast('Viidiyoo waraabi ykn barreeffama barreessi!', true); return; }
+    const btn = document.getElementById('pubBtn'); btn.disabled = true; btn.innerText = 'Maxxansaa jira...';
     let mediaUrl = '', mediaType = '';
     if (selFile) {
       mediaType = selFile.type.startsWith('video') ? 'video' : 'image';
@@ -469,16 +504,19 @@
     }
     selFile = null; document.getElementById('capInp').value = ''; btn.disabled = false; btn.innerText = '🚀 Post Video Now';
     closeStudio(); goTab('home');
+    toast('✅ Maxxanfameera!');
   }
 
   function openGift(k) { giftTo = k; document.getElementById('gTo').innerText = '@' + k; openModal('giftModal'); }
   async function sendGift(em, name, cost) {
-    if ((me.coins || 0) < cost) { closeModal('giftModal'); toast('Not enough coins!'); openWallet(); return; }
+    if ((me.coins || 0) < cost) { closeModal('giftModal'); toast('Saantimni (Coins) si hin gahu!', true); openWallet(); return; }
+    me.coins = me.coins - cost;
+    renderProfile();
     if (db) {
-      await db.ref('users/' + me.key + '/coins').set(me.coins - cost);
-      if (users[giftTo]) await db.ref('users/' + giftTo + '/diamonds').set((users[giftTo].diamonds || 0) + Math.round(cost * 0.7));
+      db.ref('users/' + me.key + '/coins').set(me.coins).catch(()=>{});
+      if (users[giftTo]) db.ref('users/' + giftTo + '/diamonds').set((users[giftTo].diamonds || 0) + Math.round(cost * 0.7)).catch(()=>{});
     }
-    closeModal('giftModal'); toast(em + ' Sent ' + name + '!');
+    closeModal('giftModal'); toast(em + ' Kennaa ' + name + ' ergiteetta!');
   }
 
   function openWallet() {
@@ -488,15 +526,15 @@
   async function buyCoins() {
     const coins = Number(document.getElementById('pkgSel').value);
     const tx = document.getElementById('txInp').value.trim();
-    if (!tx) { toast('Enter Transaction ID!'); return; }
-    if (db) await db.ref('orders').push({ user: me.username, userKey: me.key, coins, tx, status: 'pending' });
-    document.getElementById('txInp').value = ''; toast('✅ Order submitted!'); closeModal('walletModal');
+    if (!tx) { toast('Transaction ID galchi!', true); return; }
+    if (db) db.ref('orders').push({ user: me.username, userKey: me.key, coins, tx, status: 'pending' }).catch(()=>{});
+    document.getElementById('txInp').value = ''; toast('✅ Ajajni ergameera!'); closeModal('walletModal');
   }
   function renderOrders(o) {
     document.getElementById('orderList').innerHTML = Object.entries(o).reverse().map(([id, x]) => `
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
         <div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>
-        ${x.status === 'pending' ? `<button class="pill" style="background:var(--accent);color:#041510;" onclick="approveOrder('${id}','${x.userKey}',${x.coins})">Approve</button>` : '✅'}
+        ${x.status === 'pending' ? `<button type="button" class="pill" style="background:var(--accent);color:#041510;" onclick="approveOrder('${id}','${x.userKey}',${x.coins})">Approve</button>` : '✅'}
       </div>`).join('');
   }
   async function approveOrder(id, k, c) {
@@ -514,19 +552,20 @@
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
         <div><b>${t.trackName}</b><br><small>${t.artistName}</small></div>
         <div style="display:flex;gap:6px;">
-          <button class="pill" onclick="const p=document.getElementById('mPlayer');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play();">▶️</button>
-          <button class="pill" onclick="if(db)db.ref('posts').push({author:me.username,authorKey:me.key,text:'🎵 ${t.trackName}',mediaUrl:'${t.previewUrl}',mediaType:'audio',likes:0});goTab('home');">+Post</button>
+          <button type="button" class="pill" onclick="const p=document.getElementById('mPlayer');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play();">▶️</button>
+          <button type="button" class="pill" onclick="if(db)db.ref('posts').push({author:me.username,authorKey:me.key,text:'🎵 ${t.trackName}',mediaUrl:'${t.previewUrl}',mediaType:'audio',likes:0});goTab('home');">+Post</button>
         </div>
       </div>`).join('');
   }
 
   function claimDaily() {
     const d = new Date().toDateString();
-    if (localStorage.getItem('vb_d') === d) { toast('Already claimed today!'); return; }
+    if (localStorage.getItem('vb_d') === d) { toast('Har\'a fudhatteetta!', true); return; }
     me.coins = (me.coins || 0) + 25;
-    if (db) db.ref('users/' + me.key + '/coins').set(me.coins);
+    if (db) db.ref('users/' + me.key + '/coins').set(me.coins).catch(()=>{});
     renderProfile();
-    localStorage.setItem('vb_d', d); toast('+25 Coins added!');
+    try { localStorage.setItem('vb_d', d); } catch(e){}
+    toast('+25 Coins siif dabalamaniiru!');
   }
 
   function renderCreators() {
@@ -535,14 +574,16 @@
       const isF = (me.following || []).includes(u.key);
       return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;">
         <b>@${u.username}</b>
-        <button class="pill" style="background:${isF?'var(--card2)':'var(--red)'}" onclick="toggleFollow('${u.key}')">${isF?'Following':'+ Follow'}</button>
+        <button type="button" class="pill" style="background:${isF?'var(--card2)':'var(--red)'}" onclick="toggleFollow('${u.key}')">${isF?'Following':'+ Follow'}</button>
       </div>`;
     }).join('');
   }
   function toggleFollow(k) {
     let f = me.following || [];
     f = f.includes(k) ? f.filter(x => x !== k) : [...f, k];
-    if (db) db.ref('users/' + me.key + '/following').set(f);
+    me.following = f;
+    renderProfile();
+    if (db) db.ref('users/' + me.key + '/following').set(f).catch(()=>{});
   }
 
   function loadChat() {
@@ -576,8 +617,10 @@
   }
 
   async function startLive() {
-    liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-    document.getElementById('liveVid').srcObject = liveStream;
+    try {
+      liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      document.getElementById('liveVid').srcObject = liveStream;
+    } catch(e) { toast('Camera hin banamne!', true); }
   }
   function stopLive() {
     if (liveStream) liveStream.getTracks().forEach(t => t.stop());
@@ -592,7 +635,7 @@
     document.getElementById('stFing').innerText = (me.following || []).length;
     document.getElementById('stFers').innerText = Object.values(users).filter(u => (u.following || []).includes(me.key)).length;
     document.getElementById('myPosts').innerHTML = posts.filter(p => p.authorKey === me.key).map(p => `
-      <div class="card" style="display:flex;justify-content:space-between;"><span>${p.text||'Post'}</span><button class="pill" style="background:var(--red);" onclick="if(db)db.ref('posts/${p.id}').remove()">Delete</button></div>`).join('');
+      <div class="card" style="display:flex;justify-content:space-between;"><span>${p.text||'Post'}</span><button type="button" class="pill" style="background:var(--red);" onclick="if(db)db.ref('posts/${p.id}').remove()">Delete</button></div>`).join('');
   }
 
   function goTab(t) {
@@ -608,3 +651,4 @@
 </script>
 </body>
 </html>
+
