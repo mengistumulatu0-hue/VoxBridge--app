@@ -9,7 +9,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <style>
   :root {
     --bg: #041510;
@@ -171,7 +170,6 @@
     padding: 18px; border-top: 1px solid var(--border); max-height: 92vh; overflow-y: auto;
   }
 
-  /* TIKTOK STUDIO CAMERA UI */
   .studio-cam-box {
     position: relative; width: 100%; height: 290px; background: #000; border-radius: 18px; overflow: hidden; margin-bottom: 10px;
     border: 1px solid var(--border);
@@ -387,7 +385,7 @@
     <!-- GALLERY FILE UPLOADER -->
     <div id="studioGalleryPane" class="hidden">
       <label class="icon-pill" style="width:100%; justify-content:center; padding:18px; margin-bottom:10px; border-style:dashed;">
-        📁 Tap to Select Video, Photo or Audio (Max 25MB)
+        📁 Tap to Select Video, Photo or Audio (Max 8MB)
         <input type="file" id="galleryFileInput" accept="video/*,image/*,audio/*" class="hidden" onchange="previewUpload(this)">
       </label>
     </div>
@@ -543,7 +541,6 @@
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
   const db = firebase.database();
-  const storage = firebase.storage();
 
   function showError(msg) {
     const t = document.getElementById('globalToast');
@@ -848,7 +845,7 @@
     stopStudioCamera();
     try {
       studioStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: facingMode },
+        video: { facingMode: facingMode, width: { ideal: 480 }, height: { ideal: 720 } },
         audio: true
       });
       const vid = document.getElementById('studioCamPreview');
@@ -857,7 +854,7 @@
       vid.controls = false;
       vid.play();
     } catch (err) {
-      document.getElementById('uploadStatus').innerText = "Camera blocked or unavailable — use Gallery tab to upload.";
+      document.getElementById('uploadStatus').innerText = "Camera unavailable — use Upload Gallery tab.";
     }
   }
 
@@ -887,7 +884,7 @@
       recordedChunks = [];
       selectedFile = null;
       const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
-      studioRecorder = new MediaRecorder(studioStream, { mimeType: mime });
+      studioRecorder = new MediaRecorder(studioStream, { mimeType: mime, videoBitsPerSecond: 600000 });
 
       studioRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) recordedChunks.push(e.data);
@@ -917,6 +914,7 @@
         const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
         const s = String(recSeconds % 60).padStart(2, '0');
         timerEl.innerText = `${m}:${s}`;
+        if (recSeconds >= 30) toggleStudioRecording();
       }, 1000);
     } else {
       studioRecorder.stop();
@@ -934,13 +932,27 @@
   function previewUpload(inp) {
     const file = inp.files[0];
     if (!file) return;
-    if (file.size > 25 * 1024 * 1024) {
-      showError("File too large! Maximum allowed size is 25MB.");
+    if (file.size > 8 * 1024 * 1024) {
+      showError("File too large! Keep video/file under 8MB for free database upload.");
       inp.value = '';
       return;
     }
     selectedFile = file;
     document.getElementById('uploadStatus').innerText = `✅ Selected: ${file.name} (${(file.size / (1024*1024)).toFixed(1)} MB)`;
+  }
+
+  function fileToBase64(file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onprogress = (e) => {
+        if (e.lengthComputable && onProgress) {
+          onProgress(Math.round((e.loaded / e.total) * 70));
+        }
+      };
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Failed to read file"));
+      reader.readAsDataURL(file);
+    });
   }
 
   async function publishReel() {
@@ -951,28 +963,23 @@
     const progBar = document.getElementById('uploadProgBar');
     const progFill = document.getElementById('uploadProgFill');
     btn.disabled = true;
-    btn.innerText = "Uploading...";
+    btn.innerText = "Publishing...";
 
     let mediaUrl = '', mediaType = '';
     try {
       if (selectedFile) {
+        if (selectedFile.size > 8.5 * 1024 * 1024) {
+          throw new Error("Video is over 8.5MB! Record a shorter clip (10-20s) or pick a smaller file.");
+        }
         mediaType = selectedFile.type.startsWith('video') ? 'video' : (selectedFile.type.startsWith('audio') ? 'audio' : 'image');
         progBar.style.display = 'block';
-        const filePath = `posts/${currentUser.key}/${Date.now()}_${selectedFile.name}`;
-        const storageRef = storage.ref(filePath);
-        const uploadTask = storageRef.put(selectedFile);
-
-        mediaUrl = await new Promise((resolve, reject) => {
-          uploadTask.on('state_changed',
-            (snap) => {
-              const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-              progFill.style.width = pct + '%';
-              document.getElementById('uploadStatus').innerText = `Uploading: ${pct}%`;
-            },
-            (err) => reject(err),
-            async () => resolve(await uploadTask.snapshot.ref.getDownloadURL())
-          );
+        document.getElementById('uploadStatus').innerText = "Preparing media...";
+        mediaUrl = await fileToBase64(selectedFile, (pct) => {
+          progFill.style.width = pct + '%';
+          document.getElementById('uploadStatus').innerText = `Processing: ${pct}%`;
         });
+        progFill.style.width = '85%';
+        document.getElementById('uploadStatus').innerText = "Saving to feed...";
       }
 
       await db.ref('posts').push({
@@ -980,6 +987,7 @@
         text, mediaUrl, mediaType, likes: 0, createdAt: Date.now()
       });
 
+      progFill.style.width = '100%';
       selectedFile = null;
       document.getElementById('postCaption').value = '';
       document.getElementById('uploadStatus').innerText = '';
@@ -988,7 +996,7 @@
       closeCreateStudio();
       switchMainTab('home');
     } catch (err) {
-      showError("Storage Upload Failed: " + err.message);
+      showError("Post Failed: " + err.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "🚀 Post Video Now";
@@ -1366,10 +1374,24 @@
     try {
       if (bio) await db.ref(`users/${currentUser.key}/bio`).set(bio);
       if (file) {
-        const ref = storage.ref(`avatars/${currentUser.key}_${Date.now()}`);
-        await ref.put(file);
-        const url = await ref.getDownloadURL();
-        await db.ref(`users/${currentUser.key}/avatar`).set(url);
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const max = 220;
+              const scale = Math.min(max / img.width, max / img.height, 1);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.75));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        await db.ref(`users/${currentUser.key}/avatar`).set(dataUrl);
       }
       closeModal('editProfileModal');
     } catch (e) { showError("Profile update error: " + e.message); }
