@@ -1,148 +1,310 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
 <title>M•Chat</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#09090b;color:#fff;height:100vh;overflow:hidden}
+:root{--red:#fe2c55;--cyan:#25f4ee;--gold:#fbbf24;--green:#10b981;--card:#121212;--card2:#1f1f23;--muted:#a1a1aa;--border:rgba(255,255,255,0.14)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;height:100vh;overflow:hidden}
 .hidden{display:none!important}
-.inp{width:100%;padding:13px;border-radius:12px;border:1px solid #27272a;background:#18181b;color:#fff;margin-bottom:10px;font-size:15px}
-.btn{width:100%;padding:14px;border-radius:12px;border:none;background:#fe2c55;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
-.pill{background:#1f1f23;border:1px solid #3f3f46;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
-.card{background:#121212;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:10px}
-#auth{position:fixed;inset:0;background:#09090b;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
-.box{width:100%;max-width:360px;background:#121212;border:1px solid #27272a;border-radius:22px;padding:24px;text-align:center}
-#feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory}
-.slide{position:relative;height:calc(100vh - 58px);scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center}
+.inp{width:100%;padding:13px;border-radius:12px;border:1px solid var(--border);background:#18181b;color:#fff;margin-bottom:10px;font-size:15px;outline:none}
+.btn{width:100%;padding:14px;border-radius:12px;border:none;background:var(--red);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.pill{background:var(--card2);border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--red);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
+#auth{position:fixed;inset:0;background:#09090b;z-index:900;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px;text-align:center}
+.top-bar{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.85),transparent)}
+.ftabs{display:flex;gap:16px;align-items:center}
+.ftab{font-size:16px;font-weight:700;color:rgba(255,255,255,0.65);cursor:pointer;padding-bottom:4px}
+.ftab.active{color:#fff;font-weight:900;border-bottom:3px solid #fff}
+#feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{position:relative;height:calc(100vh - 58px);scroll-snap-align:start;scroll-snap-stop:always;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .slide video,.slide img{width:100%;height:100%;object-fit:cover}
-.acts{position:absolute;right:12px;bottom:30px;display:flex;flex-direction:column;gap:16px;text-align:center;z-index:10}
-.info{position:absolute;left:14px;right:70px;bottom:24px;z-index:10;text-shadow:0 1px 4px #000}
-.page{height:calc(100vh - 58px);overflow-y:auto;padding:14px}
-.nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid #27272a;display:flex;align-items:center;justify-content:space-around;z-index:50}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:80;display:none;align-items:flex-end}
+.slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);pointer-events:none}
+.actions{position:absolute;right:10px;bottom:22px;display:flex;flex-direction:column;gap:15px;align-items:center;z-index:20}
+.av-wrap{position:relative;width:48px;height:48px;margin-bottom:6px}
+.av-ring{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:2px;overflow:hidden}
+.av-in{width:100%;height:100%;border-radius:50%;background:#18181b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;object-fit:cover}
+.fol-btn{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #000;cursor:pointer}
+.fol-btn.on{background:#27272a;color:var(--green);font-size:11px}
+.act{text-align:center;font-size:12px;font-weight:700;cursor:pointer;text-shadow:0 1px 4px #000}
+.act-ic{font-size:29px;line-height:1;margin-bottom:2px}
+.info{position:absolute;left:14px;right:76px;bottom:18px;z-index:20;text-shadow:0 1px 6px #000}
+.boost-b{background:linear-gradient(90deg,#fbbf24,#fe2c55);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:10px}
+.page{height:calc(100vh - 58px);overflow-y:auto;padding:14px;background:#09090b}
+.tk-av{width:84px;height:84px;border-radius:50%;background:#18181b;border:2px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;cursor:pointer}
+.tk-av img{width:100%;height:100%;object-fit:cover}
+.tiktok-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:12px -14px 0}
+.tgrid-item{position:relative;aspect-ratio:3/4;background:#18181b;overflow:hidden}
+.tgrid-item video,.tgrid-item img{width:100%;height:100%;object-fit:cover}
+.nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:150}
+.nbtn{text-align:center;font-size:10px;color:var(--muted);cursor:pointer;flex:1;position:relative}
+.nbtn.active{color:#fff;font-weight:800}
+.tik-plus{width:46px;height:30px;border-radius:8px;background:#fff;color:#000;font-size:22px;font-weight:900;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55}
+.badge{position:absolute;top:-2px;right:22%;background:var(--red);color:#fff;font-size:10px;font-weight:900;padding:1px 5px;border-radius:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:600;display:none;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
-.sheet{width:100%;background:#121212;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
+.sheet{width:100%;max-width:480px;background:#121212;border-top:1px solid var(--border);border-radius:22px 22px 0 0;padding:18px;max-height:92vh;overflow-y:auto}
+.fstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.fchip{flex:0 0 auto;padding:6px 12px;border-radius:14px;background:#1f1f23;border:1px solid var(--border);font-size:12px;font-weight:700;cursor:pointer}
+.fchip.active{background:var(--red);border-color:var(--red)}
+.fx-none{filter:none}.fx-beauty{filter:brightness(1.14) contrast(0.94) saturate(1.18)}.fx-warm{filter:sepia(0.32) saturate(1.45)}.fx-vivid{filter:saturate(1.75) contrast(1.15)}.fx-cool{filter:hue-rotate(15deg) saturate(1.25)}.fx-cyber{filter:hue-rotate(290deg) saturate(1.6)}.fx-vintage{filter:sepia(0.65)}.fx-bw{filter:grayscale(1) contrast(1.25)}
+.gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.gitem{background:#18181b;border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;cursor:pointer}
+
+#liveFull{position:fixed;inset:0;width:100vw;height:100vh;background:#000;z-index:950;display:none;flex-direction:column}
+#liveFull.open{display:flex}
+.lv-stage{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#09090b;overflow:hidden}
+.lv-stage.split #lvV{height:50%}
+.lv-stage.split #lvGuest{display:flex;height:50%;border-top:2px solid var(--gold)}
+#lvV{width:100%;height:100%;object-fit:cover;background:#09090b}
+#lvGuest{display:none;width:100%;background:linear-gradient(135deg,#18181b,#27272a);align-items:center;justify-content:center;flex-direction:column}
+.lv-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:25}
+.lv-setup{position:absolute;left:0;right:0;bottom:0;z-index:25;padding:18px;background:linear-gradient(to top,rgba(0,0,0,0.96) 72%,transparent)}
+.lv-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;text-align:center;font-size:11px;font-weight:700}
+.lv-tools div{cursor:pointer}
+.lv-card{background:rgba(35,35,40,0.92);border:1px solid var(--border);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.lv-go{width:100%;padding:15px;border-radius:28px;border:none;background:#fe2c55;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+.lv-chat{position:absolute;left:14px;right:80px;bottom:76px;max-height:185px;overflow-y:auto;z-index:25;display:flex;flex-direction:column;gap:6px}
+.lv-msg{background:rgba(0,0,0,0.6);padding:6px 10px;border-radius:12px;font-size:12px;width:fit-content}
+.lv-bar{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;z-index:25}
 </style>
 </head>
 <body>
+<div id="toast"></div>
 
 <div id="auth">
   <div class="box">
-    <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat</h2>
-    <p style="color:#10b981;font-size:12px;margin-bottom:14px">v15 Lite Working ✅</p>
+    <h2 style="color:#fbbf24;font-weight:900;margin-bottom:4px">M•Chat</h2>
+    <p style="color:#10b981;font-size:12px;margin-bottom:14px;font-weight:700">v16 Pro Complete ✅</p>
     <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button class="btn" id="bL" onclick="setM('login')">Login</button>
-      <button class="btn" id="bR" onclick="setM('reg')" style="background:#18181b">Register</button>
+      <button type="button" class="btn" id="bL" onclick="setM('login')">Login</button>
+      <button type="button" class="btn" id="bR" onclick="setM('reg')" style="background:#18181b;border:1px solid var(--border)">Register</button>
     </div>
     <input id="fn" class="inp hidden" placeholder="Full Name">
     <input id="un" class="inp" placeholder="Username">
     <input id="pw" type="password" class="inp" placeholder="Password">
-    <button class="btn" id="go" onclick="auth()">Login</button>
-    <p id="er" style="color:#fe2c55;font-size:13px;margin-top:10px"></p>
+    <button type="button" class="btn" id="go" onclick="auth()">Login</button>
+    <p id="er" style="color:#fe2c55;font-size:13px;margin-top:10px;font-weight:700"></p>
   </div>
 </div>
 
 <div id="v1">
-  <div style="position:fixed;top:12px;left:12px;right:12px;z-index:20;display:flex;justify-content:space-between">
-    <button class="pill" style="background:#fe2c55;border:none" onclick="openM('liveM')">🔴 LIVE</button>
-    <b>For You</b>
-    <button class="pill" style="color:#fbbf24" onclick="openM('walM')">🪙 <span id="c1">100</span></button>
+  <div class="top-bar">
+    <button type="button" class="pill" style="background:var(--red);border:none" onclick="openLive()">🔴 LIVE</button>
+    <div class="ftabs">
+      <span class="ftab" id="fFing" onclick="setFMode('following')">Following</span>
+      <span class="ftab active" id="fFyp" onclick="setFMode('foryou')">For You</span>
+    </div>
+    <button type="button" class="pill" style="color:var(--gold);border-color:var(--gold)" onclick="openM('walM')">🪙 <span id="c1">100</span></button>
   </div>
   <div id="feed"></div>
 </div>
 
 <div id="v2" class="page hidden">
-  <div class="card" style="display:flex;justify-content:space-between"><span>🎁 Daily Bonus</span><button class="pill" style="background:#fe2c55" onclick="bonus()">+25 Coins</button></div>
-  <div class="card" style="display:flex;justify-content:space-between"><span>🪙 Telebirr / CBE</span><button class="pill" style="background:#fbbf24;color:#000" onclick="openM('walM')">Buy Coins</button></div>
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <input id="sInp" class="inp" style="margin:0" placeholder="Search TikTok sounds & songs...">
+    <button type="button" class="btn" style="width:auto;padding:0 16px" onclick="findSong()">Search</button>
+  </div>
+  <audio id="mPlay" controls class="hidden" style="width:100%;margin-bottom:10px"></audio>
+  <div id="sList"></div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>🎁 Daily Bonus</span><button class="pill" style="background:var(--red);border:none" onclick="bonus()">+25 Coins</button></div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>🪙 Telebirr / CBE</span><button class="pill" style="background:var(--gold);color:#000;border:none" onclick="openM('walM')">Buy Coins</button></div>
+  <h4 style="margin:10px 0 8px">👥 Suggested Creators</h4>
   <div id="uList"></div>
 </div>
 
 <div id="v3" class="page hidden">
-  <div class="card" style="display:flex;gap:8px">
-    <select id="rSel" class="inp" style="margin:0" onchange="loadC()"><option value="global">🌍 Global Chat</option></select>
-    <select id="lSel" class="inp" style="margin:0" onchange="loadC()"><option value="orig">Original</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option><option value="en">English</option></select>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <button type="button" class="pill" id="inTabChat" style="flex:1;background:var(--red);border:none" onclick="setInTab('chat')">💬 Messages</button>
+    <button type="button" class="pill" id="inTabNotif" style="flex:1" onclick="setInTab('notif')">🔔 Notifications <span id="nCnt"></span></button>
   </div>
-  <div id="cBox" class="card" style="height:58vh;overflow-y:auto"></div>
-  <div style="display:flex;gap:6px"><input id="mIn" class="inp" style="margin:0" placeholder="Message..."><button class="btn" style="width:auto;padding:0 18px" onclick="sendC()">Send</button></div>
+  <div id="chatSec">
+    <div class="card" style="display:flex;gap:8px">
+      <select id="rSel" class="inp" style="margin:0;padding:8px" onchange="loadC()"><option value="global">🌍 Global Chat</option></select>
+      <select id="lSel" class="inp" style="margin:0;padding:8px" onchange="loadC()"><option value="orig">🌐 Original</option><option value="om">🇪🇹 Afaan Oromoo</option><option value="am">🇪🇹 Amharic</option><option value="en">🇺🇸 English</option></select>
+    </div>
+    <div id="cBox" class="card" style="height:52vh;overflow-y:auto"></div>
+    <div style="display:flex;gap:6px"><input id="mIn" class="inp" style="margin:0" placeholder="Message..."><button class="btn" style="width:auto;padding:0 18px" onclick="sendC()">Send</button></div>
+  </div>
+  <div id="notifSec" class="hidden"></div>
 </div>
 
 <div id="v4" class="page hidden">
   <div style="display:flex;justify-content:space-between;margin-bottom:12px">
-    <button class="pill" style="background:#fbbf24;color:#000" onclick="openM('walM')">🪙 <span id="c2">100</span></button>
-    <button class="pill hidden" id="admB" style="background:#fe2c55" onclick="openAdm()">👑 Admin</button>
-    <button class="pill" onclick="logout()">Logout</button>
+    <button class="pill" style="background:var(--gold);color:#000;border:none" onclick="openM('walM')">🪙 <span id="c2">100</span> + Buy</button>
+    <button class="pill hidden" id="admB" style="background:linear-gradient(90deg,#fbbf24,#fe2c55);color:#000;border:none" onclick="openAdm()">👑 Admin</button>
+    <button class="pill" style="background:var(--red);border:none" onclick="logout()">Logout</button>
   </div>
-  <div class="card" style="text-align:center">
-    <h2 id="pN">User</h2>
-    <p id="pH" style="color:#a1a1aa">@user</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div>
+      <h2 id="pN">User</h2>
+      <p id="pH" style="color:var(--muted);font-size:13px">@user</p>
+      <div style="display:flex;gap:16px;margin-top:8px;font-size:13px">
+        <span><b id="sFing">0</b> Following</span>
+        <span><b id="sFers">0</b> Followers</span>
+        <span><b id="sLks">0</b> Likes</span>
+      </div>
+    </div>
+    <label class="tk-av">
+      <img id="pAvImg" class="hidden">
+      <span id="pChar">M</span>
+      <input type="file" accept="image/*" class="hidden" onchange="upAv(this)">
+    </label>
   </div>
-  <div id="myP"></div>
+  <div id="myP" class="tiktok-grid"></div>
 </div>
 
 <div class="nav">
-  <div onclick="show(1)">🏠<br>Home</div>
-  <div onclick="show(2)">👥<br>Friends</div>
-  <div onclick="openM('stdM')"><span style="background:#fff;color:#000;padding:4px 14px;border-radius:8px;font-weight:900">+</span></div>
-  <div onclick="show(3)">💬<br>Inbox</div>
-  <div onclick="show(4)">👤<br>Profile</div>
+  <div class="nbtn active" id="nb1" onclick="show(1)">🏠<br>Home</div>
+  <div class="nbtn" id="nb2" onclick="show(2)">👥<br>Friends</div>
+  <div class="nbtn" onclick="openStd()"><div class="tik-plus">+</div></div>
+  <div class="nbtn" id="nb3" onclick="show(3)">💬<br>Inbox<span id="navBadge" class="badge hidden">0</span></div>
+  <div class="nbtn" id="nb4" onclick="show(4)">👤<br>Profile</div>
 </div>
 
 <div class="modal" id="stdM"><div class="sheet">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>🎬 Post Video / Photo</h3><span onclick="clsM('stdM')" style="font-size:22px">✕</span></div>
-  <input type="file" accept="video/*,image/*" class="inp" onchange="selF=this.files[0]">
-  <input id="cap" class="inp" placeholder="Caption...">
-  <button class="btn" onclick="post()">🚀 Post Now</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>🎬 Snapchat & TikTok Studio</h3><span onclick="closeStd()" style="font-size:22px;cursor:pointer">✕</span></div>
+  <div style="position:relative">
+    <video id="camV" class="fx-none" autoplay playsinline muted style="width:100%;height:250px;background:#000;border-radius:16px;object-fit:cover"></video>
+    <img id="prevImg" class="fx-none hidden" style="width:100%;height:250px;background:#000;border-radius:16px;object-fit:cover">
+    <button type="button" class="pill" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.65)" onclick="flipC()">🔄 Flip</button>
+    <div id="sndTag" class="pill hidden" style="position:absolute;top:10px;left:10px;background:var(--red);border:none">🎵 Sound</div>
+  </div>
+  <div class="fstrip">
+    <div class="fchip active" onclick="setFx('fx-none',this)">Normal</div>
+    <div class="fchip" onclick="setFx('fx-beauty',this)">✨ Beauty</div>
+    <div class="fchip" onclick="setFx('fx-warm',this)">☀️ Warm</div>
+    <div class="fchip" onclick="setFx('fx-vivid',this)">🌈 Vivid</div>
+    <div class="fchip" onclick="setFx('fx-cool',this)">❄️ Cool</div>
+    <div class="fchip" onclick="setFx('fx-cyber',this)">💜 Neon</div>
+    <div class="fchip" onclick="setFx('fx-vintage',this)">🎞️ Vintage</div>
+    <div class="fchip" onclick="setFx('fx-bw',this)">🖤 B&W</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+    <button type="button" class="pill" style="flex:1;padding:10px;background:var(--red);border:none" id="recB" onclick="recVid()">🔴 Record</button>
+    <label class="pill" style="flex:1;text-align:center;padding:10px">📁 Gallery<input type="file" accept="video/*,image/*" class="hidden" onchange="pickF(this)"></label>
+    <button type="button" class="pill" style="flex:1;padding:10px" onclick="document.getElementById('sndBox').classList.toggle('hidden')">🎵 Sound</button>
+  </div>
+  <div id="sndBox" class="card hidden">
+    <div style="display:flex;gap:6px;margin-bottom:6px"><input id="stQ" class="inp" style="margin:0;padding:8px" placeholder="Search song..."><button type="button" class="pill" style="background:var(--red)" onclick="findStSnd()">Find</button></div>
+    <div id="stRes"></div>
+  </div>
+  <input id="cap" class="inp" placeholder="Caption... #foryou #oromo">
+  <div id="stTxt" style="font-size:12px;color:var(--cyan);margin-bottom:8px"></div>
+  <button type="button" class="btn" onclick="post()">🚀 Post Now</button>
+</div></div>
+
+<div class="modal" id="commM"><div class="sheet">
+  <div style="display:flex;justify-content:space-between"><h3>💬 Comments</h3><span onclick="clsM('commM')" style="font-size:20px;cursor:pointer">✕</span></div>
+  <div id="cListBox" style="max-height:40vh;overflow-y:auto;margin:10px 0"></div>
+  <div style="display:flex;gap:6px"><input id="cIn" class="inp" style="margin:0" placeholder="Add comment..."><button type="button" class="btn" style="width:auto;padding:0 16px" onclick="addC()">Post</button></div>
+</div></div>
+
+<div class="modal" id="giftM"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>🎁 Gift to <span id="gTo">@User</span></h3><span onclick="clsM('giftM')" style="font-size:20px;cursor:pointer">✕</span></div>
+  <div class="gift-grid">
+    <div class="gitem" onclick="sendG('🌹',5)">🌹<br><b>Rose</b><br><small style="color:var(--gold)">5</small></div>
+    <div class="gitem" onclick="sendG('❤️',10)">❤️<br><b>Heart</b><br><small style="color:var(--gold)">10</small></div>
+    <div class="gitem" onclick="sendG('🐎',25)">🐎<br><b>Horse</b><br><small style="color:var(--gold)">25</small></div>
+    <div class="gitem" onclick="sendG('🦁',100)">🦁<br><b>Lion</b><br><small style="color:var(--gold)">100</small></div>
+    <div class="gitem" onclick="sendG('👑',500)">👑<br><b>Crown</b><br><small style="color:var(--gold)">500</small></div>
+    <div class="gitem" onclick="sendG('🚀',1000)">🚀<br><b>Rocket</b><br><small style="color:var(--gold)">1000</small></div>
+  </div>
 </div></div>
 
 <div class="modal" id="walM"><div class="sheet">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>🪙 Buy Coins</h3><span onclick="clsM('walM')" style="font-size:22px">✕</span></div>
-  <div class="card" style="font-size:13px">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
-  <select id="pkg" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option></select>
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🪙 Buy Coins</h3><span onclick="clsM('walM')" style="font-size:20px;cursor:pointer">✕</span></div>
+  <div class="card" style="font-size:13px;line-height:1.6">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
+  <select id="pkg" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option><option value="1500">1500 Coins - 500 ETB</option></select>
   <input id="tx" class="inp" placeholder="Transaction ID">
-  <button class="btn" onclick="buy()">Submit Order</button>
-</div></div>
-
-<div class="modal" id="liveM"><div class="sheet">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>🔴 Go LIVE + Guest</h3><span onclick="clsM('liveM')" style="font-size:22px">✕</span></div>
-  <video id="lvV" autoplay playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;object-fit:cover"></video>
-  <button class="btn" style="margin-top:10px" onclick="startLv()">Start Camera & Go LIVE</button>
+  <button type="button" class="btn" onclick="buy()">Submit Order</button>
+  <div id="admOrd" class="hidden" style="margin-top:12px"><h4>👑 Coin Orders</h4><div id="ordL"></div></div>
 </div></div>
 
 <div class="modal" id="admM"><div class="sheet">
-  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>👑 Admin Boost / Block</h3><span onclick="clsM('admM')" style="font-size:22px">✕</span></div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>👑 Admin Boost / Block</h3><span onclick="clsM('admM')" style="font-size:22px;cursor:pointer">✕</span></div>
   <div id="admL"></div>
 </div></div>
+
+<div id="liveFull">
+  <div class="lv-stage" id="lvStage">
+    <div class="lv-top">
+      <button type="button" onclick="stopLive()" style="background:rgba(0,0,0,0.5);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer">✕</button>
+      <span id="lvOnAirBadge" class="pill hidden" style="background:var(--red);border:none">🔴 LIVE</span>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="lvGuestTopBtn" class="pill hidden" style="background:var(--gold);color:#000;border:none" onclick="inviteGuest()">➕ Guest</button>
+        <button type="button" class="pill" style="background:rgba(0,0,0,0.6)" onclick="flipLive()">🔄 Flip</button>
+      </div>
+    </div>
+    <video id="lvV" class="fx-none" autoplay playsinline muted></video>
+    <div id="lvGuest">
+      <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin-bottom:8px" id="gAv">G</div>
+      <b id="gName" style="font-size:18px">@Guest Co-Host</b>
+      <span style="font-size:12px;color:var(--green);margin-top:4px">🎙️ Connected in Split-Screen LIVE</span>
+      <button type="button" class="pill" style="margin-top:10px;background:var(--red);border:none" onclick="removeGuest()">Remove Guest</button>
+    </div>
+    <div class="lv-setup" id="lvSetupPanel">
+      <div class="lv-tools">
+        <div onclick="flipLive()">🔄<br>Flip</div>
+        <div onclick="togLvBeauty()">🪄<br>Beautify</div>
+        <div onclick="cycleLvFx()">🌈<br>Effects</div>
+        <div onclick="inviteGuest()">👥<br>Add Guest</div>
+      </div>
+      <div class="lv-card">
+        <input id="lvTitleInp" style="flex:1;background:none;border:none;color:#fff;font-size:15px;font-weight:700;outline:none" placeholder="Add LIVE title...">
+      </div>
+      <button type="button" class="lv-go" onclick="startOnAir()">Go LIVE</button>
+    </div>
+    <div class="lv-chat hidden" id="lvChatBox"></div>
+    <div class="lv-bar hidden" id="lvOnAirBar">
+      <input id="lvInp" class="inp" style="margin:0;background:rgba(0,0,0,0.65);border-radius:20px;padding:10px 14px" placeholder="Say something in LIVE...">
+      <button type="button" class="pill" style="background:var(--red);border:none;padding:0 16px" onclick="sendLvMsg()">Send</button>
+      <button type="button" class="pill" style="background:rgba(0,0,0,0.65)" onclick="sendLvMsg('❤️')">❤️</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
 const ADM=["mulatu","mengee","admin","mengistumulatu0"];
-let m="login",me=null,users={},posts=[],selF=null;
+let m="login",fMode="foryou",me=null,users={},posts=[],notifs=[],lastSig="",selF=null,gTarget="",actPost="",camS=null,rec=null,chunks=[],lvS=null,lvFacing="user",lvFxIdx=0,facing="user",curFx="fx-none",selSnd=null,obs=null;
 
-function setM(x){m=x;document.getElementById("bL").style.background=x==="login"?"#fe2c55":"#18181b";document.getElementById("bR").style.background=x==="reg"?"#fe2c55":"#18181b";document.getElementById("fn").classList.toggle("hidden",x==="login");document.getElementById("go").innerText=x==="login"?"Login":"Register";}
+function msg(t){const e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>{e.style.display="none";},2800);}
+function setM(x){m=x;document.getElementById("bL").style.background=x==="login"?"var(--red)":"#18181b";document.getElementById("bR").style.background=x==="reg"?"var(--red)":"#18181b";document.getElementById("fn").classList.toggle("hidden",x==="login");document.getElementById("go").innerText=x==="login"?"Login":"Register";}
 
 async function rDB(p){try{const r=await fetch(DB+"/"+p+".json");return r.json();}catch(e){return null;}}
 async function wDB(p,d){fetch(DB+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).catch(()=>{});}
 async function pDB(p,d){const r=await fetch(DB+"/"+p+".json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});return r.json();}
 
+function pushNotif(toKey,text){
+  if(!toKey||toKey===me.key)return;
+  pDB("notifs/"+toKey,{from:me.username,text:text,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
+}
+
 function enter(u){
-  me=u;localStorage.setItem("mc_lite",JSON.stringify(u));
+  me=u;me.following=me.following||[];
+  localStorage.setItem("mc_v16",JSON.stringify(me));
   document.getElementById("auth").style.display="none";
-  draw();sync();setInterval(sync,10000);
+  drawProf();sync();setInterval(sync,9000);
 }
 
 async function auth(){
   const u=document.getElementById("un").value.trim().replace(/[^a-zA-Z0-9_]/g,"");
   const p=document.getElementById("pw").value.trim();
   const er=document.getElementById("er");
-  if(u.length<3||p.length<4){er.innerText="Min 3 user, 4 pass!";return;}
+  if(u.length<3||p.length<4){er.innerText="Username min 3, Pass min 4!";return;}
   const k=u.toLowerCase();
   if(m==="reg"){
     const ex=await rDB("users/"+k);
     if(ex&&ex.username){er.innerText="Username taken!";return;}
-    const nu={username:u,key:k,fullName:document.getElementById("fn").value||u,pass:p,coins:100};
+    const nu={username:u,key:k,fullName:document.getElementById("fn").value||u,pass:p,coins:100,avatar:"",following:[]};
     await wDB("users/"+k,nu);enter(nu);
   }else{
     const fu=await rDB("users/"+k);
@@ -152,59 +314,112 @@ async function auth(){
   }
 }
 
-try{const c=JSON.parse(localStorage.getItem("mc_lite"));if(c&&c.key)enter(c);}catch(e){}
-function logout(){localStorage.removeItem("mc_lite");location.reload();}
+try{const c=JSON.parse(localStorage.getItem("mc_v16"));if(c&&c.key)enter(c);}catch(e){}
+function logout(){localStorage.removeItem("mc_v16");location.reload();}
 
 async function sync(){
   if(!me)return;
-  const [uD,pD]=await Promise.all([rDB("users"),rDB("posts")]);
-  if(uD){users=uD;if(users[me.key])me=users[me.key];document.getElementById("rSel").innerHTML='<option value="global">🌍 Global</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>'<option value="'+x.key+'">@'+x.username+'</option>').join("");}
-  if(pD){posts=Object.keys(pD).map(id=>Object.assign({id},pD[id])).reverse().sort((a,b)=>(b.boosted?1:0)-(a.boosted?1:0));}
-  draw();
+  const [uD,pD,nD,oD]=await Promise.all([rDB("users"),rDB("posts"),rDB("notifs/"+me.key),rDB("orders")]);
+  if(uD){
+    users=uD;if(users[me.key]){me=users[me.key];me.following=me.following||[];localStorage.setItem("mc_v16",JSON.stringify(me));}
+    drawProf();drawCreators();
+    document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>'<option value="'+x.key+'">💬 @'+x.username+'</option>').join("");
+  }
+  if(pD){
+    posts=Object.keys(pD).map(id=>Object.assign({id},pD[id])).reverse().sort((a,b)=>(b.boosted?1:0)-(a.boosted?1:0));
+    drawFeed(false);drawProf();
+  }
+  if(nD){
+    notifs=Object.values(nD).reverse();
+    const b=document.getElementById("navBadge");
+    if(notifs.length){b.innerText=notifs.length;b.classList.remove("hidden");document.getElementById("nCnt").innerText="("+notifs.length+")";}
+    document.getElementById("notifSec").innerHTML=notifs.map(n=>'<div class="card"><b>@'+n.from+'</b> '+n.text+' <small style="color:var(--muted);float:right">'+n.time+'</small></div>').join("")||"<p style='color:var(--muted)'>No notifications yet</p>";
+  }
+  if(oD){
+    document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>'<div class="card" style="display:flex;justify-content:space-between"><span>@'+x.user+' ('+x.coins+') Tx:'+x.tx+'</span>'+(x.status==="pending"?'<button class="pill" style="background:var(--green);color:#000" onclick="appOrd(\''+id+'\',\''+x.userKey+'\','+x.coins+')">Approve</button>':"✅")+'</div>').join("");
+  }
 }
 
-function draw(){
-  if(!me)return;
-  document.getElementById("c1").innerText=me.coins||0;
-  document.getElementById("c2").innerText=me.coins||0;
-  document.getElementById("pN").innerText=me.fullName||me.username;
-  document.getElementById("pH").innerText="@"+me.username;
-  document.getElementById("admB").classList.toggle("hidden",ADM.indexOf(me.key)===-1);
-  const vis=posts.filter(p=>!p.blocked);
-  document.getElementById("feed").innerHTML=vis.map(p=>{
-    let med='<h2 style="padding:20px">'+(p.text||"")+'</h2>';
-    if(p.mediaUrl&&p.mediaType==="video")med='<video src="'+p.mediaUrl+'" controls loop playsinline></video>';
-    else if(p.mediaUrl&&p.mediaType==="image")med='<img src="'+p.mediaUrl+'">';
-    return '<div class="slide">'+med+'<div class="acts"><div onclick="lk(\''+p.id+'\','+(p.likes||0)+')">❤️<br>'+(p.likes||0)+'</div></div><div class="info"><b>@'+p.author+' '+(p.boosted?"🔥":"")+'</b><p>'+(p.text||"")+'</p></div></div>';
-  }).join("")||'<div class="slide"><button class="btn" style="width:auto;padding:12px 24px" onclick="openM(\'stdM\')">+ Post First Video</button></div>';
+function setFMode(md){fMode=md;document.getElementById("fFyp").classList.toggle("active",md==="foryou");document.getElementById("fFing").classList.toggle("active",md==="following");drawFeed(true);}
+function setupObs(){
+  if(obs)obs.disconnect();
+  obs=new IntersectionObserver(es=>{es.forEach(en=>{const v=en.target.querySelector("video"),bg=en.target.querySelector(".bg-a");if(en.isIntersecting){if(v)v.play().catch(()=>{});if(bg)bg.play().catch(()=>{});}else{if(v)v.pause();if(bg)bg.pause();}});},{root:document.getElementById("feed"),threshold:0.65});
+  document.querySelectorAll("#feed .slide").forEach(s=>obs.observe(s));
 }
 
-function lk(id,c){wDB("posts/"+id+"/likes",c+1);sync();}
-async function post(){
-  const t=document.getElementById("cap").value.trim();if(!t&&!selF)return;
-  let url="",tp="";if(selF){tp=selF.type.startsWith("video")?"video":"image";url=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(selF);});}
-  await pDB("posts",{author:me.username,authorKey:me.key,text:t,mediaUrl:url,mediaType:tp,likes:0});
-  clsM("stdM");sync();
+function drawFeed(force){
+  const f=document.getElementById("feed");
+  let l=posts.filter(p=>!p.blocked);
+  if(fMode==="following")l=l.filter(p=>(me.following||[]).indexOf((p.authorKey||"").toLowerCase())!==-1);
+  const sig=fMode+":"+l.map(x=>x.id+(x.boosted?"B":"")).join(",");
+  if(!force&&sig===lastSig){
+    l.forEach(p=>{const lb=p.likedBy||{};const cnt=Object.keys(lb).length;const el=document.getElementById("lk_"+p.id);if(el)el.innerText=cnt;const ic=document.getElementById("ic_"+p.id);if(ic)ic.innerText=lb[me.key]?"❤️":"🤍";});
+    return;
+  }
+  lastSig=sig;
+  if(!l.length){f.innerHTML='<div class="slide"><div style="text-align:center;z-index:20"><h3>🎬 No Videos Here</h3><button class="btn" style="width:auto;padding:12px 24px;margin-top:10px" onclick="openStd()">+ Create Video</button></div></div>';return;}
+  f.innerHTML=l.map(p=>{
+    const k=(p.authorKey||"").toLowerCase(),isF=(me.following||[]).indexOf(k)!==-1,fx=p.filter||"fx-none",uO=users[k]||{};
+    const lb=p.likedBy||{},cnt=Object.keys(lb).length,liked=!!lb[me.key];
+    const av=uO.avatar?'<img src="'+uO.avatar+'" class="av-in">':'<div class="av-in">'+(p.author||"U")[0].toUpperCase()+'</div>';
+    let med='<h2 style="padding:20px;text-align:center">'+(p.text||"")+'</h2>';
+    if(p.mediaUrl&&p.mediaType==="video")med='<video class="'+fx+'" src="'+p.mediaUrl+'" loop playsinline webkit-playsinline onclick="this.paused?this.play():this.pause()"></video>';
+    else if(p.mediaUrl&&p.mediaType==="image")med='<img class="'+fx+'" src="'+p.mediaUrl+'">';
+    const bg=p.bgAudioUrl?'<audio class="bg-a hidden" src="'+p.bgAudioUrl+'" loop></audio>':"";
+    const fol=k!==me.key?'<div class="fol-btn '+(isF?"on":"")+'" onclick="togFol(\''+k+'\')">'+(isF?"✓":"+")+'</div>':"";
+    const cCnt=p.comments?Object.keys(p.comments).length:0;
+    return '<div class="slide">'+med+bg+'<div class="actions"><div class="av-wrap"><div class="av-ring">'+av+'</div>'+fol+'</div><div class="act" onclick="togLike(\''+p.id+'\',\''+k+'\')"><div class="act-ic" id="ic_'+p.id+'">'+(liked?"❤️":"🤍")+'</div><span id="lk_'+p.id+'">'+cnt+'</span></div><div class="act" onclick="openComm(\''+p.id+'\',\''+k+'\')"><div class="act-ic">💬</div>'+cCnt+'</div><div class="act" onclick="openG(\''+k+'\')"><div class="act-ic">🎁</div>Gift</div></div><div class="info"><div style="font-weight:900;margin-bottom:4px">@'+p.author+' '+(p.boosted?'<span class="boost-b">🔥 Featured</span>':'')+'</div><div style="font-size:14px;margin-bottom:6px">'+(p.text||"")+'</div><div style="font-size:12px;color:#e4e4e7">🎵 '+(p.bgAudioName||("Original Sound - "+p.author))+'</div></div></div>';
+  }).join("");
+  setupObs();
 }
+
+function togLike(id,authorKey){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  p.likedBy=p.likedBy||{};
+  if(p.likedBy[me.key]){delete p.likedBy[me.key];wDB("posts/"+id+"/likedBy/"+me.key,null);}
+  else{p.likedBy[me.key]=true;wDB("posts/"+id+"/likedBy/"+me.key,true);pushNotif(authorKey,"❤️ liked your video!");}
+  const cnt=Object.keys(p.likedBy).length;
+  const el=document.getElementById("lk_"+id),ic=document.getElementById("ic_"+id);
+  if(el)el.innerText=cnt;if(ic)ic.innerText=p.likedBy[me.key]?"❤️":"🤍";
+}
+
+function togFol(k){
+  let f=me.following||[];
+  if(f.indexOf(k)!==-1){f=f.filter(x=>x!==k);}
+  else{f=f.concat([k]);pushNotif(k,"👤 started following you!");}
+  me.following=f;localStorage.setItem("mc_v16",JSON.stringify(me));
+  wDB("users/"+me.key+"/following",f);drawFeed(true);drawCreators();drawProf();
+}
+function drawCreators(){document.getElementById("uList").innerHTML=Object.values(users).filter(u=>u.key!==me.key).map(u=>{const isF=(me.following||[]).indexOf(u.key)!==-1;return '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>@'+u.username+'</b><button class="pill" style="background:'+(isF?"#27272a":"var(--red)")+';border:none" onclick="togFol(\''+u.key+'\')">'+(isF?"Following":"+ Follow")+'</button></div>';}).join("");}
+
+function setInTab(t){
+  document.getElementById("chatSec").classList.toggle("hidden",t!=="chat");
+  document.getElementById("notifSec").classList.toggle("hidden",t!=="notif");
+  document.getElementById("inTabChat").style.background=t==="chat"?"var(--red)":"var(--card2)";
+  document.getElementById("inTabNotif").style.background=t==="notif"?"var(--red)":"var(--card2)";
+  if(t==="notif")document.getElementById("navBadge").classList.add("hidden");
+}
+
+async function trTxt(txt,lg){if(lg==="orig"||!txt)return txt;try{const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+lg+"&dt=t&q="+encodeURIComponent(txt));const j=await r.json();return (j[0]||[]).map(x=>x[0]).join("")||txt;}catch(e){return txt;}}
 async function loadC(){
   const r=document.getElementById("rSel").value,lg=document.getElementById("lSel").value;
   const p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");
-  const d=await rDB(p)||{};const l=Object.values(d).slice(-15);
-  const out=await Promise.all(l.map(async m=>{
-    if(lg==="orig")return m;
-    try{const res=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+lg+"&dt=t&q="+encodeURIComponent(m.text));const j=await res.json();return Object.assign({},m,{text:(j[0]||[]).map(x=>x[0]).join("")});}catch(e){return m;}
-  }));
-  document.getElementById("cBox").innerHTML=out.map(m=>'<div style="padding:8px;background:#18181b;border-radius:10px;margin-bottom:6px"><b>@'+m.name+':</b> '+m.text+'</div>').join("");
+  const d=await rDB(p)||{};const l=Object.values(d).slice(-18);
+  const out=await Promise.all(l.map(async m=>Object.assign({},m,{tr:await trTxt(m.text,lg)})));
+  document.getElementById("cBox").innerHTML=out.map(m=>'<div style="padding:8px;background:#18181b;border-radius:10px;margin-bottom:6px"><b style="color:var(--cyan)">@'+m.name+':</b> '+m.tr+'</div>').join("");
 }
-async function sendC(){const t=document.getElementById("mIn").value.trim();if(!t)return;document.getElementById("mIn").value="";const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");await pDB(p,{name:me.username,text:t});loadC();}
-function bonus(){me.coins=(me.coins||0)+25;wDB("users/"+me.key+"/coins",me.coins);draw();}
-async function buy(){const c=Number(document.getElementById("pkg").value),tx=document.getElementById("tx").value.trim();if(!tx)return;await pDB("orders",{user:me.username,userKey:me.key,coins:c,tx,status:"pending"});clsM("walM");}
-async function startLv(){const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("lvV").srcObject=s;}
-function openAdm(){openM("admM");document.getElementById("admL").innerHTML=posts.map(p=>'<div class="card" style="display:flex;justify-content:space-between"><span>@'+p.author+'</span><div><button class="pill" onclick="wDB(\'posts/'+p.id+'/boosted\','+(!p.boosted)+');sync()">🔥 Boost</button> <button class="pill" onclick="wDB(\'posts/'+p.id+'/blocked\','+(!p.blocked)+');sync()">🚫 Block</button></div></div>').join("");}
+async function sendC(){const t=document.getElementById("mIn").value.trim();if(!t)return;document.getElementById("mIn").value="";const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");await pDB(p,{name:me.username,text:t});if(r!=="global")pushNotif(r,"💬 sent you a message!");loadC();}
 
-function show(n){[1,2,3,4].forEach(i=>document.getElementById("v"+i).classList.toggle("hidden",i!==n));if(n===3)loadC();}
-function openM(id){document.getElementById(id).classList.add("open");}
-function clsM(id){document.getElementById(id).classList.remove("open");}
-</script>
-</body>
-</html>
+let actAuth="";
+function openComm(id,ak){actPost=id;actAuth=ak;const p=posts.find(x=>x.id===id);const l=p&&p.comments?Object.values(p.comments):[];document.getElementById("cListBox").innerHTML=l.map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>@'+c.user+':</b> '+c.text+'</div>').join("")||"<p style='color:var(--muted)'>No comments</p>";openM("commM");}
+async function addC(){const t=document.getElementById("cIn").value.trim();if(!t)return;document.getElementById("cIn").value="";await pDB("posts/"+actPost+"/comments",{user:me.username,text:t});pushNotif(actAuth,"💬 commented: "+t);clsM("commM");sync();}
+
+function upAv(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=200;c.height=200;c.getContext("2d").drawImage(im,0,0,200,200);me.avatar=c.toDataURL("image/jpeg",0.8);localStorage.setItem("mc_v16",JSON.stringify(me));wDB("users/"+me.key+"/avatar",me.avatar);drawProf();msg("✅ Photo updated!");};im.src=r.result;};r.readAsDataURL(f);}
+function drawProf(){
+  if(!me)return;
+  document.getElementById("c1").innerText=me.coins||0;document.getElementById("c2").innerText=me.coins||0;
+  document.getElementById("pN").innerText=me.fullName||me.username;document.getElementById("pH").innerText="@"+me.username;
+  document.getElementById("admB").classList.toggle("hidden",ADM.indexOf(me.key)===-1);
+  document.getElementById("admOrd").classList.toggle("hidden",ADM.indexOf(me.key)===-1);
+  if(me.avatar){document.getElementById("pAvImg").src=me.avatar;document.getElementById("pAvImg").classList.remove("hidden");document.getElementById("pChar").classList.add("hidden");}
+  document.getElementById("sFing").innerText=(me.following||[]).length;
