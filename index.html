@@ -15,9 +15,6 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
 
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
   :root {
     --bg:#000000;
@@ -176,7 +173,7 @@
 <body>
 <div id="toast"></div>
 
-<!-- AUTH SCREEN WITH M•Chat LOGO -->
+<!-- AUTH SCREEN -->
 <div id="authGate">
   <div class="auth-box">
     <div class="mchat-app-icon">
@@ -189,14 +186,15 @@
       </div>
     </div>
     <h2 style="margin:6px 0; background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900;">M•Chat Studio</h2>
-    <div style="display:flex; gap:8px; margin:14px 0;">
-      <button type="button" class="btn" id="tabLogin">Login</button>
-      <button type="button" class="btn" id="tabReg" style="background:#18181b; color:#fff; border:1px solid var(--border);">Register</button>
+    <div style="font-size:11px; color:var(--accent); margin-bottom:6px;">v3 Ready</div>
+    <div style="display:flex; gap:8px; margin:10px 0;">
+      <button type="button" class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
+      <button type="button" class="btn" id="tabReg" style="background:#18181b; color:#fff; border:1px solid var(--border);" onclick="setAuth('register')">Register</button>
     </div>
     <input type="text" id="regName" class="inp hidden" placeholder="Full Name">
     <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)" autocomplete="off">
     <input type="password" id="pInp" class="inp" placeholder="Password (min 4 chars)" autocomplete="off">
-    <button type="button" class="btn" id="authBtn">Login</button>
+    <button type="button" class="btn" id="authBtn" onclick="doAuth()">Login</button>
     <p id="authErr" style="color:var(--tikred); font-size:13px; margin-top:10px; font-weight:700; min-height:18px;"></p>
   </div>
 </div>
@@ -455,32 +453,61 @@
 </div>
 
 <script>
+  const DB_URL = "https://voxbridge-studio-default-rtdb.firebaseio.com";
+
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));
+    navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister())).catch(()=>{});
   }
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
-    authDomain: "voxbridge-studio.firebaseapp.com",
-    databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
-    projectId: "voxbridge-studio",
-    storageBucket: "voxbridge-studio.firebasestorage.app",
-    messagingSenderId: "310852389364",
-    appId: "1:310852389364:web:189abe2beaaede337791a1"
-  };
-
-  let auth = null, db = null;
-  try {
-    if (typeof firebase !== 'undefined') {
-      firebase.initializeApp(firebaseConfig);
-      auth = firebase.auth();
-      db = firebase.database();
+  // Fast REST API helpers (works on 4G without WebSocket hang)
+  async function dbGet(path) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    try {
+      const res = await fetch(`${DB_URL}/${path}.json`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch (e) {
+      clearTimeout(timer);
+      throw e;
     }
-  } catch (e) {}
+  }
+
+  async function dbSet(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await res.json();
+  }
+
+  async function dbPatch(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await res.json();
+  }
+
+  async function dbPush(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await res.json();
+  }
+
+  async function dbDelete(path) {
+    await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
+  }
 
   let mode = 'login', feedMode = 'foryou', profTab = 'posts', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
   let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
-  let currentFx = 'fx-none', selectedAudio = null, feedObserver = null;
+  let currentFx = 'fx-none', selectedAudio = null, feedObserver = null, syncInterval = null;
 
   function toast(m) {
     const t = document.getElementById('toast');
@@ -499,8 +526,10 @@
   function enterApp(userObj) {
     me = userObj;
     me.following = Array.isArray(me.following) ? me.following : [];
-    safeSet('vb_saved_user', me);
-    document.getElementById('authGate').classList.add('hidden');
+    safeSet('mchat_user_v3', me);
+    const gate = document.getElementById('authGate');
+    gate.style.display = 'none';
+    gate.classList.add('hidden');
     startSync();
   }
 
@@ -511,13 +540,6 @@
     document.getElementById('regName').classList.toggle('hidden', m === 'login');
     document.getElementById('authBtn').innerText = m === 'login' ? 'Login' : 'Register';
     document.getElementById('authErr').innerText = '';
-  }
-
-  function withTimeout(promise, ms) {
-    return Promise.race([
-      promise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
-    ]);
   }
 
   async function doAuth() {
@@ -533,41 +555,42 @@
     if (p.length < 4) { err.innerText = 'Password must be at least 4 characters!'; return; }
 
     const k = cleanU.toLowerCase();
-    const email = k + '@voxbridge.app';
-    const fbPass = p.length < 6 ? p + '00' : p;
     btn.disabled = true;
     btn.innerText = 'Connecting...';
 
-    let localUsers = safeGet('vb_all_users', {});
+    let localUsers = safeGet('mchat_local_users', {});
 
     try {
       if (mode === 'register') {
-        let existsInDb = false;
-        if (db) {
-          try {
-            const snap = await withTimeout(db.ref('users/' + k).once('value'), 3000);
-            if (snap.exists()) existsInDb = true;
-          } catch (e) {}
-        }
-        if (existsInDb) {
+        let existing = null;
+        try { existing = await dbGet('users/' + k); } catch (e) {}
+
+        if (existing && existing.username) {
           err.innerText = 'Username "' + cleanU + '" already exists! Tap Login.';
           btn.disabled = false; btn.innerText = 'Register'; return;
         }
-        const newUser = { username: cleanU, key: k, fullName: fullName || cleanU, bio: 'God is good!', thought: 'Spill the tea', avatar: '', pass: p, coins: 100, diamonds: 10, following: [] };
+
+        const newUser = {
+          username: cleanU,
+          key: k,
+          fullName: fullName || cleanU,
+          bio: 'God is good!',
+          thought: 'Spill the tea',
+          avatar: '',
+          pass: p,
+          coins: 100,
+          diamonds: 10,
+          following: []
+        };
         localUsers[k] = newUser;
-        safeSet('vb_all_users', localUsers);
-        if (auth) auth.createUserWithEmailAndPassword(email, fbPass).catch(() => {});
-        if (db) db.ref('users/' + k).set(newUser).catch(() => {});
+        safeSet('mchat_local_users', localUsers);
+        dbSet('users/' + k, newUser).catch(() => {});
         enterApp(newUser);
       } else {
         let foundUser = null;
-        if (db) {
-          try {
-            const snap = await withTimeout(db.ref('users/' + k).once('value'), 3500);
-            if (snap.exists()) foundUser = snap.val();
-          } catch (e) {}
-        }
+        try { foundUser = await dbGet('users/' + k); } catch (e) {}
         if (!foundUser && localUsers[k]) foundUser = localUsers[k];
+
         if (!foundUser) {
           err.innerText = 'Account "' + cleanU + '" not found! Tap Register first.';
           btn.disabled = false; btn.innerText = 'Login'; return;
@@ -576,7 +599,6 @@
           err.innerText = 'Wrong password! Try again.';
           btn.disabled = false; btn.innerText = 'Login'; return;
         }
-        if (auth) auth.signInWithEmailAndPassword(email, fbPass).catch(() => {});
         enterApp(foundUser);
       }
     } catch (e) {
@@ -587,49 +609,65 @@
     }
   }
 
-  document.getElementById('tabLogin').addEventListener('click', () => setAuth('login'));
-  document.getElementById('tabReg').addEventListener('click', () => setAuth('register'));
-  document.getElementById('authBtn').addEventListener('click', doAuth);
-
   window.addEventListener('DOMContentLoaded', () => {
-    const cached = safeGet('vb_saved_user', null);
+    const cached = safeGet('mchat_user_v3', null);
     if (cached && cached.key) enterApp(cached);
   });
 
   function logout() {
-    try { localStorage.removeItem('vb_saved_user'); } catch(e) {}
-    if (auth) auth.signOut().catch(() => {});
+    try { localStorage.removeItem('mchat_user_v3'); } catch(e) {}
+    if (syncInterval) clearInterval(syncInterval);
     location.reload();
+  }
+
+  async function pullAllData() {
+    if (!me) return;
+    try {
+      const [uData, pData, oData] = await Promise.all([
+        dbGet('users').catch(() => null),
+        dbGet('posts').catch(() => null),
+        dbGet('orders').catch(() => null)
+      ]);
+      if (uData) {
+        users = uData;
+        if (users[me.key]) {
+          me = users[me.key];
+          me.following = Array.isArray(me.following) ? me.following : [];
+          safeSet('mchat_user_v3', me);
+        }
+        renderProfile();
+        renderCreators();
+        const sel = document.getElementById('roomSel');
+        const curRoom = sel.value;
+        sel.innerHTML = '<option value="global">🌍 Global Chat</option>' +
+          Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
+        if (curRoom) sel.value = curRoom;
+      }
+      if (pData !== null) {
+        const o = pData || {};
+        const newPosts = Object.keys(o).map(id => ({ id, ...o[id] })).reverse();
+        if (newPosts.length !== posts.length) {
+          posts = newPosts;
+          renderFeed();
+          renderProfile();
+        }
+      }
+      if (oData !== null) {
+        renderOrders(oData || {});
+      }
+    } catch (e) {}
   }
 
   function startSync() {
     renderProfile();
     renderFeed();
-    if (!db) return;
-
-    db.ref('users').on('value', s => {
-      users = s.val() || {};
-      if (users[me.key]) {
-        me = users[me.key];
-        me.following = Array.isArray(me.following) ? me.following : [];
-        safeSet('vb_saved_user', me);
-      }
-      renderProfile();
-      renderCreators();
-      renderFeed();
-      document.getElementById('roomSel').innerHTML = '<option value="global">🌍 Global Chat</option>' +
-        Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
-    });
-
-    db.ref('posts').on('value', s => {
-      const o = s.val() || {};
-      posts = Object.keys(o).map(id => ({ id, ...o[id] })).reverse();
-      renderFeed();
-      renderProfile();
-    });
-
-    db.ref('orders').on('value', s => renderOrders(s.val() || {}));
+    pullAllData();
     loadChat();
+    if (syncInterval) clearInterval(syncInterval);
+    syncInterval = setInterval(() => {
+      pullAllData();
+      if (!document.getElementById('vInbox').classList.contains('hidden')) loadChat();
+    }, 5000);
   }
 
   function setFeedMode(m) {
@@ -700,6 +738,5 @@
           <div class="avatar-wrap">
             <div class="avatar-circle">${avatarHtml}</div>${k !== me.key ? `<div class="follow-plus ${isF ? 'following' : ''}" onclick="toggleFollow('${k}')">${isF ? '✓' : '+'}</div>` : ''}
           </div>
-          <div class="act" onclick="likePost('${p.id}',${p.likes||0})"><div class="act-icon">❤️</div>${p.likes||0}</div>
-          <div class="act" onclick="openComm('${p.id}')"><div class="act-icon">💬</div>${p.comments?Object.keys(p.comments).length:0}</div>
+          <div class="act" onclick="likePost('${p.id}',${p.likes||0})"><div class="act-icon">❤️</div>${p.likes||0
 
