@@ -7,8 +7,43 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='115' fill='%2309090b'/%3E%3Crect x='135' y='155' width='115' height='75' rx='36' fill='%2310b981'/%3E%3Crect x='262' y='175' width='115' height='75' rx='36' fill='%23ef4444'/%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='92' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+<script>
+// 1. Clear old broken Service Worker cache immediately
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+}
+// 2. Generate REAL 192x192 & 512x512 PNG M•Chat Icons (Green, Yellow, Red) so Chrome Install works 100%
+function makePng(size){
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const g=c.getContext('2d');
+  g.fillStyle='#09090b';g.beginPath();g.roundRect(0,0,size,size,size*0.22);g.fill();
+  g.fillStyle='#10b981';g.beginPath();g.roundRect(size*0.25,size*0.30,size*0.23,size*0.15,size*0.07);g.fill();
+  g.fillStyle='#ef4444';g.beginPath();g.roundRect(size*0.52,size*0.34,size*0.23,size*0.15,size*0.07);g.fill();
+  g.fillStyle='#fbbf24';g.font='900 '+(size*0.18)+'px system-ui,sans-serif';g.textAlign='center';
+  g.fillText('M•Chat',size*0.5,size*0.68);
+  return c.toDataURL('image/png');
+}
+const p192=makePng(192),p512=makePng(512);
+const man={
+  id:location.pathname,
+  name:"M•Chat",
+  short_name:"M•Chat",
+  start_url:location.pathname,
+  scope:"./",
+  display:"standalone",
+  background_color:"#000000",
+  theme_color:"#000000",
+  icons:[
+    {src:p192,sizes:"192x192",type:"image/png",purpose:"any"},
+    {src:p512,sizes:"512x512",type:"image/png",purpose:"any maskable"}
+  ]
+};
+const mLink=document.createElement('link');
+mLink.rel='manifest';
+mLink.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(man));
+document.head.appendChild(mLink);
+const fLink=document.createElement('link');fLink.rel='icon';fLink.type='image/png';fLink.href=p192;document.head.appendChild(fLink);
+</script>
 <style>
   :root{--red:#fe2c55;--cyan:#25f4ee;--gold:#fbbf24;--green:#10b981;--card:#121212;--card2:#1f1f23;--muted:#a1a1aa;--border:rgba(255,255,255,0.13)}
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -20,7 +55,6 @@
   .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
   #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--red);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
 
-  /* AUTH */
   #authGate{position:fixed;inset:0;background:#09090b;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
   .auth-box{width:100%;max-width:370px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px;text-align:center}
   .logo-box{width:82px;height:82px;margin:0 auto 10px;border-radius:22px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:3px}
@@ -29,21 +63,18 @@
   .b1{width:16px;height:10px;border-radius:5px;background:#10b981}
   .b2{width:16px;height:10px;border-radius:5px;background:#ef4444;margin-top:3px}
 
-  /* TOP BAR */
   .top-bar{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.82),transparent)}
   .ftabs{display:flex;gap:18px;align-items:center}
   .ftab{font-size:16px;font-weight:700;color:rgba(255,255,255,0.65);cursor:pointer;position:relative;padding-bottom:5px}
   .ftab.active{color:#fff;font-weight:900}
   .ftab.active::after{content:'';position:absolute;bottom:0;left:22%;right:22%;height:3px;background:#fff;border-radius:2px}
 
-  /* SMOOTH HARDWARE-ACCELERATED FEED */
   #feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #feed::-webkit-scrollbar{display:none}
   .slide{position:relative;height:calc(100vh - 58px);width:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;transform:translateZ(0)}
-  .slide video,.slide img{width:100%;height:100%;object-fit:cover;will-change:transform}
+  .slide video,.slide img{width:100%;height:100%;object-fit:cover}
   .slide::after{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);pointer-events:none}
 
-  /* RIGHT SIDEBAR */
   .actions{position:absolute;right:10px;bottom:22px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:20}
   .av-wrap{position:relative;width:48px;height:48px;margin-bottom:6px}
   .av-ring{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:2px;overflow:hidden}
@@ -55,13 +86,11 @@
   @keyframes spin{100%{transform:rotate(360deg)}}
   .disc{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#3f3f46 25%,#18181b 60%,#000 100%);border:6px solid #27272a;display:flex;align-items:center;justify-content:center;font-size:14px;animation:spin 5s linear infinite;margin-top:4px}
 
-  /* BOTTOM INFO */
   .info{position:absolute;left:14px;right:76px;bottom:18px;z-index:20;text-shadow:0 1px 6px #000}
   .info-u{font-size:16px;font-weight:900;margin-bottom:5px}
   .info-cap{font-size:14px;line-height:1.35;margin-bottom:8px}
   .info-snd{font-size:12px;color:#f4f4f5;font-weight:600}
 
-  /* PROFILE */
   .page{height:calc(100vh - 58px);overflow-y:auto;padding:14px;background:#09090b}
   .tk-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;gap:6px}
   .tk-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -88,13 +117,11 @@
   .tgrid-item video,.tgrid-item img{width:100%;height:100%;object-fit:cover}
   .tgrid-play{position:absolute;bottom:5px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
 
-  /* NAV */
   .nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:150}
   .nbtn{text-align:center;font-size:10px;color:var(--muted);cursor:pointer;flex:1}
   .nbtn.active{color:#fff;font-weight:800}
   .tik-plus{width:46px;height:30px;border-radius:8px;background:#fff;color:#000;font-size:22px;font-weight:900;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55}
 
-  /* MODALS */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:600;display:none;align-items:flex-end;justify-content:center}
   .modal.open{display:flex}
   .sheet{width:100%;max-width:480px;background:#121212;border-top:1px solid var(--border);border-radius:22px 22px 0 0;padding:18px;max-height:92vh;overflow-y:auto}
@@ -113,7 +140,7 @@
   <div class="auth-box">
     <div class="logo-box"><div class="logo-in"><div class="b-row"><div class="b1"></div><div class="b2"></div></div><b style="color:#fbbf24;font-size:16px">M•Chat</b></div></div>
     <h2 style="background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900">M•Chat</h2>
-    <div style="font-size:12px;color:var(--green);margin-bottom:12px;font-weight:700">v10 Smooth Video ✅</div>
+    <div style="font-size:12px;color:var(--green);margin-bottom:12px;font-weight:700">v11 Smooth & Fixed ✅</div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="tLog">Login</button>
       <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid var(--border)">Register</button>
@@ -174,7 +201,6 @@
 <div id="vProfile" class="page hidden">
   <div class="tk-top">
     <button type="button" class="pill" style="background:var(--gold);color:#000;border:none" onclick="openWal()">🪙 <span id="pCoins">100</span> + Buy</button>
-    <button type="button" class="pill hidden" id="instBtn" style="background:var(--green);color:#000;border:none" onclick="installApp()">📲 Install App</button>
     <button type="button" class="pill" style="background:var(--red);border:none" onclick="out()">Logout</button>
   </div>
   <div class="tk-hero">
@@ -313,20 +339,6 @@
 </div>
 
 <script>
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js").catch(()=>{});
-}
-
-let deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault();deferredPrompt=e;
-  const b=document.getElementById("instBtn");if(b)b.classList.remove("hidden");
-});
-async function installApp(){
-  if(!deferredPrompt){msg("Tap Chrome ⋮ -> Install app");return;}
-  deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;
-}
-
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
 let mode="login",fMode="foryou",pTab="posts",me=null,users={},posts=[],lastFeedSig="",selF=null,gTarget="",actPost="",camS=null,rec=null,chunks=[],lvS=null,facing="user",curFx="fx-none",selSnd=null,obs=null;
 
@@ -391,14 +403,10 @@ async function sync(){
       document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>`<option value="${x.key}">💬 @${x.username}</option>`).join("");}
     if(pD){
       const nextPosts=Object.keys(pD).map(id=>({id,...pD[id]})).reverse();
-      // Only rebuild video DOM if post list changed (prevents video stuttering!)
       const sig=fMode+":"+nextPosts.map(x=>x.id).join(",");
       posts=nextPosts;
       if(sig!==lastFeedSig){drawFeed(true);}
-      else{
-        // Update like counts smoothly without restarting video
-        posts.forEach(p=>{const el=document.getElementById("lk_"+p.id);if(el)el.innerText=p.likes||0;});
-      }
+      else{posts.forEach(p=>{const el=document.getElementById("lk_"+p.id);if(el)el.innerText=p.likes||0;});}
       drawProf();
     }
     if(oD){document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>${x.status==="pending"?`<button class="pill" style="background:var(--green);color:#000" onclick="appOrd('${id}','${x.userKey}',${x.coins})">Approve</button>`:"✅"}</div>`).join("");}
