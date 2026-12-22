@@ -1,452 +1,162 @@
+
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#09090b">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="M•Chat">
-<title>M•Chat</title>
-
-<!-- Faayilii manifest.json qulqulluu dubbisa -->
-<link rel="manifest" href="manifest.json">
-
-<!-- M•Chat App Icon (Magariisa, Keelloo, Diimaa) -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='60' y='120' width='392' height='245' rx='75' fill='%2309090b' fill-opacity='0.9'/%3E%3Cpolygon points='145,365 205,365 135,435' fill='%2309090b' fill-opacity='0.9'/%3E%3Ctext x='256' y='272' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='96' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='60' y='120' width='392' height='245' rx='75' fill='%2309090b' fill-opacity='0.9'/%3E%3Cpolygon points='145,365 205,365 135,435' fill='%2309090b' fill-opacity='0.9'/%3E%3Ctext x='256' y='272' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='96' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
-
+<title>VoxBridge Studio v49</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
-  :root {
-    --bg:#000000;
-    --card:#121212;
-    --card2:#1e1e1e;
-    --accent:#10b981;
-    --tikred:#fe2c55;
-    --tikcyan:#25f4ee;
-    --tikblue:#20d5ec;
-    --gold:#fbbf24;
-    --text:#ffffff;
-    --muted:#a1a1aa;
-    --border:rgba(255,255,255,0.14);
-  }
-  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#041510; --card:#0b2e23; --card2:#114233; --accent:#10b981; --gold:#fbbf24; --red:#ef4444; --text:#f0fdf4; --muted:#94a3b8; --border:rgba(16,185,129,0.28); }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
   body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
   .hidden { display:none !important; }
-  .inp { width:100%; padding:13px; border-radius:12px; border:1px solid var(--border); background:#18181b; color:#fff; margin-bottom:10px; font-size:15px; outline:none; }
-  .inp:focus { border-color:var(--tikred); }
-  .btn { width:100%; padding:14px; border-radius:12px; border:none; background:var(--tikred); color:#fff; font-weight:800; font-size:15px; cursor:pointer; touch-action:manipulation; }
+  .inp { width:100%; padding:13px; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:#fff; margin-bottom:10px; font-size:15px; outline:none; }
+  .btn { width:100%; padding:14px; border-radius:12px; border:none; background:var(--accent); color:#041510; font-weight:800; font-size:15px; cursor:pointer; }
   .btn:active { transform:scale(0.98); }
-  .btn:disabled { opacity:0.6; }
-  .pill { background:var(--card2); border:1px solid var(--border); color:#fff; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
+  .pill { background:var(--card2); border:1px solid var(--border); color:#fff; padding:7px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
-
-  /* Toast */
-  #toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--tikred); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.7); }
-
-  /* Install Banner */
-  #installBar { position:fixed; bottom:66px; left:12px; right:12px; z-index:400; background:linear-gradient(135deg,#18181b,#09090b); border:1px solid var(--gold); border-radius:16px; padding:10px 14px; display:none; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 8px 30px rgba(0,0,0,0.85); }
-
-  /* Auth Gate & M•Chat App Icon */
-  #authGate { position:fixed; inset:0; background:#09090b; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:24px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.8); }
-  .mchat-app-icon {
-    width:84px; height:84px; margin:0 auto 10px auto; border-radius:22px;
-    background:linear-gradient(135deg, #10b981 0%, #fbbf24 50%, #ef4444 100%);
-    padding:3px; box-shadow:0 8px 24px rgba(251,191,36,0.28);
-    display:flex; align-items:center; justify-content:center;
-  }
-  .mchat-app-icon-inner {
-    width:100%; height:100%; border-radius:19px;
-    background:linear-gradient(145deg, rgba(16,185,129,0.22), rgba(251,191,36,0.22), rgba(239,68,68,0.22)), #121212;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
-  }
-  .mchat-bubbles { display:flex; gap:4px; margin-bottom:2px; }
-  .mchat-b1 { width:16px; height:11px; border-radius:6px; background:#10b981; }
-  .mchat-b2 { width:16px; height:11px; border-radius:6px; background:#ef4444; margin-top:3px; }
-  .mchat-logo-text {
-    font-size:17px; font-weight:900; letter-spacing:-0.4px;
-    background:linear-gradient(90deg, #10b981, #fbbf24, #ef4444);
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  }
-
-  /* Top TikTok Tabs */
-  .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent); }
-  .feed-tabs { display:flex; gap:16px; align-items:center; }
-  .ftab { font-size:15px; font-weight:700; color:rgba(255,255,255,0.6); cursor:pointer; position:relative; padding-bottom:4px; }
-  .ftab.active { color:#fff; font-weight:900; }
-  .ftab.active::after { content:''; position:absolute; bottom:0; left:20%; right:20%; height:3px; background:#fff; border-radius:2px; }
-
-  /* Feed */
-  #feed { height:calc(100vh - 58px); overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
-  #feed::-webkit-scrollbar { display:none; }
-  .slide { position:relative; height:calc(100vh - 58px); width:100%; scroll-snap-align:start; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--red); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; }
+  #authGate { position:fixed; inset:0; background:#03110d; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:22px; padding:24px; text-align:center; }
+  .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:12px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent); }
+  #feed { height:calc(100vh - 60px); overflow-y:scroll; scroll-snap-type:y mandatory; }
+  .slide { position:relative; height:calc(100vh - 60px); width:100%; scroll-snap-align:start; background:#020b08; display:flex; align-items:center; justify-content:center; }
   .slide video, .slide img { width:100%; height:100%; object-fit:cover; }
-
-  /* TikTok Right Action Bar */
-  .actions { position:absolute; right:10px; bottom:24px; display:flex; flex-direction:column; gap:16px; align-items:center; z-index:20; }
-  .avatar-wrap { position:relative; width:48px; height:48px; margin-bottom:6px; }
-  .avatar-circle { width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444); padding:2px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .avatar-inner { width:100%; height:100%; border-radius:50%; background:#18181b; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#fff; object-fit:cover; }
-  .follow-plus { position:absolute; bottom:-7px; left:50%; transform:translateX(-50%); width:22px; height:22px; border-radius:50%; background:var(--tikred); color:#fff; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; border:2px solid #000; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5); transition:0.2s; }
-  .follow-plus.following { background:#27272a; color:var(--accent); font-size:12px; }
-
-  .act { text-align:center; font-size:12px; font-weight:700; cursor:pointer; text-shadow:0 1px 4px rgba(0,0,0,0.8); }
-  .act-icon { font-size:28px; line-height:1; margin-bottom:2px; transition:transform 0.15s; }
-  .act:active .act-icon { transform:scale(1.25); }
-
-  /* Spinning Music Disc */
-  @keyframes spin { 100% { transform:rotate(360deg); } }
-  .disc { width:42px; height:42px; border-radius:50%; background:radial-gradient(circle,#3f3f46 25%,#18181b 60%,#000 100%); border:6px solid #27272a; display:flex; align-items:center; justify-content:center; font-size:14px; animation:spin 5s linear infinite; margin-top:4px; }
-
-  /* Bottom Left Info */
-  .info { position:absolute; left:14px; right:74px; bottom:20px; z-index:20; text-shadow:0 1px 6px rgba(0,0,0,0.9); }
-  .info-author { font-size:16px; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
-  .follow-pill-inline { background:var(--tikred); color:#fff; border:none; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; }
-  .follow-pill-inline.following { background:rgba(255,255,255,0.2); color:#fff; }
-  .sound-marquee { font-size:12px; color:#e4e4e7; margin-top:8px; display:flex; align-items:center; gap:6px; }
-
-  /* Pages & Nav */
-  .page { height:calc(100vh - 58px); overflow-y:auto; padding:14px; background:#09090b; }
-  .nav { position:fixed; bottom:0; left:0; right:0; height:58px; background:#000; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; z-index:150; }
-  .nbtn { text-align:center; font-size:10px; color:var(--muted); cursor:pointer; flex:1; }
-  .nbtn.active { color:#fff; font-weight:800; }
-
-  /* Profile Header */
-  .tk-prof-top { display:flex; justify-content:space-between; align-items:center; padding:2px 0 14px 0; }
-  .tk-icon-btn { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; position:relative; padding:4px; }
-  .tk-badge-red { position:absolute; top:0; right:-2px; background:var(--tikred); color:#fff; font-size:10px; font-weight:800; padding:1px 5px; border-radius:10px; }
-
-  .tk-hero { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; }
-  .tk-hero-left { flex:1; }
-  .tk-display-row { display:flex; align-items:center; gap:8px; }
-  .tk-display-name { font-size:26px; font-weight:900; letter-spacing:-0.5px; }
-  .tk-level-dot { width:22px; height:22px; border-radius:50%; background:var(--tikred); color:#fff; font-size:11px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; }
-  .tk-handle { font-size:13px; color:var(--muted); margin-top:2px; font-weight:600; }
-
-  .tk-stats-row { display:flex; gap:20px; margin-top:14px; }
-  .tk-stat { cursor:pointer; }
-  .tk-stat b { font-size:17px; font-weight:900; display:block; }
-  .tk-stat span { font-size:12px; color:var(--muted); }
-
-  .tk-hero-right { position:relative; padding-top:14px; }
-  .tk-bubble { position:absolute; top:-4px; right:4px; background:#27272a; color:#e4e4e7; font-size:11px; font-weight:600; padding:5px 10px; border-radius:14px; white-space:nowrap; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.4); cursor:pointer; }
-  .tk-bubble::after { content:''; position:absolute; bottom:-5px; left:24px; width:8px; height:8px; background:#27272a; transform:rotate(45deg); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
-  .tk-avatar-big { width:88px; height:88px; border-radius:50%; background:#18181b; border:2px solid var(--border); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; }
-  .tk-avatar-big img { width:100%; height:100%; object-fit:cover; }
-  .tk-cyan-plus { position:absolute; bottom:2px; right:2px; width:26px; height:26px; border-radius:50%; background:var(--tikblue); color:#000; font-size:18px; font-weight:900; border:3px solid #09090b; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-
-  .tk-bio { font-size:14px; color:#f4f4f5; margin:6px 0 10px 0; }
-  .tk-sub-pill { display:inline-flex; align-items:center; gap:6px; background:#18181b; border:1px solid var(--border); padding:7px 14px; border-radius:20px; font-size:13px; font-weight:700; color:#fff; cursor:pointer; margin-bottom:12px; }
-
-  /* Profile Sub-Tabs */
-  .prof-tabs { display:flex; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin:4px -14px 2px -14px; }
-  .ptab { flex:1; text-align:center; padding:10px; font-size:16px; color:var(--muted); cursor:pointer; position:relative; }
-  .ptab.active { color:#fff; font-weight:800; }
-  .ptab.active::after { content:''; position:absolute; bottom:0; left:28%; right:28%; height:2px; background:#fff; }
-
-  .tiktok-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; margin:0 -14px; }
-  .tgrid-item { position:relative; aspect-ratio:3/4; background:#18181b; overflow:hidden; cursor:pointer; }
-  .tgrid-item video, .tgrid-item img { width:100%; height:100%; object-fit:cover; display:block; }
-  .tgrid-txt { width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:8px; text-align:center; font-size:12px; font-weight:700; background:linear-gradient(135deg,#1f1f23,#09090b); }
-  .tgrid-stats { position:absolute; bottom:5px; left:6px; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 4px #000; display:flex; align-items:center; gap:4px; pointer-events:none; }
-  .tgrid-del { position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; }
-
-  /* Create (+) Button */
-  .tik-plus { width:44px; height:30px; border-radius:8px; background:#fff; color:#000; font-size:22px; font-weight:900; margin:0 auto; display:flex; align-items:center; justify-content:center; box-shadow:-3px 0 0 #10b981, 3px 0 0 #ef4444; }
-
-  /* Modals */
+  .actions { position:absolute; right:12px; bottom:80px; display:flex; flex-direction:column; gap:14px; align-items:center; z-index:20; }
+  .act { text-align:center; font-size:12px; font-weight:700; cursor:pointer; }
+  .act-circle { width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; font-size:20px; border:1px solid rgba(255,255,255,0.2); }
+  .info { position:absolute; left:14px; right:70px; bottom:20px; z-index:20; text-shadow:0 2px 6px #000; }
+  .page { height:calc(100vh - 60px); overflow-y:auto; padding:14px; }
+  .nav { position:fixed; bottom:0; left:0; right:0; height:60px; background:#020b08; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; z-index:150; }
+  .nbtn { text-align:center; font-size:11px; color:var(--muted); cursor:pointer; flex:1; }
+  .nbtn.active { color:var(--accent); font-weight:800; }
+  .plus { width:44px; height:32px; border-radius:10px; background:var(--accent); color:#041510; font-size:22px; font-weight:900; margin:0 auto; display:flex; align-items:center; justify-content:center; }
   .modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:600; display:none; align-items:flex-end; justify-content:center; }
   .modal.open { display:flex; }
-  .sheet { width:100%; max-width:480px; background:#121212; border-top:1px solid var(--border); border-top-left-radius:22px; border-top-right-radius:22px; padding:18px; max-height:92vh; overflow-y:auto; }
-
-  /* Fullscreen Single Video Player Modal */
-  #playerModal { position:fixed; inset:0; background:#000; z-index:800; display:none; align-items:center; justify-content:center; }
-  #playerModal.open { display:flex; }
-
-  /* Camera & Effects */
-  .cam-box { position:relative; width:100%; height:310px; background:#000; border-radius:16px; overflow:hidden; margin-bottom:10px; }
-  .cam-box video, .cam-box img { width:100%; height:100%; object-fit:cover; transition:filter 0.25s; }
-  .shutter { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); width:62px; height:62px; border-radius:50%; border:4px solid #fff; background:var(--tikred); cursor:pointer; z-index:10; }
-  .shutter.rec { border-radius:16px; transform:translateX(-50%) scale(0.9); }
-
-  /* Filter Chips */
-  .filter-strip { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px 0; scrollbar-width:none; }
-  .filter-strip::-webkit-scrollbar { display:none; }
-  .fchip { flex:0 0 auto; padding:7px 12px; border-radius:14px; background:#1f1f23; border:1px solid var(--border); font-size:12px; font-weight:700; cursor:pointer; color:#e4e4e7; }
-  .fchip.active { background:var(--tikred); color:#fff; border-color:var(--tikred); }
-
-  /* Video CSS Filters */
-  .fx-none { filter:none; }
-  .fx-warm { filter:sepia(0.32) saturate(1.45) contrast(1.08) brightness(1.05); }
-  .fx-cool { filter:hue-rotate(15deg) saturate(1.25) contrast(1.1) brightness(1.03); }
-  .fx-vivid { filter:saturate(1.75) contrast(1.18) brightness(1.05); }
-  .fx-beauty { filter:brightness(1.12) contrast(0.95) saturate(1.15); }
-  .fx-bw { filter:grayscale(1) contrast(1.25); }
-  .fx-vintage { filter:sepia(0.65) contrast(1.15) brightness(0.92); }
-  .fx-cyber { filter:hue-rotate(290deg) saturate(1.6) contrast(1.2); }
-
+  .sheet { width:100%; max-width:460px; background:var(--card); border-top-left-radius:22px; border-top-right-radius:22px; padding:18px; max-height:90vh; overflow-y:auto; }
   .gift-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
-  .gitem { background:#18181b; border:1px solid var(--border); border-radius:14px; padding:10px; text-align:center; cursor:pointer; }
+  .gitem { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:10px; text-align:center; cursor:pointer; }
+  .cam-box { position:relative; width:100%; height:260px; background:#000; border-radius:16px; overflow:hidden; margin-bottom:10px; }
+  .cam-box video { width:100%; height:100%; object-fit:cover; }
+  .shutter { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); width:56px; height:56px; border-radius:50%; border:4px solid #fff; background:var(--red); cursor:pointer; }
+  .shutter.rec { border-radius:14px; }
 </style>
 </head>
 <body>
 <div id="toast"></div>
 
-<!-- INSTALL APP BANNER -->
-<div id="installBar">
-  <div style="display:flex; align-items:center; gap:10px;">
-    <div style="width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#000;">M•Chat</div>
-    <div>
-      <div style="font-size:13px;font-weight:800;">M•Chat App Buusi</div>
-      <div style="font-size:11px;color:var(--muted);">Bilbila kee irratti akka App-tti kaa'i</div>
-    </div>
-  </div>
-  <div style="display:flex;gap:6px;">
-    <button type="button" class="pill" style="background:var(--tikred);border:none;padding:8px 14px;" onclick="triggerPWAInstall()">Install</button>
-    <button type="button" onclick="document.getElementById('installBar').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:16px;padding:4px;">✕</button>
-  </div>
-</div>
-
-<!-- AUTH SCREEN WITH M•Chat LOGO -->
 <div id="authGate">
   <div class="auth-box">
-    <div class="mchat-app-icon">
-      <div class="mchat-app-icon-inner">
-        <div class="mchat-bubbles">
-          <div class="mchat-b1"></div>
-          <div class="mchat-b2"></div>
-        </div>
-        <div class="mchat-logo-text">M•Chat</div>
-      </div>
+    <div style="font-size:44px;">🐎</div>
+    <h2 style="color:var(--accent); margin:6px 0;">VoxBridge Studio</h2>
+    <div id="sysStatus" style="font-size:11px; color:var(--gold); margin-bottom:8px;">Ready (v49)</div>
+    <div style="display:flex; gap:6px; margin:12px 0;">
+      <button type="button" class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
+      <button type="button" class="btn" id="tabReg" style="background:var(--bg); color:#fff;" onclick="setAuth('register')">Register</button>
     </div>
-    <h2 style="margin:6px 0; background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900;">M•Chat Studio</h2>
-    <div style="display:flex; gap:8px; margin:14px 0;">
-      <button type="button" class="btn" id="tabLogin">Login</button>
-      <button type="button" class="btn" id="tabReg" style="background:#18181b; color:#fff; border:1px solid var(--border);">Register</button>
-    </div>
-    <input type="text" id="regName" class="inp hidden" placeholder="Maqaa Guutuu (Full Name)">
-    <input type="text" id="uInp" class="inp" placeholder="Username (fkn. mulatu)" autocomplete="off">
-    <input type="password" id="pInp" class="inp" placeholder="Password (yoo xiqqaate 4)" autocomplete="off">
-    <button type="button" class="btn" id="authBtn">Login</button>
-    <p id="authErr" style="color:var(--tikred); font-size:13px; margin-top:10px; font-weight:700; min-height:18px;"></p>
+    <input type="text" id="regName" class="inp hidden" placeholder="Full Name">
+    <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
+    <input type="password" id="pInp" class="inp" placeholder="Password (min 4 chars)">
+    <button type="button" class="btn" id="authBtn" onclick="doAuth()">Login</button>
+    <p id="authErr" style="color:var(--red); font-size:13px; margin-top:10px; font-weight:700;"></p>
   </div>
 </div>
 
-<!-- HOME FEED -->
 <div id="vHome">
   <div class="top-bar">
-    <button type="button" class="pill" style="background:var(--tikred); border:none;" onclick="openModal('liveModal')">🔴 LIVE</button>
-    <div class="feed-tabs">
-      <span class="ftab" id="tabFing" onclick="setFeedMode('following')">Following</span>
-      <span class="ftab active" id="tabFyp" onclick="setFeedMode('foryou')">For You</span>
-    </div>
-    <button type="button" class="pill" style="background:transparent; border:none; font-size:18px;" onclick="goTab('discover')">🔍</button>
+    <button class="pill" style="background:var(--red);" onclick="openModal('liveModal')">🔴 Live</button>
+    <span style="font-weight:800;">For You</span>
+    <button class="pill" onclick="goTab('discover')">🔍</button>
   </div>
   <div id="feed"></div>
 </div>
 
-<!-- DISCOVER / FRIENDS PAGE -->
 <div id="vDiscover" class="page hidden">
   <div style="display:flex; gap:6px; margin-bottom:12px;">
-    <input id="searchInp" class="inp" style="margin:0;" placeholder="Sirba barbaadi (Search songs)...">
-    <button type="button" class="btn" style="width:auto; padding:0 16px;" onclick="searchMusic()">Search</button>
+    <input id="searchInp" class="inp" style="margin:0;" placeholder="Search songs...">
+    <button class="btn" style="width:auto; padding:0 16px;" onclick="searchMusic()">Search</button>
   </div>
   <audio id="mPlayer" controls class="hidden" style="width:100%; margin-bottom:10px;"></audio>
   <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
     <span>🎁 Daily Bonus (+25 Coins)</span>
-    <button type="button" class="pill" style="background:var(--tikred); border:none;" onclick="claimDaily()">Claim</button>
+    <button class="pill" style="background:var(--accent); color:#041510;" onclick="claimDaily()">Claim</button>
   </div>
   <div id="musicList"></div>
-  <h4 style="margin:12px 0 8px 0;">👥 Creators (Follow Godhi)</h4>
+  <h4 style="margin:10px 0;">👥 Creators</h4>
   <div id="creatorList"></div>
 </div>
 
-<!-- INBOX / CHAT PAGE -->
 <div id="vInbox" class="page hidden">
   <div class="card" style="display:flex; gap:8px; justify-content:space-between;">
-    <select id="roomSel" class="inp" style="margin:0; padding:8px;" onchange="loadChat()"><option value="global">🌍 Global Chat</option></select>
-    <select id="langSel" class="inp" style="margin:0; padding:8px;" onchange="loadChat()">
-      <option value="om">Afaan Oromoo</option><option value="en">English</option><option value="am">Amharic</option><option value="ar">Arabic</option>
+    <select id="roomSel" class="inp" style="margin:0; padding:6px;" onchange="loadChat()"><option value="global">🌍 Global Chat</option></select>
+    <select id="langSel" class="inp" style="margin:0; padding:6px;" onchange="loadChat()">
+      <option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option><option value="ar">Arabic</option>
     </select>
   </div>
-  <div id="chatBox" class="card" style="height:56vh; overflow-y:auto;"></div>
+  <div id="chatBox" class="card" style="height:55vh; overflow-y:auto;"></div>
   <div style="display:flex; gap:6px;">
-    <input id="msgInp" class="inp" style="margin:0;" placeholder="Ergaa barreessi...">
-    <button type="button" class="btn" style="width:auto; padding:0 18px;" onclick="sendChat()">Send</button>
+    <input id="msgInp" class="inp" style="margin:0;" placeholder="Type message...">
+    <button class="btn" style="width:auto; padding:0 16px;" onclick="sendChat()">Send</button>
   </div>
 </div>
 
-<!-- PROFILE PAGE -->
 <div id="vProfile" class="page hidden">
-  <div class="tk-prof-top">
-    <button type="button" class="tk-icon-btn" onclick="openEditProfile()" title="Edit Profile">✏️</button>
-    <div style="display:flex; align-items:center; gap:14px;">
-      <button type="button" class="pill" style="color:var(--gold); padding:5px 10px;" onclick="openWallet()">🪙 <span id="pCoins">100</span></button>
-      <button type="button" class="tk-icon-btn" onclick="goTab('discover')">👥<span class="tk-badge-red" id="creatorBadge">2</span></button>
-      <button type="button" class="tk-icon-btn" onclick="openModal('menuModal')">☰</button>
+  <div class="card" style="text-align:center;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+      <button class="pill" style="color:var(--gold);" onclick="openWallet()">🪙 <span id="pCoins">100</span> Buy</button>
+      <button class="pill" style="background:var(--red);" onclick="logout()">Logout</button>
+    </div>
+    <div style="font-size:46px;">🐎</div>
+    <h3 id="pName">@User</h3>
+    <div style="display:flex; justify-content:space-around; margin:12px 0;">
+      <div><b id="stFing">0</b><div style="font-size:11px; color:var(--muted);">Following</div></div>
+      <div><b id="stFers">0</b><div style="font-size:11px; color:var(--muted);">Followers</div></div>
+      <div><b id="stDiam">10</b><div style="font-size:11px; color:var(--muted);">Diamonds</div></div>
     </div>
   </div>
-
-  <div class="tk-hero">
-    <div class="tk-hero-left">
-      <div class="tk-display-row">
-        <span class="tk-display-name" id="pDisplayName">menge</span>
-        <span class="tk-level-dot" id="pPostBadge">3</span>
-      </div>
-      <div class="tk-handle" id="pHandle">@mange824</div>
-
-      <div class="tk-stats-row">
-        <div class="tk-stat" onclick="openFollowList('following')"><b id="stFing">0</b><span>Following</span></div>
-        <div class="tk-stat" onclick="openFollowList('followers')"><b id="stFers">0</b><span>Followers</span></div>
-        <div class="tk-stat"><b id="stLikes">0</b><span>Likes</span></div>
-      </div>
-    </div>
-
-    <div class="tk-hero-right">
-      <div class="tk-bubble" id="pThought" onclick="openEditProfile()">Spill the tea</div>
-      <label class="tk-avatar-big" style="cursor:pointer;">
-        <img id="pAvatarImg" class="hidden">
-        <span id="pAvatarChar">M</span>
-        <input type="file" accept="image/*" class="hidden" onchange="changeProfilePic(this)">
-      </label>
-      <label class="tk-cyan-plus" title="Suuraa Profile Jijjiiri">+
-        <input type="file" accept="image/*" class="hidden" onchange="changeProfilePic(this)">
-      </label>
-    </div>
-  </div>
-
-  <div class="tk-bio" id="pBio">God is good!</div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="tk-sub-pill" onclick="openWallet()">🪐 Subscription • <span style="color:var(--gold);">💎 <span id="stDiam">10</span></span></button>
-  </div>
-
-  <div class="prof-tabs">
-    <div class="ptab active" id="ptPosts" onclick="setProfTab('posts')">▤</div>
-    <div class="ptab" id="ptLiked" onclick="setProfTab('liked')">♡</div>
-  </div>
-
-  <div id="myPosts" class="tiktok-grid"></div>
+  <div id="myPosts"></div>
 </div>
 
-<!-- EDIT PROFILE MODAL -->
-<div class="modal" id="editProfModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>✏️ Edit Profile</h3>
-      <button type="button" onclick="closeModal('editProfModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <label style="font-size:12px;color:var(--muted);">Maqaa Mul'atu (Name)</label>
-    <input id="epName" class="inp" placeholder="Maqaa kee...">
-    <label style="font-size:12px;color:var(--muted);">Bio (Waa'ee kee)</label>
-    <input id="epBio" class="inp" placeholder="God is good!">
-    <label style="font-size:12px;color:var(--muted);">Thought Bubble (Gubbaa suuraa)</label>
-    <input id="epThought" class="inp" placeholder="Spill the tea">
-    <button type="button" class="btn" onclick="saveProfileEdits()">💾 Save Changes</button>
-  </div>
-</div>
-
-<!-- PROFILE MENU MODAL (☰) -->
-<div class="modal" id="menuModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>☰ Settings & Wallet</h3>
-      <button type="button" onclick="closeModal('menuModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <button type="button" class="btn" style="background:var(--accent); color:#000; margin-bottom:10px;" onclick="closeModal('menuModal');triggerPWAInstall()">📲 Install M•Chat App</button>
-    <button type="button" class="btn" style="background:#18181b; border:1px solid var(--border); margin-bottom:10px;" onclick="closeModal('menuModal');openWallet()">🪙 Buy Coins / Wallet</button>
-    <button type="button" class="btn" style="background:#18181b; border:1px solid var(--border); margin-bottom:10px;" onclick="closeModal('menuModal');openEditProfile()">✏️ Edit Profile</button>
-    <button type="button" class="btn" style="background:var(--tikred);" onclick="logout()">🚪 Logout</button>
-  </div>
-</div>
-
-<!-- FULLSCREEN POST VIEWER MODAL -->
-<div id="playerModal">
-  <button type="button" onclick="closePlayerModal()" style="position:absolute; top:16px; left:16px; z-index:20; background:rgba(0,0,0,0.6); border:1px solid var(--border); color:#fff; width:38px; height:38px; border-radius:50%; font-size:18px;">✕</button>
-  <div id="playerBody" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
-</div>
-
-<!-- BOTTOM NAV -->
 <div class="nav">
   <div class="nbtn active" id="nHome" onclick="goTab('home')">🏠<br>Home</div>
-  <div class="nbtn" id="nDiscover" onclick="goTab('discover')">👥<br>Friends</div>
-  <div class="nbtn" onclick="openStudio()"><div class="tik-plus">+</div></div>
+  <div class="nbtn" id="nDiscover" onclick="goTab('discover')">🔍<br>Discover</div>
+  <div class="nbtn" onclick="openStudio()"><div class="plus">+</div></div>
   <div class="nbtn" id="nInbox" onclick="goTab('inbox')">💬<br>Inbox</div>
   <div class="nbtn" id="nProfile" onclick="goTab('profile')">👤<br>Profile</div>
 </div>
 
-<!-- STUDIO MODAL WITH EFFECTS & FILTERS -->
 <div class="modal" id="studioModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h3>🎬 M•Chat Studio & Effects</h3>
-      <button type="button" onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:22px;">✕</button>
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <h3>🎬 Record / Upload Video</h3>
+      <button onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
-
     <div class="cam-box">
-      <video id="camVid" class="fx-none" autoplay playsinline></video>
-      <img id="prevImg" class="fx-none hidden">
-      <button type="button" class="pill" style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.6);" onclick="flipCam()">🔄 Flip</button>
-      <div id="selSoundTag" class="pill hidden" style="position:absolute; top:10px; left:10px; background:rgba(254,44,85,0.85); border:none;">🎵 Sound</div>
-      <button type="button" class="shutter" id="shutBtn" onclick="toggleRec()"></button>
+      <video id="camVid" autoplay playsinline></video>
+      <button class="pill" style="position:absolute; top:10px; right:10px;" onclick="flipCam()">🔄 Flip</button>
+      <button class="shutter" id="shutBtn" onclick="toggleRec()"></button>
     </div>
-
-    <div style="font-size:12px; color:var(--muted); font-weight:700;">✨ Halluu & Effects Filadhu:</div>
-    <div class="filter-strip" id="filterStrip">
-      <div class="fchip active" onclick="setFilter('fx-none', this)">Normal</div>
-      <div class="fchip" onclick="setFilter('fx-beauty', this)">✨ Beauty Glow</div>
-      <div class="fchip" onclick="setFilter('fx-warm', this)">☀️ Warm Gold</div>
-      <div class="fchip" onclick="setFilter('fx-vivid', this)">🌈 Vivid Pop</div>
-      <div class="fchip" onclick="setFilter('fx-cool', this)">❄️ Cool Blue</div>
-      <div class="fchip" onclick="setFilter('fx-cyber', this)">💜 Neon Vibe</div>
-      <div class="fchip" onclick="setFilter('fx-vintage', this)">🎞️ Vintage</div>
-      <div class="fchip" onclick="setFilter('fx-bw', this)">🖤 B&W</div>
-    </div>
-
-    <div style="display:flex; gap:8px; margin-bottom:8px;">
-      <label class="pill" style="flex:1; text-align:center; padding:10px;">
-        📁 Gallery (Video/Photo)
-        <input type="file" accept="video/*,image/*" class="hidden" onchange="pickFile(this)">
-      </label>
-      <button type="button" class="pill" style="flex:1; padding:10px;" onclick="openSoundPicker()">🎵 Add Music</button>
-    </div>
-
-    <div id="soundPickerBox" class="card hidden" style="padding:10px;">
-      <div style="display:flex; gap:6px; margin-bottom:6px;">
-        <input id="stMusicQ" class="inp" style="margin:0; padding:8px; font-size:13px;" placeholder="Maqaa sirbaa barreessi...">
-        <button type="button" class="pill" style="background:var(--tikred);" onclick="searchStudioMusic()">Search</button>
-      </div>
-      <div id="stMusicRes" style="max-height:110px; overflow-y:auto;"></div>
-    </div>
-
-    <input id="capInp" class="inp" placeholder="Ibsa viidiyoo barreessi (Caption)...">
-    <div id="upStat" style="font-size:12px; color:var(--tikcyan); margin-bottom:8px; font-weight:700;"></div>
-    <button type="button" class="btn" id="pubBtn" onclick="publishPost()">🚀 Post Now</button>
+    <label class="pill" style="width:100%; display:block; text-align:center; padding:10px; margin-bottom:8px;">
+      📁 Or Pick Video/Photo from Gallery (Max 8MB)
+      <input type="file" accept="video/*,image/*" class="hidden" onchange="pickFile(this)">
+    </label>
+    <input id="capInp" class="inp" placeholder="Write caption...">
+    <div id="upStat" style="font-size:12px; color:var(--accent); margin-bottom:8px;"></div>
+    <button class="btn" id="pubBtn" onclick="publishPost()">🚀 Post Video Now</button>
   </div>
 </div>
 
-<!-- FOLLOWERS / FOLLOWING MODAL -->
-<div class="modal" id="followListModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-      <h3 id="flTitle">Following</h3>
-      <button type="button" onclick="closeModal('followListModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <div id="flBody" style="max-height:50vh; overflow-y:auto;"></div>
-  </div>
-</div>
-
-<!-- GIFT MODAL -->
 <div class="modal" id="giftModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between;">
       <h3>🎁 Send Gift to <span id="gTo">@User</span></h3>
-      <button type="button" onclick="closeModal('giftModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+      <button onclick="closeModal('giftModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
     <div class="gift-grid">
       <div class="gitem" onclick="sendGift('🌹','Rose',5)">🌹<br><b>Rose</b><br><small style="color:var(--gold);">5 Coins</small></div>
@@ -459,128 +169,92 @@
   </div>
 </div>
 
-<!-- WALLET MODAL -->
 <div class="modal" id="walletModal">
   <div class="sheet">
     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
       <h3>🪙 Buy Coins</h3>
-      <button type="button" onclick="closeModal('walletModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
+      <button onclick="closeModal('walletModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
     </div>
     <div class="card" style="font-size:12px;">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
     <select id="pkgSel" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option><option value="1500">1500 Coins - 500 ETB</option></select>
     <input id="txInp" class="inp" placeholder="Enter Transaction ID...">
-    <button type="button" class="btn" onclick="buyCoins()">✅ Submit Order</button>
+    <button class="btn" onclick="buyCoins()">✅ Submit Order</button>
     <div id="adminBox" class="hidden" style="margin-top:12px;"><h4>👑 Admin Orders</h4><div id="orderList"></div></div>
   </div>
 </div>
 
-<!-- COMMENTS MODAL -->
 <div class="modal" id="commModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between;"><h3>💬 Comments</h3><button type="button" onclick="closeModal('commModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
+    <div style="display:flex; justify-content:space-between;"><h3>💬 Comments</h3><button onclick="closeModal('commModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
     <div id="commList" style="max-height:40vh; overflow-y:auto; margin:10px 0;"></div>
-    <div style="display:flex; gap:6px;"><input id="cInp" class="inp" style="margin:0;" placeholder="Yaada barreessi..."><button type="button" class="btn" style="width:auto; padding:0 14px;" onclick="addComm()">Post</button></div>
+    <div style="display:flex; gap:6px;"><input id="cInp" class="inp" style="margin:0;" placeholder="Comment..."><button class="btn" style="width:auto; padding:0 14px;" onclick="addComm()">Post</button></div>
   </div>
 </div>
 
-<!-- LIVE MODAL -->
 <div class="modal" id="liveModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between;"><h3>🔴 Live Stream</h3><button type="button" onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
+    <div style="display:flex; justify-content:space-between;"><h3>🔴 Live Stream</h3><button onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
     <video id="liveVid" autoplay playsinline muted style="width:100%; height:220px; background:#000; border-radius:14px; margin:10px 0;"></video>
-    <button type="button" class="btn" onclick="startLive()">🎥 Start Camera Live</button>
+    <button class="btn" style="background:var(--red); color:#fff;" onclick="startLive()">🎥 Start Camera Live</button>
   </div>
 </div>
 
 <script>
-  // Service Worker qulqulluu ./sw.js irraa galmeessa
-  let deferredPrompt = null;
+  // Clear old service workers
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister()));
   }
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    const bar = document.getElementById('installBar');
-    if (bar) bar.style.display = 'flex';
-  });
-
-  async function triggerPWAInstall() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installBar').style.display = 'none';
-      if (outcome === 'accepted') toast('🎉 M•Chat App bu\'aa jira!');
-    } else {
-      toast('Chrome gubbaa tuqaa sadii (⋮) tuqii "Add to Home screen" ykn "Install app" filadhu.');
-    }
-  }
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
-    authDomain: "voxbridge-studio.firebaseapp.com",
-    databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
-    projectId: "voxbridge-studio",
-    storageBucket: "voxbridge-studio.firebasestorage.app",
-    messagingSenderId: "310852389364",
-    appId: "1:310852389364:web:189abe2beaaede337791a1"
-  };
-
-  let auth = null, db = null;
+  let db = null;
   try {
-    if (typeof firebase !== 'undefined') {
-      firebase.initializeApp(firebaseConfig);
-      auth = firebase.auth();
-      db = firebase.database();
-    }
-  } catch (e) {}
+    firebase.initializeApp({
+      apiKey: "AIzaSyB09XeckKhOXo2m7cbnTgTBe8wlqQrb6w4",
+      authDomain: "voxbridge-studio.firebaseapp.com",
+      databaseURL: "https://voxbridge-studio-default-rtdb.firebaseio.com",
+      projectId: "voxbridge-studio"
+    });
+    db = firebase.database();
+  } catch (initErr) {
+    document.getElementById('authErr').innerText = "Init Error: " + initErr.message;
+  }
 
-  let mode = 'login', feedMode = 'foryou', profTab = 'posts', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
+  let mode = 'login', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
   let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
-  let currentFx = 'fx-none', selectedAudio = null;
 
   function toast(m) {
     const t = document.getElementById('toast');
     t.innerText = m;
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 3500);
-  }
-
-  function safeGet(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; }
-  }
-  function safeSet(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+    setTimeout(() => t.style.display = 'none', 4500);
   }
 
   function enterApp(userObj) {
     me = userObj;
-    me.following = Array.isArray(me.following) ? me.following : [];
-    safeSet('vb_saved_user', me);
+    me.following = me.following || [];
+    localStorage.setItem('vb_v49_user', JSON.stringify(me));
     document.getElementById('authGate').classList.add('hidden');
     startSync();
   }
 
+  window.addEventListener('DOMContentLoaded', () => {
+    const cached = localStorage.getItem('vb_v49_user');
+    if (cached) {
+      try {
+        const u = JSON.parse(cached);
+        if (u && u.key) enterApp(u);
+      } catch (e) {}
+    }
+  });
+
   function setAuth(m) {
     mode = m;
-    const tL = document.getElementById('tabLogin');
-    const tR = document.getElementById('tabReg');
-    tL.style.background = m === 'login' ? 'var(--tikred)' : '#18181b';
-    tR.style.background = m === 'register' ? 'var(--tikred)' : '#18181b';
+    document.getElementById('tabLogin').style.background = m === 'login' ? 'var(--accent)' : 'var(--bg)';
+    document.getElementById('tabLogin').style.color = m === 'login' ? '#041510' : '#fff';
+    document.getElementById('tabReg').style.background = m === 'register' ? 'var(--accent)' : 'var(--bg)';
+    document.getElementById('tabReg').style.color = m === 'register' ? '#041510' : '#fff';
     document.getElementById('regName').classList.toggle('hidden', m === 'login');
     document.getElementById('authBtn').innerText = m === 'login' ? 'Login' : 'Register';
     document.getElementById('authErr').innerText = '';
-  }
-
-  function withTimeout(promise, ms) {
-    return Promise.race([
-      promise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
-    ]);
   }
 
   async function doAuth() {
@@ -592,28 +266,314 @@
     err.innerText = '';
 
     const cleanU = rawU.replace(/[^a-zA-Z0-9_]/g, '');
-    if (cleanU.length < 3) { err.innerText = 'Username yoo xiqqaate qubee 3 ta\'uu qaba!'; return; }
-    if (p.length < 4) { err.innerText = 'Password yoo xiqqaate qubee/lakkoofsa 4 ta\'uu qaba!'; return; }
+    if (cleanU.length < 3) {
+      err.innerText = 'Username must be at least 3 letters/numbers!';
+      return;
+    }
+    if (p.length < 4) {
+      err.innerText = 'Password must be at least 4 characters!';
+      return;
+    }
+    if (!db) {
+      err.innerText = 'Database not loaded! Check internet connection.';
+      return;
+    }
 
     const k = cleanU.toLowerCase();
-    const email = k + '@voxbridge.app';
-    const fbPass = p.length < 6 ? p + '00' : p;
     btn.disabled = true;
-    btn.innerText = 'Seenaa jira...';
-
-    let localUsers = safeGet('vb_all_users', {});
+    btn.innerText = 'Connecting...';
 
     try {
+      const snap = await db.ref('users/' + k).once('value');
       if (mode === 'register') {
-        let existsInDb = false;
-        if (db) {
-          try {
-            const snap = await withTimeout(db.ref('users/' + k).once('value'), 3000);
-            if (snap.exists()) existsInDb = true;
-          } catch (e) {}
+        if (snap.exists()) {
+          err.innerText = 'Username "' + cleanU + '" already exists! Tap Login.';
+          btn.disabled = false;
+          btn.innerText = 'Register';
+          return;
         }
-        if (existsInDb) {
-          err.innerText = 'Username "' + cleanU + '" duraan galmaa\'eera! Login tuqi.';
-          btn.disabled = false; btn.innerText = 'Register'; return;
+        const newUser = {
+          username: cleanU,
+          key: k,
+          fullName: fullName || cleanU,
+          pass: p,
+          coins: 100,
+          diamonds: 10,
+          following: []
+        };
+        await db.ref('users/' + k).set(newUser);
+        enterApp(newUser);
+      } else {
+        if (!snap.exists()) {
+          err.innerText = 'Account "' + cleanU + '" not found! Tap Register first.';
+          btn.disabled = false;
+          btn.innerText = 'Login';
+          return;
         }
-        const newUser = { username: cleanU, key: k, fullName: fullName || cleanU
+        const dbUser = snap.val();
+        if (dbUser.pass && dbUser.pass !== p) {
+          err.innerText = 'Wrong password! Try again.';
+          btn.disabled = false;
+          btn.innerText = 'Login';
+          return;
+        }
+        enterApp(dbUser);
+      }
+    } catch (e) {
+      err.innerText = 'Firebase Error: ' + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = mode === 'login' ? 'Login' : 'Register';
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('vb_v49_user');
+    location.reload();
+  }
+
+  function startSync() {
+    db.ref('users').on('value', s => {
+      users = s.val() || {};
+      if (users[me.key]) {
+        me = users[me.key];
+        me.following = me.following || [];
+        localStorage.setItem('vb_v49_user', JSON.stringify(me));
+      }
+      renderProfile();
+      renderCreators();
+      document.getElementById('roomSel').innerHTML = '<option value="global">🌍 Global Chat</option>' +
+        Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
+    }, e => toast('Database Rules Error: ' + e.message));
+
+    db.ref('posts').on('value', s => {
+      const o = s.val() || {};
+      posts = Object.keys(o).map(id => ({ id, ...o[id] })).reverse();
+      renderFeed();
+      renderProfile();
+    });
+
+    db.ref('orders').on('value', s => renderOrders(s.val() || {}));
+    loadChat();
+  }
+
+  function renderFeed() {
+    const f = document.getElementById('feed');
+    if (!posts.length) {
+      f.innerHTML = `<div class="slide"><div style="text-align:center;"><h3>🎬 No Videos Yet</h3><br><button class="btn" style="width:auto;padding:12px 22px;" onclick="openStudio()">+ Record Video</button></div></div>`;
+      return;
+    }
+    f.innerHTML = posts.map(p => {
+      const k = (p.authorKey || '').toLowerCase();
+      const isF = (me.following || []).includes(k);
+      let media = `<div style="padding:30px;text-align:center;"><h2>${p.text || ''}</h2></div>`;
+      if (p.mediaUrl && p.mediaType === 'video') media = `<video src="${p.mediaUrl}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
+      else if (p.mediaUrl && p.mediaType === 'image') media = `<img src="${p.mediaUrl}">`;
+      else if (p.mediaUrl && p.mediaType === 'audio') media = `<div style="text-align:center;padding:20px;"><h3>${p.text}</h3><br><audio src="${p.mediaUrl}" controls></audio></div>`;
+      return `<div class="slide">${media}
+        <div class="actions">
+          ${k !== me.key ? `<div class="act" onclick="toggleFollow('${k}')"><div class="act-circle" style="background:${isF?'var(--accent)':'var(--red)'}">${isF?'✓':'+'}</div></div>` : ''}
+          <div class="act" onclick="likePost('${p.id}',${p.likes||0})"><div class="act-circle">❤️</div>${p.likes||0}</div>
+          <div class="act" onclick="openComm('${p.id}')"><div class="act-circle">💬</div>${p.comments?Object.keys(p.comments).length:0}</div>
+          <div class="act" onclick="openGift('${k}')"><div class="act-circle" style="border-color:var(--gold);">🎁</div>Gift</div>
+        </div>
+        <div class="info"><b>@${p.author}</b><div>${p.text||''}</div></div>
+      </div>`;
+    }).join('');
+  }
+
+  function likePost(id, c) { db.ref('posts/' + id + '/likes').set(c + 1); }
+
+  function openComm(id) {
+    activePost = id;
+    const p = posts.find(x => x.id === id);
+    const list = p && p.comments ? Object.values(p.comments) : [];
+    document.getElementById('commList').innerHTML = list.map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>@${c.user}:</b> ${c.text}</div>`).join('') || 'No comments';
+    openModal('commModal');
+  }
+  function addComm() {
+    const t = document.getElementById('cInp').value.trim(); if (!t) return;
+    document.getElementById('cInp').value = '';
+    db.ref('posts/' + activePost + '/comments').push({ user: me.username, text: t });
+    closeModal('commModal');
+  }
+
+  async function openStudio() {
+    openModal('studioModal');
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: 480 }, audio: true });
+      const v = document.getElementById('camVid'); v.srcObject = camStream; v.muted = true; v.play();
+    } catch (e) { document.getElementById('upStat').innerText = 'Camera blocked — pick file from Gallery'; }
+  }
+  function closeStudio() {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    closeModal('studioModal');
+  }
+  function flipCam() { facing = facing === 'user' ? 'environment' : 'user'; closeStudio(); openStudio(); }
+  function toggleRec() {
+    const b = document.getElementById('shutBtn');
+    if (!rec || rec.state === 'inactive') {
+      if (!camStream) return;
+      chunks = []; rec = new MediaRecorder(camStream, { videoBitsPerSecond: 500000 });
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        selFile = new File([blob], 'cam.webm', { type: 'video/webm' });
+        const v = document.getElementById('camVid'); v.srcObject = null; v.src = URL.createObjectURL(blob); v.muted = false; v.controls = true;
+        document.getElementById('upStat').innerText = '✅ Video ready (' + (blob.size/1048576).toFixed(1) + ' MB)';
+      };
+      rec.start(); b.classList.add('rec'); document.getElementById('upStat').innerText = '🔴 Recording... Tap again to stop';
+    } else { rec.stop(); b.classList.remove('rec'); }
+  }
+  function pickFile(inp) {
+    const f = inp.files[0]; if (!f) return;
+    if (f.size > 8 * 1048576) { toast('Max 8MB!'); return; }
+    selFile = f; document.getElementById('upStat').innerText = '✅ Selected: ' + f.name;
+  }
+  async function publishPost() {
+    const text = document.getElementById('capInp').value.trim();
+    if (!text && !selFile) { toast('Record video or write text!'); return; }
+    const btn = document.getElementById('pubBtn'); btn.disabled = true; btn.innerText = 'Posting...';
+    let mediaUrl = '', mediaType = '';
+    if (selFile) {
+      mediaType = selFile.type.startsWith('video') ? 'video' : 'image';
+      mediaUrl = await new Promise(r => { const rd = new FileReader(); rd.onload = () => r(rd.result); rd.readAsDataURL(selFile); });
+    }
+    await db.ref('posts').push({ author: me.username, authorKey: me.key, text, mediaUrl, mediaType, likes: 0 });
+    selFile = null; document.getElementById('capInp').value = ''; btn.disabled = false; btn.innerText = '🚀 Post Video Now';
+    closeStudio(); goTab('home');
+  }
+
+  function openGift(k) { giftTo = k; document.getElementById('gTo').innerText = '@' + k; openModal('giftModal'); }
+  async function sendGift(em, name, cost) {
+    if ((me.coins || 0) < cost) { closeModal('giftModal'); toast('Not enough coins!'); openWallet(); return; }
+    await db.ref('users/' + me.key + '/coins').set(me.coins - cost);
+    if (users[giftTo]) await db.ref('users/' + giftTo + '/diamonds').set((users[giftTo].diamonds || 0) + Math.round(cost * 0.7));
+    closeModal('giftModal'); toast(em + ' Sent ' + name + '!');
+  }
+
+  function openWallet() {
+    openModal('walletModal');
+    document.getElementById('adminBox').classList.toggle('hidden', !['mulatu', 'mengee', 'admin'].includes(me.key));
+  }
+  async function buyCoins() {
+    const coins = Number(document.getElementById('pkgSel').value);
+    const tx = document.getElementById('txInp').value.trim();
+    if (!tx) { toast('Enter Transaction ID!'); return; }
+    await db.ref('orders').push({ user: me.username, userKey: me.key, coins, tx, status: 'pending' });
+    document.getElementById('txInp').value = ''; toast('✅ Order submitted!'); closeModal('walletModal');
+  }
+  function renderOrders(o) {
+    document.getElementById('orderList').innerHTML = Object.entries(o).reverse().map(([id, x]) => `
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>
+        ${x.status === 'pending' ? `<button class="pill" style="background:var(--accent);color:#041510;" onclick="approveOrder('${id}','${x.userKey}',${x.coins})">Approve</button>` : '✅'}
+      </div>`).join('');
+  }
+  async function approveOrder(id, k, c) {
+    if (!users[k]) return;
+    await db.ref('users/' + k + '/coins').set((users[k].coins || 0) + Number(c));
+    await db.ref('orders/' + id + '/status').set('approved');
+    toast('Approved +' + c + ' Coins!');
+  }
+
+  async function searchMusic() {
+    const q = document.getElementById('searchInp').value.trim(); if (!q) return;
+    const r = await fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(q) + '&media=music&limit=10');
+    const d = await r.json();
+    document.getElementById('musicList').innerHTML = (d.results || []).map(t => `
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b>${t.trackName}</b><br><small>${t.artistName}</small></div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill" onclick="const p=document.getElementById('mPlayer');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play();">▶️</button>
+          <button class="pill" onclick="db.ref('posts').push({author:me.username,authorKey:me.key,text:'🎵 ${t.trackName}',mediaUrl:'${t.previewUrl}',mediaType:'audio',likes:0});goTab('home');">+Post</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function claimDaily() {
+    const d = new Date().toDateString();
+    if (localStorage.getItem('vb_d') === d) { toast('Already claimed today!'); return; }
+    db.ref('users/' + me.key + '/coins').set((me.coins || 0) + 25);
+    localStorage.setItem('vb_d', d); toast('+25 Coins added!');
+  }
+
+  function renderCreators() {
+    if (!me) return;
+    document.getElementById('creatorList').innerHTML = Object.values(users).filter(u => u.key !== me.key).map(u => {
+      const isF = (me.following || []).includes(u.key);
+      return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <b>@${u.username}</b>
+        <button class="pill" style="background:${isF?'var(--card2)':'var(--red)'}" onclick="toggleFollow('${u.key}')">${isF?'Following':'+ Follow'}</button>
+      </div>`;
+    }).join('');
+  }
+  function toggleFollow(k) {
+    let f = me.following || [];
+    f = f.includes(k) ? f.filter(x => x !== k) : [...f, k];
+    db.ref('users/' + me.key + '/following').set(f);
+  }
+
+  function loadChat() {
+    if (!me) return;
+    const room = document.getElementById('roomSel').value;
+    const path = room === 'global' ? 'public_chat' : 'dms/' + [me.key, room].sort().join('_');
+    db.ref(path).limitToLast(25).off();
+    db.ref(path).limitToLast(25).on('value', async s => {
+      const lang = document.getElementById('langSel').value;
+      const list = Object.values(s.val() || {});
+      const html = await Promise.all(list.map(async m => {
+        let tr = '';
+        try {
+          const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(m.text)}`);
+          const d = await r.json(); tr = d[0].map(x => x[0]).join('');
+        } catch (e) {}
+        return `<div style="margin-bottom:8px;padding:8px;border-radius:10px;background:var(--card2);">
+          <b style="color:var(--gold);font-size:11px;">@${m.name}</b><div>${m.text}</div>
+          ${tr && tr !== m.text ? `<div style="font-size:11px;color:#a7f3d0;">🌐 ${tr}</div>` : ''}
+        </div>`;
+      }));
+      const box = document.getElementById('chatBox'); box.innerHTML = html.join(''); box.scrollTop = box.scrollHeight;
+    });
+  }
+  function sendChat() {
+    const t = document.getElementById('msgInp').value.trim(); if (!t) return;
+    document.getElementById('msgInp').value = '';
+    const room = document.getElementById('roomSel').value;
+    const path = room === 'global' ? 'public_chat' : 'dms/' + [me.key, room].sort().join('_');
+    db.ref(path).push({ from: me.key, name: me.username, text: t });
+  }
+
+  async function startLive() {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById('liveVid').srcObject = liveStream;
+  }
+  function stopLive() {
+    if (liveStream) liveStream.getTracks().forEach(t => t.stop());
+    closeModal('liveModal');
+  }
+
+  function renderProfile() {
+    if (!me) return;
+    document.getElementById('pName').innerText = '@' + me.username;
+    document.getElementById('pCoins').innerText = me.coins || 0;
+    document.getElementById('stDiam').innerText = me.diamonds || 0;
+    document.getElementById('stFing').innerText = (me.following || []).length;
+    document.getElementById('stFers').innerText = Object.values(users).filter(u => (u.following || []).includes(me.key)).length;
+    document.getElementById('myPosts').innerHTML = posts.filter(p => p.authorKey === me.key).map(p => `
+      <div class="card" style="display:flex;justify-content:space-between;"><span>${p.text||'Post'}</span><button class="pill" style="background:var(--red);" onclick="db.ref('posts/${p.id}').remove()">Delete</button></div>`).join('');
+  }
+
+  function goTab(t) {
+    ['vHome','vDiscover','vInbox','vProfile'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['nHome','nDiscover','nInbox','nProfile'].forEach(id => document.getElementById(id).classList.remove('active'));
+    if (t==='home'){ document.getElementById('vHome').classList.remove('hidden'); document.getElementById('nHome').classList.add('active'); }
+    if (t==='discover'){ document.getElementById('vDiscover').classList.remove('hidden'); document.getElementById('nDiscover').classList.add('active'); }
+    if (t==='inbox'){ document.getElementById('vInbox').classList.remove('hidden'); document.getElementById('nInbox').classList.add('active'); loadChat(); }
+    if (t==='profile'){ document.getElementById('vProfile').classList.remove('hidden'); document.getElementById('nProfile').classList.add('active'); }
+  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+</script>
+</body>
+</html>
