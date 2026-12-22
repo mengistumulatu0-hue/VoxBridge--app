@@ -1,101 +1,171 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#09090b">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
-<link rel="manifest" href="./manifest.json?v=7">
-<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/134/134914.png">
-<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/134/134914.png">
+<link rel="manifest" href="./manifest.json?v=8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='46' y='46' width='420' height='420' rx='90' fill='%2309090b'/%3E%3Crect x='135' y='155' width='115' height='75' rx='36' fill='%2310b981'/%3E%3Crect x='262' y='175' width='115' height='75' rx='36' fill='%23ef4444'/%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='92' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='46' y='46' width='420' height='420' rx='90' fill='%2309090b'/%3E%3Crect x='135' y='155' width='115' height='75' rx='36' fill='%2310b981'/%3E%3Crect x='262' y='175' width='115' height='75' rx='36' fill='%23ef4444'/%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='92' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  :root{--red:#fe2c55;--cyan:#25f4ee;--gold:#fbbf24;--green:#10b981;--card:#121212;--card2:#1f1f23;--muted:#a1a1aa;--border:rgba(255,255,255,0.13)}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:#000;color:#fff;height:100vh;overflow:hidden}
   .hidden{display:none!important}
-  .inp{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#18181b;color:#fff;margin-bottom:10px;font-size:15px}
-  .btn{width:100%;padding:14px;border-radius:12px;border:none;background:#fe2c55;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
-  .pill{background:#1e1e1e;border:1px solid #333;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
-  .card{background:#121212;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:10px}
-  #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:#fe2c55;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
+  .inp{width:100%;padding:13px;border-radius:12px;border:1px solid var(--border);background:#18181b;color:#fff;margin-bottom:10px;font-size:15px;outline:none}
+  .inp:focus{border-color:var(--red)}
+  .btn{width:100%;padding:14px;border-radius:12px;border:none;background:var(--red);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+  .pill{background:var(--card2);border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
+
+  #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--red);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.7)}
+
+  /* AUTH */
   #authGate{position:fixed;inset:0;background:#09090b;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
-  .auth-box{width:100%;max-width:370px;background:#121212;border:1px solid #27272a;border-radius:24px;padding:24px;text-align:center}
-  .logo-box{width:80px;height:80px;margin:0 auto 10px;border-radius:20px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:3px;display:flex;align-items:center;justify-content:center}
-  .logo-in{width:100%;height:100%;border-radius:17px;background:#121212;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fbbf24}
-  .top-bar{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent)}
-  #feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory}
+  .auth-box{width:100%;max-width:370px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px;text-align:center}
+  .logo-box{width:82px;height:82px;margin:0 auto 10px;border-radius:22px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:3px}
+  .logo-in{width:100%;height:100%;border-radius:19px;background:#09090b;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .b-row{display:flex;gap:4px;margin-bottom:3px}
+  .b1{width:16px;height:10px;border-radius:5px;background:#10b981}
+  .b2{width:16px;height:10px;border-radius:5px;background:#ef4444;margin-top:3px}
+
+  /* TIKTOK TOP BAR */
+  .top-bar{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.82),transparent)}
+  .ftabs{display:flex;gap:18px;align-items:center}
+  .ftab{font-size:16px;font-weight:700;color:rgba(255,255,255,0.65);cursor:pointer;position:relative;padding-bottom:5px}
+  .ftab.active{color:#fff;font-weight:900}
+  .ftab.active::after{content:'';position:absolute;bottom:0;left:22%;right:22%;height:3px;background:#fff;border-radius:2px}
+
+  /* TIKTOK FULLSCREEN FEED */
+  #feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+  #feed::-webkit-scrollbar{display:none}
   .slide{position:relative;height:calc(100vh - 58px);width:100%;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .slide video,.slide img{width:100%;height:100%;object-fit:cover}
-  .actions{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:20}
+  .slide::after{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);pointer-events:none}
+
+  /* TIKTOK RIGHT SIDEBAR */
+  .actions{position:absolute;right:10px;bottom:22px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:20}
+  .av-wrap{position:relative;width:48px;height:48px;margin-bottom:6px}
+  .av-ring{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:2px;overflow:hidden}
+  .av-in{width:100%;height:100%;border-radius:50%;background:#18181b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;object-fit:cover}
+  .fol-btn{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #000;cursor:pointer}
+  .fol-btn.on{background:#27272a;color:var(--green);font-size:11px}
   .act{text-align:center;font-size:12px;font-weight:700;cursor:pointer;text-shadow:0 1px 4px #000}
-  .info{position:absolute;left:14px;right:74px;bottom:20px;z-index:20;text-shadow:0 1px 6px #000}
+  .act-ic{font-size:30px;line-height:1;margin-bottom:2px;transition:transform 0.15s}
+  .act:active .act-ic{transform:scale(1.3)}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+  .disc{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#3f3f46 25%,#18181b 60%,#000 100%);border:6px solid #27272a;display:flex;align-items:center;justify-content:center;font-size:14px;animation:spin 5s linear infinite;margin-top:4px}
+
+  /* TIKTOK BOTTOM INFO */
+  .info{position:absolute;left:14px;right:76px;bottom:18px;z-index:20;text-shadow:0 1px 6px #000}
+  .info-u{font-size:16px;font-weight:900;margin-bottom:5px;display:flex;align-items:center;gap:8px}
+  .info-cap{font-size:14px;line-height:1.35;margin-bottom:8px}
+  .info-snd{font-size:12px;color:#f4f4f5;display:flex;align-items:center;gap:6px;font-weight:600}
+
+  /* TIKTOK PROFILE */
   .page{height:calc(100vh - 58px);overflow-y:auto;padding:14px;background:#09090b}
-  .nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid #27272a;display:flex;align-items:center;justify-content:space-around;z-index:150}
-  .nbtn{text-align:center;font-size:10px;color:#a1a1aa;cursor:pointer;flex:1}
-  .nbtn.active{color:#fff;font-weight:800}
-  .tik-plus{width:44px;height:30px;border-radius:8px;background:#fff;color:#000;font-size:22px;font-weight:900;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #10b981,3px 0 0 #ef4444}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:600;display:none;align-items:flex-end;justify-content:center}
-  .modal.open{display:flex}
-  .sheet{width:100%;max-width:480px;background:#121212;border-top:1px solid #27272a;border-radius:22px 22px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
-  .tiktok-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:10px -14px}
-  .tgrid-item{position:relative;aspect-ratio:3/4;background:#18181b;overflow:hidden}
+  .tk-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px}
+  .tk-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .tk-name{font-size:23px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .tk-lvl{width:22px;height:22px;border-radius:50%;background:var(--red);font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+  .tk-handle{font-size:13px;color:var(--muted);margin-top:2px;font-weight:600}
+  .tk-stats{display:flex;gap:20px;margin-top:14px}
+  .tk-stats b{font-size:17px;font-weight:900;display:block}
+  .tk-stats span{font-size:12px;color:var(--muted)}
+  .tk-av-box{position:relative;padding-top:14px}
+  .tk-bubble{position:absolute;top:-4px;right:4px;background:#27272a;color:#e4e4e7;font-size:11px;font-weight:600;padding:4px 10px;border-radius:14px;border:1px solid var(--border);white-space:nowrap;cursor:pointer}
+  .tk-av{width:86px;height:86px;border-radius:50%;background:#18181b;border:2px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;cursor:pointer}
+  .tk-av img{width:100%;height:100%;object-fit:cover}
+  .tk-plus-c{position:absolute;bottom:2px;right:2px;width:26px;height:26px;border-radius:50%;background:var(--cyan);color:#000;font-size:18px;font-weight:900;border:3px solid #09090b;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .tk-bio{font-size:14px;margin:10px 0}
+  .tk-btns{display:flex;gap:8px;margin-bottom:12px}
+  .tk-btn{flex:1;padding:10px;border-radius:10px;background:#1f1f23;border:1px solid var(--border);color:#fff;font-size:13px;font-weight:800;text-align:center;cursor:pointer}
+  .ptabs{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:0 -14px 2px}
+  .ptab{flex:1;text-align:center;padding:10px;font-size:16px;color:var(--muted);cursor:pointer;position:relative}
+  .ptab.active{color:#fff;font-weight:900}
+  .ptab.active::after{content:'';position:absolute;bottom:0;left:28%;right:28%;height:2px;background:#fff}
+  .tiktok-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -14px}
+  .tgrid-item{position:relative;aspect-ratio:3/4;background:#18181b;overflow:hidden;cursor:pointer}
   .tgrid-item video,.tgrid-item img{width:100%;height:100%;object-fit:cover}
+  .tgrid-play{position:absolute;bottom:5px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
+
+  /* BOTTOM NAV */
+  .nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:150}
+  .nbtn{text-align:center;font-size:10px;color:var(--muted);cursor:pointer;flex:1}
+  .nbtn.active{color:#fff;font-weight:800}
+  .tik-plus{width:46px;height:30px;border-radius:8px;background:#fff;color:#000;font-size:22px;font-weight:900;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55}
+
+  /* MODALS & FILTERS */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,0.86);z-index:600;display:none;align-items:flex-end;justify-content:center}
+  .modal.open{display:flex}
+  .sheet{width:100%;max-width:480px;background:#121212;border-top:1px solid var(--border);border-radius:22px 22px 0 0;padding:18px;max-height:92vh;overflow-y:auto}
+  .fstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+  .fchip{flex:0 0 auto;padding:6px 12px;border-radius:14px;background:#1f1f23;border:1px solid var(--border);font-size:12px;font-weight:700;cursor:pointer}
+  .fchip.active{background:var(--red);border-color:var(--red)}
+  .fx-none{filter:none}.fx-beauty{filter:brightness(1.12) contrast(0.95) saturate(1.15)}.fx-warm{filter:sepia(0.32) saturate(1.45)}.fx-vivid{filter:saturate(1.75) contrast(1.15)}.fx-cool{filter:hue-rotate(15deg) saturate(1.25)}.fx-cyber{filter:hue-rotate(290deg) saturate(1.6)}.fx-vintage{filter:sepia(0.65)}.fx-bw{filter:grayscale(1) contrast(1.25)}
   .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-  .gitem{background:#18181b;border:1px solid #333;border-radius:14px;padding:10px;text-align:center;cursor:pointer}
+  .gitem{background:#18181b;border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="toast"></div>
 
+<!-- AUTH -->
 <div id="authGate">
   <div class="auth-box">
-    <div class="logo-box"><div class="logo-in">M•Chat</div></div>
-    <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat Studio</h2>
-    <div style="font-size:12px;color:#10b981;margin-bottom:10px;font-weight:700">v7 Ready ✅</div>
+    <div class="logo-box"><div class="logo-in"><div class="b-row"><div class="b1"></div><div class="b2"></div></div><b style="color:#fbbf24;font-size:16px">M•Chat</b></div></div>
+    <h2 style="background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900">M•Chat</h2>
+    <div style="font-size:12px;color:var(--green);margin-bottom:12px;font-weight:700">v8 TikTok Edition ✅</div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="tLog">Login</button>
-      <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid #333">Register</button>
+      <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid var(--border)">Register</button>
     </div>
     <input type="text" id="rName" class="inp hidden" placeholder="Full Name">
     <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
     <input type="password" id="pInp" class="inp" placeholder="Password (min 4)">
     <button type="button" class="btn" id="goBtn">Login</button>
-    <p id="errTxt" style="color:#fe2c55;font-size:13px;margin-top:10px;font-weight:700"></p>
+    <p id="errTxt" style="color:var(--red);font-size:13px;margin-top:10px;font-weight:700"></p>
   </div>
 </div>
 
+<!-- HOME FEED -->
 <div id="vHome">
   <div class="top-bar">
-    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="openLive()">🔴 LIVE</button>
-    <div style="display:flex;gap:14px;font-weight:800;font-size:15px">
-      <span id="fFing" style="opacity:0.6;cursor:pointer" onclick="setFMode('following')">Following</span>
-      <span id="fFyp" style="border-bottom:2px solid #fff;padding-bottom:3px;cursor:pointer" onclick="setFMode('foryou')">For You</span>
+    <button type="button" class="pill" style="background:var(--red);border:none" onclick="openLive()">🔴 LIVE</button>
+    <div class="ftabs">
+      <span class="ftab" id="fFing" onclick="setFMode('following')">Following</span>
+      <span class="ftab active" id="fFyp" onclick="setFMode('foryou')">For You</span>
     </div>
-    <button type="button" class="pill" style="color:#fbbf24;border-color:#fbbf24" onclick="openWal()">🪙 <span id="topCoins">100</span></button>
+    <button type="button" class="pill" style="color:var(--gold);border-color:var(--gold)" onclick="openWal()">🪙 <span id="topCoins">100</span></button>
   </div>
   <div id="feed"></div>
 </div>
 
+<!-- DISCOVER / FRIENDS -->
 <div id="vDiscover" class="page hidden">
   <div style="display:flex;gap:6px;margin-bottom:12px">
-    <input id="sInp" class="inp" style="margin:0" placeholder="Search songs...">
+    <input id="sInp" class="inp" style="margin:0" placeholder="Search TikTok sounds & songs...">
     <button type="button" class="btn" style="width:auto;padding:0 16px" onclick="findSong()">Search</button>
   </div>
   <audio id="mPlay" controls class="hidden" style="width:100%;margin-bottom:10px"></audio>
   <div class="card" style="display:flex;justify-content:space-between;align-items:center">
     <span>🎁 Daily Bonus (+25 Coins)</span>
-    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="daily()">Claim</button>
+    <button type="button" class="pill" style="background:var(--red);border:none" onclick="daily()">Claim</button>
   </div>
   <div class="card" style="display:flex;justify-content:space-between;align-items:center">
     <span>🪙 Buy Coins (Telebirr / CBE)</span>
-    <button type="button" class="pill" style="background:#fbbf24;color:#000;border:none" onclick="openWal()">Buy Coins</button>
+    <button type="button" class="pill" style="background:var(--gold);color:#000;border:none" onclick="openWal()">Buy Coins</button>
   </div>
   <div id="sList"></div>
-  <h4 style="margin:12px 0 8px">👥 Creators</h4>
+  <h4 style="margin:12px 0 8px">👥 Suggested Creators</h4>
   <div id="cList"></div>
 </div>
 
+<!-- INBOX -->
 <div id="vInbox" class="page hidden">
   <div class="card" style="display:flex;gap:8px">
     <select id="rSel" class="inp" style="margin:0;padding:8px" onchange="getChat()"><option value="global">🌍 Global Chat</option></select>
@@ -105,29 +175,50 @@
   </div>
   <div id="cBox" class="card" style="height:56vh;overflow-y:auto"></div>
   <div style="display:flex;gap:6px">
-    <input id="mInp" class="inp" style="margin:0" placeholder="Type message...">
+    <input id="mInp" class="inp" style="margin:0" placeholder="Send message...">
     <button type="button" class="btn" style="width:auto;padding:0 18px" onclick="putChat()">Send</button>
   </div>
 </div>
 
+<!-- TIKTOK PROFILE -->
 <div id="vProfile" class="page hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-    <button type="button" class="pill" style="background:#fbbf24;color:#000;border:none" onclick="openWal()">🪙 <span id="pCoins">100</span> + Buy Coins</button>
-    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="out()">Logout</button>
+  <div class="tk-top">
+    <button type="button" class="pill" style="background:var(--gold);color:#000;border:none" onclick="openWal()">🪙 <span id="pCoins">100</span> + Buy</button>
+    <button type="button" class="pill" style="background:var(--red);border:none" onclick="out()">Logout</button>
   </div>
-  <div style="text-align:center;margin-bottom:14px">
-    <div id="pChar" style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#000">M</div>
-    <h3 id="pName">User</h3>
-    <div style="color:#a1a1aa;font-size:13px" id="pHand">@user</div>
-    <div style="display:flex;justify-content:center;gap:22px;margin-top:12px">
-      <div><b id="sFing">0</b><br><small style="color:#a1a1aa">Following</small></div>
-      <div><b id="sFers">0</b><br><small style="color:#a1a1aa">Followers</small></div>
-      <div><b id="sDiam">10</b><br><small style="color:#a1a1aa">Diamonds</small></div>
+  <div class="tk-hero">
+    <div>
+      <div class="tk-name"><span id="pName">User</span> <span class="tk-lvl" id="pLvl">0</span></div>
+      <div class="tk-handle" id="pHand">@user</div>
+      <div class="tk-stats">
+        <div><b id="sFing">0</b><span>Following</span></div>
+        <div><b id="sFers">0</b><span>Followers</span></div>
+        <div><b id="sLikes">0</b><span>Likes</span></div>
+      </div>
     </div>
+    <div class="tk-av-box">
+      <div class="tk-bubble" id="pThought" onclick="openEdit()">Spill the tea</div>
+      <label class="tk-av">
+        <img id="pAvImg" class="hidden">
+        <span id="pChar">M</span>
+        <input type="file" accept="image/*" class="hidden" onchange="upAv(this)">
+      </label>
+      <label class="tk-plus-c">+<input type="file" accept="image/*" class="hidden" onchange="upAv(this)"></label>
+    </div>
+  </div>
+  <div class="tk-bio" id="pBio">God is good!</div>
+  <div class="tk-btns">
+    <div class="tk-btn" onclick="openEdit()">✏️ Edit profile</div>
+    <div class="tk-btn" onclick="openWal()">💎 <span id="sDiam">10</span> Diamonds</div>
+  </div>
+  <div class="ptabs">
+    <div class="ptab active" id="ptP" onclick="setPTab('posts')">▤</div>
+    <div class="ptab" id="ptL" onclick="setPTab('liked')">♡</div>
   </div>
   <div id="myGrid" class="tiktok-grid"></div>
 </div>
 
+<!-- BOTTOM NAV -->
 <div class="nav">
   <div class="nbtn active" id="nHome" onclick="tab('home')">🏠<br>Home</div>
   <div class="nbtn" id="nDiscover" onclick="tab('discover')">👥<br>Friends</div>
@@ -136,87 +227,127 @@
   <div class="nbtn" id="nProfile" onclick="tab('profile')">👤<br>Profile</div>
 </div>
 
+<!-- TIKTOK STUDIO MODAL -->
 <div class="modal" id="stdModal">
   <div class="sheet">
-    <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <h3>🎬 M•Chat Studio</h3>
       <button type="button" onclick="closeStd()" style="background:none;border:none;color:#fff;font-size:22px">✕</button>
     </div>
-    <video id="camV" autoplay playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;object-fit:cover;margin-bottom:8px"></video>
-    <div style="display:flex;gap:8px;margin-bottom:8px">
-      <button type="button" class="pill" style="flex:1;padding:10px;background:#fe2c55;border:none" id="recB" onclick="recVid()">🔴 Record</button>
-      <label class="pill" style="flex:1;text-align:center;padding:10px">📁 Gallery<input type="file" accept="video/*,image/*" class="hidden" onchange="pickF(this)"></label>
+    <div style="position:relative">
+      <video id="camV" class="fx-none" autoplay playsinline muted style="width:100%;height:270px;background:#000;border-radius:16px;object-fit:cover"></video>
+      <button type="button" class="pill" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.6)" onclick="flipC()">🔄 Flip</button>
+      <div id="sndTag" class="pill hidden" style="position:absolute;top:10px;left:10px;background:var(--red);border:none">🎵 Sound</div>
     </div>
-    <input id="capI" class="inp" placeholder="Write caption...">
-    <div id="stTxt" style="font-size:12px;color:#25f4ee;margin-bottom:8px"></div>
-    <button type="button" class="btn" id="postB" onclick="postNow()">🚀 Post Now</button>
+    <div class="fstrip">
+      <div class="fchip active" onclick="setFx('fx-none',this)">Normal</div>
+      <div class="fchip" onclick="setFx('fx-beauty',this)">✨ Beauty</div>
+      <div class="fchip" onclick="setFx('fx-warm',this)">☀️ Warm</div>
+      <div class="fchip" onclick="setFx('fx-vivid',this)">🌈 Vivid</div>
+      <div class="fchip" onclick="setFx('fx-cool',this)">❄️ Cool</div>
+      <div class="fchip" onclick="setFx('fx-cyber',this)">💜 Neon</div>
+      <div class="fchip" onclick="setFx('fx-vintage',this)">🎞️ Vintage</div>
+      <div class="fchip" onclick="setFx('fx-bw',this)">🖤 B&W</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button type="button" class="pill" style="flex:1;padding:10px;background:var(--red);border:none" id="recB" onclick="recVid()">🔴 Record</button>
+      <label class="pill" style="flex:1;text-align:center;padding:10px">📁 Gallery<input type="file" accept="video/*,image/*" class="hidden" onchange="pickF(this)"></label>
+      <button type="button" class="pill" style="flex:1;padding:10px" onclick="document.getElementById('sndBox').classList.toggle('hidden')">🎵 Sound</button>
+    </div>
+    <div id="sndBox" class="card hidden">
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <input id="stQ" class="inp" style="margin:0;padding:8px" placeholder="Search song...">
+        <button type="button" class="pill" style="background:var(--red)" onclick="findStSnd()">Find</button>
+      </div>
+      <div id="stRes"></div>
+    </div>
+    <input id="capI" class="inp" placeholder="Describe your video... #foryou #oromo">
+    <div id="stTxt" style="font-size:12px;color:var(--cyan);margin-bottom:8px"></div>
+    <button type="button" class="btn" id="postB" onclick="postNow()">🚀 Post</button>
   </div>
 </div>
 
+<!-- EDIT PROFILE -->
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>✏️ Edit Profile</h3><button type="button" onclick="clsM('editModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+    <input id="eName" class="inp" placeholder="Display Name">
+    <input id="eBio" class="inp" placeholder="Bio">
+    <input id="eThought" class="inp" placeholder="Thought Bubble">
+    <button type="button" class="btn" onclick="saveEd()">💾 Save</button>
+  </div>
+</div>
+
+<!-- COMMENTS -->
+<div class="modal" id="commModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between"><h3>💬 Comments</h3><button type="button" onclick="clsM('commModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+    <div id="cListBox" style="max-height:40vh;overflow-y:auto;margin:10px 0"></div>
+    <div style="display:flex;gap:6px"><input id="cIn" class="inp" style="margin:0" placeholder="Add comment..."><button type="button" class="btn" style="width:auto;padding:0 16px" onclick="addC()">Post</button></div>
+  </div>
+</div>
+
+<!-- GIFTS -->
 <div class="modal" id="giftModal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <h3>🎁 Send Gift to <span id="gTo">@User</span></h3>
-      <button type="button" class="pill" style="color:#fbbf24" onclick="clsM('giftModal');openWal()">+ Buy Coins</button>
+      <button type="button" class="pill" style="color:var(--gold)" onclick="clsM('giftModal');openWal()">+ Coins</button>
       <button type="button" onclick="clsM('giftModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button>
     </div>
     <div class="gift-grid">
-      <div class="gitem" onclick="sendG('🌹',5)">🌹<br><b>Rose</b><br><small style="color:#fbbf24">5 Coins</small></div>
-      <div class="gitem" onclick="sendG('❤️',10)">❤️<br><b>Heart</b><br><small style="color:#fbbf24">10 Coins</small></div>
-      <div class="gitem" onclick="sendG('🐎',25)">🐎<br><b>Horse</b><br><small style="color:#fbbf24">25 Coins</small></div>
-      <div class="gitem" onclick="sendG('🦁',100)">🦁<br><b>Lion</b><br><small style="color:#fbbf24">100 Coins</small></div>
-      <div class="gitem" onclick="sendG('👑',500)">👑<br><b>Crown</b><br><small style="color:#fbbf24">500 Coins</small></div>
-      <div class="gitem" onclick="sendG('🚀',1000)">🚀<br><b>Rocket</b><br><small style="color:#fbbf24">1000 Coins</small></div>
+      <div class="gitem" onclick="sendG('🌹',5)">🌹<br><b>Rose</b><br><small style="color:var(--gold)">5 Coins</small></div>
+      <div class="gitem" onclick="sendG('❤️',10)">❤️<br><b>Heart</b><br><small style="color:var(--gold)">10 Coins</small></div>
+      <div class="gitem" onclick="sendG('🐎',25)">🐎<br><b>Horse</b><br><small style="color:var(--gold)">25 Coins</small></div>
+      <div class="gitem" onclick="sendG('🦁',100)">🦁<br><b>Lion</b><br><small style="color:var(--gold)">100 Coins</small></div>
+      <div class="gitem" onclick="sendG('👑',500)">👑<br><b>Crown</b><br><small style="color:var(--gold)">500 Coins</small></div>
+      <div class="gitem" onclick="sendG('🚀',1000)">🚀<br><b>Rocket</b><br><small style="color:var(--gold)">1000 Coins</small></div>
     </div>
   </div>
 </div>
 
+<!-- WALLET -->
 <div class="modal" id="walModal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🪙 Buy Coins</h3><button type="button" onclick="clsM('walModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
     <div class="card" style="font-size:13px;line-height:1.6">
-      <b>1. Send Money via:</b><br>
-      • <b>Telebirr:</b> 0930787179<br>
-      • <b>CBE:</b> 1000492772503<br>
-      <b>2. Enter Transaction ID below:</b>
+      <b>1. Send Money via:</b><br>• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503<br><b>2. Enter Transaction ID:</b>
     </div>
-    <select id="pkgS" class="inp">
-      <option value="100">100 Coins - 50 ETB</option>
-      <option value="500">500 Coins - 200 ETB</option>
-      <option value="1500">1500 Coins - 500 ETB</option>
-    </select>
-    <input id="txI" class="inp" placeholder="Enter Transaction ID (e.g. FT26...)">
-    <button type="button" class="btn" onclick="buyC()">✅ Submit Coin Order</button>
+    <select id="pkgS" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option><option value="1500">1500 Coins - 500 ETB</option></select>
+    <input id="txI" class="inp" placeholder="Transaction ID...">
+    <button type="button" class="btn" onclick="buyC()">✅ Submit Order</button>
     <div id="admBox" class="hidden" style="margin-top:14px"><h4>👑 Admin Coin Orders</h4><div id="ordL"></div></div>
   </div>
 </div>
 
+<!-- LIVE -->
 <div class="modal" id="liveModal">
   <div class="sheet">
-    <div style="display:flex;justify-content:space-between"><h3>🔴 Live</h3><button type="button" onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
-    <video id="lvV" autoplay playsinline muted style="width:100%;height:240px;background:#000;border-radius:14px;margin:10px 0;object-fit:cover"></video>
+    <div style="display:flex;justify-content:space-between"><h3>🔴 LIVE Stream</h3><button type="button" onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+    <video id="lvV" autoplay playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;margin:10px 0;object-fit:cover"></video>
   </div>
 </div>
 
 <script>
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob(["self.addEventListener('fetch',()=>{});"],{type:"application/javascript"}))).catch(()=>{});
+}
+
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
-let mode="login",fMode="foryou",me=null,users={},posts=[],selF=null,gTarget="",camS=null,rec=null,chunks=[],lvS=null;
+let mode="login",fMode="foryou",pTab="posts",me=null,users={},posts=[],selF=null,gTarget="",actPost="",camS=null,rec=null,chunks=[],lvS=null,facing="user",curFx="fx-none",selSnd=null,obs=null;
 
 function msg(t){const e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000);}
 function gLoc(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function sLoc(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
-async function dbR(p){
-  const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);
-  try{const r=await fetch(DB+"/"+p+".json",{signal:c.signal});clearTimeout(t);return r.json();}catch(e){clearTimeout(t);return null;}
-}
+async function dbR(p){const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);try{const r=await fetch(DB+"/"+p+".json",{signal:c.signal});clearTimeout(t);return r.json();}catch(e){clearTimeout(t);return null;}}
 async function dbW(p,d){fetch(DB+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).catch(()=>{});}
 async function dbP(p,d){const r=await fetch(DB+"/"+p+".json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});return r.json();}
 
 function swMode(m){
   mode=m;
-  document.getElementById("tLog").style.background=m==="login"?"#fe2c55":"#18181b";
-  document.getElementById("tReg").style.background=m==="register"?"#fe2c55":"#18181b";
+  document.getElementById("tLog").style.background=m==="login"?"var(--red)":"#18181b";
+  document.getElementById("tReg").style.background=m==="register"?"var(--red)":"#18181b";
   document.getElementById("rName").classList.toggle("hidden",m==="login");
   document.getElementById("goBtn").innerText=m==="login"?"Login":"Register";
   document.getElementById("errTxt").innerText="";
@@ -237,21 +368,16 @@ async function runAuth(){
   const err=document.getElementById("errTxt");
   if(u.length<3){err.innerText="Username min 3 letters!";return;}
   if(p.length<4){err.innerText="Password min 4 chars!";return;}
-  const k=u.toLowerCase();
-  const loc=gLoc("mchat_all5",{});
+  const k=u.toLowerCase();const loc=gLoc("mchat_all5",{});
   document.getElementById("goBtn").innerText="Opening...";
-
   if(mode==="register"){
     const ex=await dbR("users/"+k);
     if(ex&&ex.username){err.innerText="Username taken! Tap Login.";document.getElementById("goBtn").innerText="Register";return;}
-    const nu={username:u,key:k,fullName:fn||u,pass:p,coins:100,diamonds:10,following:[]};
-    loc[k]=nu;sLoc("mchat_all5",loc);
-    dbW("users/"+k,nu);
-    enter(nu);
+    const nu={username:u,key:k,fullName:fn||u,bio:"God is good!",thought:"Spill the tea",avatar:"",pass:p,coins:100,diamonds:10,following:[]};
+    loc[k]=nu;sLoc("mchat_all5",loc);dbW("users/"+k,nu);enter(nu);
   }else{
-    let fu=await dbR("users/"+k);
-    if(!fu&&loc[k])fu=loc[k];
-    if(!fu){err.innerText="Account not found! Tap Register first.";document.getElementById("goBtn").innerText="Login";return;}
+    let fu=await dbR("users/"+k);if(!fu&&loc[k])fu=loc[k];
+    if(!fu){err.innerText="Account not found! Tap Register.";document.getElementById("goBtn").innerText="Login";return;}
     if(fu.pass&&fu.pass!==p){err.innerText="Wrong password!";document.getElementById("goBtn").innerText="Login";return;}
     enter(fu);
   }
@@ -260,10 +386,7 @@ async function runAuth(){
 document.getElementById("tLog").onclick=()=>swMode("login");
 document.getElementById("tReg").onclick=()=>swMode("register");
 document.getElementById("goBtn").onclick=runAuth;
-
-const cached=gLoc("mchat_u5",null);
-if(cached&&cached.key)enter(cached);
-
+const cached=gLoc("mchat_u5",null);if(cached&&cached.key)enter(cached);
 function out(){localStorage.removeItem("mchat_u5");location.reload();}
 
 async function sync(){
@@ -273,58 +396,95 @@ async function sync(){
     if(uD){users=uD;if(users[me.key]){me=users[me.key];me.following=me.following||[];sLoc("mchat_u5",me);}drawProf();drawCreators();
       document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>`<option value="${x.key}">💬 @${x.username}</option>`).join("");}
     if(pD){posts=Object.keys(pD).map(id=>({id,...pD[id]})).reverse();drawFeed();drawProf();}
-    if(oD){document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>${x.status==="pending"?`<button class="pill" style="background:#10b981;color:#000" onclick="appOrd('${id}','${x.userKey}',${x.coins})">Approve</button>`:"✅"}</div>`).join("");}
+    if(oD){document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>${x.status==="pending"?`<button class="pill" style="background:var(--green);color:#000" onclick="appOrd('${id}','${x.userKey}',${x.coins})">Approve</button>`:"✅"}</div>`).join("");}
   }catch(e){}
 }
 
-function setFMode(m){fMode=m;document.getElementById("fFyp").style.opacity=m==="foryou"?"1":"0.6";document.getElementById("fFing").style.opacity=m==="following"?"1":"0.6";drawFeed();}
+function setFMode(m){fMode=m;document.getElementById("fFyp").classList.toggle("active",m==="foryou");document.getElementById("fFing").classList.toggle("active",m==="following");drawFeed();}
+
+function setupObs(){
+  if(obs)obs.disconnect();
+  obs=new IntersectionObserver(es=>{
+    es.forEach(en=>{
+      const v=en.target.querySelector("video"),bg=en.target.querySelector(".bg-a");
+      if(en.isIntersecting){if(v)v.play().catch(()=>{});if(bg)bg.play().catch(()=>{});}
+      else{if(v)v.pause();if(bg)bg.pause();}
+    });
+  },{root:document.getElementById("feed"),threshold:0.65});
+  document.querySelectorAll("#feed .slide").forEach(s=>obs.observe(s));
+}
 
 function drawFeed(){
   const f=document.getElementById("feed");
   let l=fMode==="following"?posts.filter(p=>(me.following||[]).includes((p.authorKey||"").toLowerCase())):posts;
-  if(!l.length){f.innerHTML='<div class="slide"><div style="text-align:center"><h3>🎬 No Videos Yet</h3><br><button class="btn" style="width:auto;padding:12px 24px" onclick="openStd()">+ Create Video</button></div></div>';return;}
+  if(!l.length){f.innerHTML='<div class="slide"><div style="text-align:center;z-index:20"><h3>🎬 No Videos Yet</h3><p style="color:var(--muted);font-size:13px;margin:8px 0 14px">Tap + below to record your first TikTok!</p><button class="btn" style="width:auto;padding:12px 24px" onclick="openStd()">+ Create Video</button></div></div>';return;}
   f.innerHTML=l.map(p=>{
-    const k=(p.authorKey||"").toLowerCase();const isF=(me.following||[]).includes(k);
-    let m=`<h2>${p.text||""}</h2>`;
-    if(p.mediaUrl&&p.mediaType==="video")m=`<video src="${p.mediaUrl}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
-    else if(p.mediaUrl&&p.mediaType==="image")m=`<img src="${p.mediaUrl}">`;
-    return `<div class="slide">${m}
+    const k=(p.authorKey||"").toLowerCase(),isF=(me.following||[]).includes(k),fx=p.filter||"fx-none",uO=users[k]||{};
+    const av=uO.avatar?`<img src="${uO.avatar}" class="av-in">`:`<div class="av-in">${(p.author||"U")[0].toUpperCase()}</div>`;
+    let m=`<h2 style="padding:20px;text-align:center">${p.text||""}</h2>`;
+    if(p.mediaUrl&&p.mediaType==="video")m=`<video class="${fx}" src="${p.mediaUrl}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
+    else if(p.mediaUrl&&p.mediaType==="image")m=`<img class="${fx}" src="${p.mediaUrl}">`;
+    const bg=p.bgAudioUrl?`<audio class="bg-a hidden" src="${p.bgAudioUrl}" loop></audio>`:"";
+    return `<div class="slide">${m}${bg}
       <div class="actions">
-        ${k!==me.key?`<button class="pill" style="background:${isF?"#27272a":"#fe2c55"};border:none" onclick="togFol('${k}')">${isF?"✓":"+ Follow"}</button>`:""}
-        <div class="act" onclick="likeP('${p.id}',${p.likes||0})">❤️<br>${p.likes||0}</div>
-        <div class="act" onclick="openG('${k}')">🎁<br>Gift</div>
+        <div class="av-wrap"><div class="av-ring">${av}</div>${k!==me.key?`<div class="fol-btn ${isF?'on':''}" onclick="togFol('${k}')">${isF?'✓':'+'}</div>`:""}</div>
+        <div class="act" onclick="likeP('${p.id}',${p.likes||0})"><div class="act-ic">❤️</div>${p.likes||0}</div>
+        <div class="act" onclick="openComm('${p.id}')"><div class="act-ic">💬</div>${p.comments?Object.keys(p.comments).length:0}</div>
+        <div class="act" onclick="openG('${k}')"><div class="act-ic">🎁</div>Gift</div>
+        <div class="disc">🎵</div>
       </div>
-      <div class="info"><b>@${p.author}</b><div style="font-size:14px;margin-top:4px">${p.text||""}</div></div>
+      <div class="info">
+        <div class="info-u">@${p.author}</div>
+        <div class="info-cap">${p.text||""}</div>
+        <div class="info-snd">🎵 ${p.bgAudioName||("Original Sound - "+p.author)}</div>
+      </div>
     </div>`;
   }).join("");
+  setupObs();
 }
 
 function likeP(id,c){dbW("posts/"+id+"/likes",c+1);msg("❤️ Liked!");sync();}
 function togFol(k){let f=me.following||[];f=f.includes(k)?f.filter(x=>x!==k):[...f,k];me.following=f;sLoc("mchat_u5",me);dbW("users/"+me.key+"/following",f);drawFeed();drawCreators();drawProf();}
-function drawCreators(){document.getElementById("cList").innerHTML=Object.values(users).filter(u=>u.key!==me.key).map(u=>{const isF=(me.following||[]).includes(u.key);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>@${u.username}</b><button class="pill" style="background:${isF?"#27272a":"#fe2c55"};border:none" onclick="togFol('${u.key}')">${isF?"Following":"+ Follow"}</button></div>`;}).join("");}
+function drawCreators(){document.getElementById("cList").innerHTML=Object.values(users).filter(u=>u.key!==me.key).map(u=>{const isF=(me.following||[]).includes(u.key);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>@${u.username}</b><button class="pill" style="background:${isF?"#27272a":"var(--red)"};border:none" onclick="togFol('${u.key}')">${isF?"Following":"+ Follow"}</button></div>`;}).join("");}
+
+function openComm(id){actPost=id;const p=posts.find(x=>x.id===id);const l=p&&p.comments?Object.values(p.comments):[];document.getElementById("cListBox").innerHTML=l.map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>@${c.user}:</b> ${c.text}</div>`).join("")||"<p style='color:var(--muted)'>No comments yet</p>";document.getElementById("commModal").classList.add("open");}
+async function addC(){const t=document.getElementById("cIn").value.trim();if(!t)return;document.getElementById("cIn").value="";await dbP("posts/"+actPost+"/comments",{user:me.username,text:t}).catch(()=>{});clsM("commModal");sync();}
+
+function setPTab(t){pTab=t;document.getElementById("ptP").classList.toggle("active",t==="posts");document.getElementById("ptL").classList.toggle("active",t==="liked");drawProf();}
+function openEdit(){document.getElementById("eName").value=me.fullName||me.username;document.getElementById("eBio").value=me.bio||"God is good!";document.getElementById("eThought").value=me.thought||"Spill the tea";document.getElementById("editModal").classList.add("open");}
+function saveEd(){me.fullName=document.getElementById("eName").value.trim()||me.username;me.bio=document.getElementById("eBio").value.trim()||"God is good!";me.thought=document.getElementById("eThought").value.trim()||"Spill the tea";sLoc("mchat_u5",me);dbW("users/"+me.key,me);drawProf();clsM("editModal");msg("✅ Saved!");}
+function upAv(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=200;c.height=200;c.getContext("2d").drawImage(im,0,0,200,200);me.avatar=c.toDataURL("image/jpeg",0.8);sLoc("mchat_u5",me);dbW("users/"+me.key+"/avatar",me.avatar);drawProf();msg("✅ Photo updated!");};im.src=r.result;};r.readAsDataURL(f);}
 
 function drawProf(){
   if(!me)return;
   document.getElementById("pName").innerText=me.fullName||me.username;
   document.getElementById("pHand").innerText="@"+me.username;
-  document.getElementById("pChar").innerText=(me.username||"M")[0].toUpperCase();
+  document.getElementById("pBio").innerText=me.bio||"God is good!";
+  document.getElementById("pThought").innerText=me.thought||"Spill the tea";
+  if(me.avatar){document.getElementById("pAvImg").src=me.avatar;document.getElementById("pAvImg").classList.remove("hidden");document.getElementById("pChar").classList.add("hidden");}
   document.getElementById("pCoins").innerText=me.coins||0;
   document.getElementById("topCoins").innerText=me.coins||0;
   document.getElementById("sDiam").innerText=me.diamonds||0;
   document.getElementById("sFing").innerText=(me.following||[]).length;
   document.getElementById("sFers").innerText=Object.values(users).filter(u=>(u.following||[]).includes(me.key)).length;
   const mine=posts.filter(p=>p.authorKey===me.key);
-  document.getElementById("myGrid").innerHTML=mine.map(p=>`<div class="tgrid-item">${p.mediaType==="video"?`<video src="${p.mediaUrl}" muted></video>`:p.mediaType==="image"?`<img src="${p.mediaUrl}">`:`<div style="padding:10px;font-size:12px">${p.text}</div>`}</div>`).join("");
+  document.getElementById("pLvl").innerText=mine.length;
+  document.getElementById("sLikes").innerText=mine.reduce((s,p)=>s+(p.likes||0),0);
+  const list=pTab==="posts"?mine:posts.filter(p=>(p.likes||0)>0);
+  document.getElementById("myGrid").innerHTML=list.map(p=>`<div class="tgrid-item">${p.mediaType==="video"?`<video class="${p.filter||'fx-none'}" src="${p.mediaUrl}" muted></video>`:p.mediaType==="image"?`<img class="${p.filter||'fx-none'}" src="${p.mediaUrl}">`:`<div style="padding:10px;font-size:12px">${p.text}</div>`}<div class="tgrid-play">▷ ${p.likes||0}</div></div>`).join("");
 }
 
-async function openStd(){document.getElementById("stdModal").classList.add("open");selF=null;try{camS=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("camV").srcObject=camS;}catch(e){}}
+function setFx(f,el){curFx=f;document.querySelectorAll(".fchip").forEach(c=>c.classList.remove("active"));if(el)el.classList.add("active");document.getElementById("camV").className=f;}
+async function findStSnd(){const q=document.getElementById("stQ").value.trim();if(!q)return;const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=5");const d=await r.json();document.getElementById("stRes").innerHTML=(d.results||[]).map(t=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px"><span>${t.trackName}</span><button class="pill" style="background:var(--red)" onclick="selSnd={name:'${t.trackName.replace(/'/g,"")}',url:'${t.previewUrl}'};document.getElementById('sndTag').innerText='🎵 '+selSnd.name;document.getElementById('sndTag').classList.remove('hidden');document.getElementById('sndBox').classList.add('hidden')">Use</button></div>`).join("");}
+async function openStd(){document.getElementById("stdModal").classList.add("open");selF=null;selSnd=null;document.getElementById("sndTag").classList.add("hidden");try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});document.getElementById("camV").srcObject=camS;}catch(e){}}
 function closeStd(){if(camS)camS.getTracks().forEach(t=>t.stop());document.getElementById("stdModal").classList.remove("open");}
+function flipC(){facing=facing==="user"?"environment":"user";closeStd();openStd();}
 function recVid(){const b=document.getElementById("recB");if(!rec||rec.state==="inactive"){if(!camS)return;chunks=[];rec=new MediaRecorder(camS);rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{const bl=new Blob(chunks,{type:"video/webm"});selF=new File([bl],"v.webm",{type:"video/webm"});document.getElementById("stTxt").innerText="✅ Video Ready!";};rec.start();b.innerText="⏹️ Stop";}else{rec.stop();b.innerText="🔴 Record";}}
 function pickF(i){selF=i.files[0];if(selF)document.getElementById("stTxt").innerText="✅ "+selF.name;}
 async function postNow(){
-  const t=document.getElementById("capI").value.trim();if(!t&&!selF){msg("Write text or select video!");return;}
+  const t=document.getElementById("capI").value.trim();if(!t&&!selF){msg("Record video or write text!");return;}
   let url="",tp="";if(selF){tp=selF.type.startsWith("video")?"video":"image";url=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(selF);});}
-  await dbP("posts",{author:me.username,authorKey:me.key,text:t,mediaUrl:url,mediaType:tp,likes:0}).catch(()=>{});
+  await dbP("posts",{author:me.username,authorKey:me.key,text:t,mediaUrl:url,mediaType:tp,filter:curFx,bgAudioUrl:selSnd?selSnd.url:"",bgAudioName:selSnd?selSnd.name:"",likes:0}).catch(()=>{});
   document.getElementById("capI").value="";closeStd();tab("home");msg("✅ Posted!");sync();
 }
 
@@ -336,13 +496,12 @@ async function appOrd(id,k,c){if(!users[k])return;dbW("users/"+k+"/coins",(users
 function daily(){const d=new Date().toDateString();if(localStorage.getItem("mc_d")===d){msg("Already claimed!");return;}me.coins=(me.coins||0)+25;sLoc("mchat_u5",me);dbW("users/"+me.key+"/coins",me.coins);localStorage.setItem("mc_d",d);drawProf();msg("+25 Coins!");}
 async function findSong(){const q=document.getElementById("sInp").value.trim();if(!q)return;const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=6");const d=await r.json();document.getElementById("sList").innerHTML=(d.results||[]).map(t=>`<div class="card" style="display:flex;justify-content:space-between"><div><b>${t.trackName}</b></div><button class="pill" onclick="const p=document.getElementById('mPlay');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play()">▶️</button></div>`).join("");}
 
-async function getChat(){if(!me)return;const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");const d=await dbR(p)||{};const l=Object.values(d).slice(-20);document.getElementById("cBox").innerHTML=l.map(m=>`<div style="margin-bottom:8px;padding:8px;background:#1f1f23;border-radius:10px"><b style="color:#25f4ee">@${m.name}:</b> ${m.text}</div>`).join("");}
+async function getChat(){if(!me)return;const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");const d=await dbR(p)||{};const l=Object.values(d).slice(-20);document.getElementById("cBox").innerHTML=l.map(m=>`<div style="margin-bottom:8px;padding:8px;background:#1f1f23;border-radius:10px"><b style="color:var(--cyan)">@${m.name}:</b> ${m.text}</div>`).join("");}
 async function putChat(){const t=document.getElementById("mInp").value.trim();if(!t)return;document.getElementById("mInp").value="";const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");await dbP(p,{name:me.username,text:t}).catch(()=>{});getChat();}
 async function openLive(){document.getElementById("liveModal").classList.add("open");try{lvS=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("lvV").srcObject=lvS;}catch(e){}}
 function stopLive(){if(lvS)lvS.getTracks().forEach(t=>t.stop());clsM("liveModal");}
-function tab(t){["vHome","vDiscover","vInbox","vProfile"].forEach(i=>document.getElementById(i).classList.add("hidden"));["nHome","nDiscover","nInbox","nProfile"].forEach(i=>document.getElementById(i).classList.remove("active"));if(t==="home"){document.getElementById("vHome").classList.remove("hidden");document.getElementById("nHome").classList.add("active");}if(t==="discover"){document.getElementById("vDiscover").classList.remove("hidden");document.getElementById("nDiscover").classList.add("active");}if(t==="inbox"){document.getElementById("vInbox").classList.remove("hidden");document.getElementById("nInbox").classList.add("active");getChat();}if(t==="profile"){document.getElementById("vProfile").classList.remove("hidden");document.getElementById("nProfile").classList.add("active");}}
+function tab(t){["vHome","vDiscover","vInbox","vProfile"].forEach(i=>document.getElementById(i).classList.add("hidden"));["nHome","nDiscover","nInbox","nProfile"].forEach(i=>document.getElementById(i).classList.remove("active"));if(t==="home"){document.getElementById("vHome").classList.remove("hidden");document.getElementById("nHome").classList.add("active");setupObs();}if(t==="discover"){document.getElementById("vDiscover").classList.remove("hidden");document.getElementById("nDiscover").classList.add("active");}if(t==="inbox"){document.getElementById("vInbox").classList.remove("hidden");document.getElementById("nInbox").classList.add("active");getChat();}if(t==="profile"){document.getElementById("vProfile").classList.remove("hidden");document.getElementById("nProfile").classList.add("active");}}
 function clsM(i){document.getElementById(i).classList.remove("open");}
 </script>
 </body>
 </html>
-
