@@ -1,742 +1,239 @@
 <!DOCTYPE html>
-<html lang="en" translate="no">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="google" content="notranslate">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#09090b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
-
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='92' height='58' rx='18' fill='%2309090b' fill-opacity='0.88'/%3E%3Cpolygon points='34,86 48,86 32,102' fill='%2309090b' fill-opacity='0.88'/%3E%3Ctext x='60' y='64' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='23' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
-
 <style>
-  :root {
-    --bg:#000000;
-    --card:#121212;
-    --card2:#1e1e1e;
-    --accent:#10b981;
-    --tikred:#fe2c55;
-    --tikcyan:#25f4ee;
-    --tikblue:#20d5ec;
-    --gold:#fbbf24;
-    --text:#ffffff;
-    --muted:#a1a1aa;
-    --border:rgba(255,255,255,0.14);
-  }
-  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
-  body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
-  .hidden { display:none !important; }
-  .inp { width:100%; padding:13px; border-radius:12px; border:1px solid var(--border); background:#18181b; color:#fff; margin-bottom:10px; font-size:15px; outline:none; }
-  .inp:focus { border-color:var(--tikred); }
-  .btn { width:100%; padding:14px; border-radius:12px; border:none; background:var(--tikred); color:#fff; font-weight:800; font-size:15px; cursor:pointer; touch-action:manipulation; }
-  .btn:active { transform:scale(0.98); }
-  .btn:disabled { opacity:0.6; }
-  .pill { background:var(--card2); border:1px solid var(--border); color:#fff; padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:10px; }
-
-  #toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:9999; background:var(--tikred); color:#fff; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:700; display:none; text-align:center; max-width:90%; box-shadow:0 4px 20px rgba(0,0,0,0.7); }
-
-  #authGate { position:fixed; inset:0; background:#09090b; z-index:5000; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .auth-box { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:24px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.8); }
-  .mchat-app-icon {
-    width:84px; height:84px; margin:0 auto 10px auto; border-radius:22px;
-    background:linear-gradient(135deg, #10b981 0%, #fbbf24 50%, #ef4444 100%);
-    padding:3px; box-shadow:0 8px 24px rgba(251,191,36,0.28);
-    display:flex; align-items:center; justify-content:center;
-  }
-  .mchat-app-icon-inner {
-    width:100%; height:100%; border-radius:19px;
-    background:linear-gradient(145deg, rgba(16,185,129,0.22), rgba(251,191,36,0.22), rgba(239,68,68,0.22)), #121212;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
-  }
-  .mchat-bubbles { display:flex; gap:4px; margin-bottom:2px; }
-  .mchat-b1 { width:16px; height:11px; border-radius:6px; background:#10b981; }
-  .mchat-b2 { width:16px; height:11px; border-radius:6px; background:#ef4444; margin-top:3px; }
-  .mchat-logo-text {
-    font-size:17px; font-weight:900; letter-spacing:-0.4px;
-    background:linear-gradient(90deg, #10b981, #fbbf24, #ef4444);
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  }
-
-  .top-bar { position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent); }
-  .feed-tabs { display:flex; gap:16px; align-items:center; }
-  .ftab { font-size:15px; font-weight:700; color:rgba(255,255,255,0.6); cursor:pointer; position:relative; padding-bottom:4px; }
-  .ftab.active { color:#fff; font-weight:900; }
-  .ftab.active::after { content:''; position:absolute; bottom:0; left:20%; right:20%; height:3px; background:#fff; border-radius:2px; }
-
-  #feed { height:calc(100vh - 58px); overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
-  #feed::-webkit-scrollbar { display:none; }
-  .slide { position:relative; height:calc(100vh - 58px); width:100%; scroll-snap-align:start; background:#000; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .slide video, .slide img { width:100%; height:100%; object-fit:cover; }
-
-  .actions { position:absolute; right:10px; bottom:24px; display:flex; flex-direction:column; gap:16px; align-items:center; z-index:20; }
-  .avatar-wrap { position:relative; width:48px; height:48px; margin-bottom:6px; }
-  .avatar-circle { width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444); padding:2px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-  .avatar-inner { width:100%; height:100%; border-radius:50%; background:#18181b; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#fff; object-fit:cover; }
-  .follow-plus { position:absolute; bottom:-7px; left:50%; transform:translateX(-50%); width:22px; height:22px; border-radius:50%; background:var(--tikred); color:#fff; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center; border:2px solid #000; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5); transition:0.2s; }
-  .follow-plus.following { background:#27272a; color:var(--accent); font-size:12px; }
-
-  .act { text-align:center; font-size:12px; font-weight:700; cursor:pointer; text-shadow:0 1px 4px rgba(0,0,0,0.8); }
-  .act-icon { font-size:28px; line-height:1; margin-bottom:2px; transition:transform 0.15s; }
-  .act:active .act-icon { transform:scale(1.25); }
-
-  @keyframes spin { 100% { transform:rotate(360deg); } }
-  .disc { width:42px; height:42px; border-radius:50%; background:radial-gradient(circle,#3f3f46 25%,#18181b 60%,#000 100%); border:6px solid #27272a; display:flex; align-items:center; justify-content:center; font-size:14px; animation:spin 5s linear infinite; margin-top:4px; }
-
-  .info { position:absolute; left:14px; right:74px; bottom:20px; z-index:20; text-shadow:0 1px 6px rgba(0,0,0,0.9); }
-  .info-author { font-size:16px; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
-  .follow-pill-inline { background:var(--tikred); color:#fff; border:none; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; }
-  .follow-pill-inline.following { background:rgba(255,255,255,0.2); color:#fff; }
-  .sound-marquee { font-size:12px; color:#e4e4e7; margin-top:8px; display:flex; align-items:center; gap:6px; }
-
-  .page { height:calc(100vh - 58px); overflow-y:auto; padding:14px; background:#09090b; }
-  .nav { position:fixed; bottom:0; left:0; right:0; height:58px; background:#000; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; z-index:150; }
-  .nbtn { text-align:center; font-size:10px; color:var(--muted); cursor:pointer; flex:1; }
-  .nbtn.active { color:#fff; font-weight:800; }
-
-  .tk-prof-top { display:flex; justify-content:space-between; align-items:center; padding:2px 0 14px 0; }
-  .tk-icon-btn { background:none; border:none; color:#fff; font-size:20px; cursor:pointer; position:relative; padding:4px; }
-  .tk-badge-red { position:absolute; top:0; right:-2px; background:var(--tikred); color:#fff; font-size:10px; font-weight:800; padding:1px 5px; border-radius:10px; }
-
-  .tk-hero { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; }
-  .tk-hero-left { flex:1; }
-  .tk-display-row { display:flex; align-items:center; gap:8px; }
-  .tk-display-name { font-size:24px; font-weight:900; letter-spacing:-0.5px; }
-  .tk-level-dot { width:22px; height:22px; border-radius:50%; background:var(--tikred); color:#fff; font-size:11px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; }
-  .tk-handle { font-size:13px; color:var(--muted); margin-top:2px; font-weight:600; }
-
-  .tk-stats-row { display:flex; gap:20px; margin-top:14px; }
-  .tk-stat { cursor:pointer; }
-  .tk-stat b { font-size:17px; font-weight:900; display:block; }
-  .tk-stat span { font-size:12px; color:var(--muted); }
-
-  .tk-hero-right { position:relative; padding-top:14px; }
-  .tk-bubble { position:absolute; top:-4px; right:4px; background:#27272a; color:#e4e4e7; font-size:11px; font-weight:600; padding:5px 10px; border-radius:14px; white-space:nowrap; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.4); cursor:pointer; }
-  .tk-bubble::after { content:''; position:absolute; bottom:-5px; left:24px; width:8px; height:8px; background:#27272a; transform:rotate(45deg); border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
-  .tk-avatar-big { width:88px; height:88px; border-radius:50%; background:#18181b; border:2px solid var(--border); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; }
-  .tk-avatar-big img { width:100%; height:100%; object-fit:cover; }
-  .tk-cyan-plus { position:absolute; bottom:2px; right:2px; width:26px; height:26px; border-radius:50%; background:var(--tikblue); color:#000; font-size:18px; font-weight:900; border:3px solid #09090b; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-
-  .tk-bio { font-size:14px; color:#f4f4f5; margin:6px 0 10px 0; }
-  .tk-sub-pill { display:inline-flex; align-items:center; gap:6px; background:#18181b; border:1px solid var(--border); padding:7px 14px; border-radius:20px; font-size:13px; font-weight:700; color:#fff; cursor:pointer; margin-bottom:12px; }
-
-  .prof-tabs { display:flex; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin:4px -14px 2px -14px; }
-  .ptab { flex:1; text-align:center; padding:10px; font-size:16px; color:var(--muted); cursor:pointer; position:relative; }
-  .ptab.active { color:#fff; font-weight:800; }
-  .ptab.active::after { content:''; position:absolute; bottom:0; left:28%; right:28%; height:2px; background:#fff; }
-
-  .tiktok-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; margin:0 -14px; }
-  .tgrid-item { position:relative; aspect-ratio:3/4; background:#18181b; overflow:hidden; cursor:pointer; }
-  .tgrid-item video, .tgrid-item img { width:100%; height:100%; object-fit:cover; display:block; }
-  .tgrid-txt { width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:8px; text-align:center; font-size:12px; font-weight:700; background:linear-gradient(135deg,#1f1f23,#09090b); }
-  .tgrid-stats { position:absolute; bottom:5px; left:6px; font-size:12px; font-weight:800; color:#fff; text-shadow:0 1px 4px #000; display:flex; align-items:center; gap:4px; pointer-events:none; }
-  .tgrid-del { position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,0.65); color:#fff; border:1px solid rgba(255,255,255,0.2); font-size:11px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:5; }
-
-  .tik-plus { width:44px; height:30px; border-radius:8px; background:#fff; color:#000; font-size:22px; font-weight:900; margin:0 auto; display:flex; align-items:center; justify-content:center; box-shadow:-3px 0 0 #10b981, 3px 0 0 #ef4444; }
-
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:600; display:none; align-items:flex-end; justify-content:center; }
-  .modal.open { display:flex; }
-  .sheet { width:100%; max-width:480px; background:#121212; border-top:1px solid var(--border); border-top-left-radius:22px; border-top-right-radius:22px; padding:18px; max-height:92vh; overflow-y:auto; }
-
-  #playerModal { position:fixed; inset:0; background:#000; z-index:800; display:none; align-items:center; justify-content:center; }
-  #playerModal.open { display:flex; }
-
-  .cam-box { position:relative; width:100%; height:310px; background:#000; border-radius:16px; overflow:hidden; margin-bottom:10px; }
-  .cam-box video, .cam-box img { width:100%; height:100%; object-fit:cover; transition:filter 0.25s; }
-  .shutter { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); width:62px; height:62px; border-radius:50%; border:4px solid #fff; background:var(--tikred); cursor:pointer; z-index:10; }
-  .shutter.rec { border-radius:16px; transform:translateX(-50%) scale(0.9); }
-
-  .filter-strip { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px 0; scrollbar-width:none; }
-  .filter-strip::-webkit-scrollbar { display:none; }
-  .fchip { flex:0 0 auto; padding:7px 12px; border-radius:14px; background:#1f1f23; border:1px solid var(--border); font-size:12px; font-weight:700; cursor:pointer; color:#e4e4e7; }
-  .fchip.active { background:var(--tikred); color:#fff; border-color:var(--tikred); }
-
-  .fx-none { filter:none; }
-  .fx-warm { filter:sepia(0.32) saturate(1.45) contrast(1.08) brightness(1.05); }
-  .fx-cool { filter:hue-rotate(15deg) saturate(1.25) contrast(1.1) brightness(1.03); }
-  .fx-vivid { filter:saturate(1.75) contrast(1.18) brightness(1.05); }
-  .fx-beauty { filter:brightness(1.12) contrast(0.95) saturate(1.15); }
-  .fx-bw { filter:grayscale(1) contrast(1.25); }
-  .fx-vintage { filter:sepia(0.65) contrast(1.15) brightness(0.92); }
-  .fx-cyber { filter:hue-rotate(290deg) saturate(1.6) contrast(1.2); }
-
-  .gift-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
-  .gitem { background:#18181b; border:1px solid var(--border); border-radius:14px; padding:10px; text-align:center; cursor:pointer; }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:#000;color:#fff;height:100vh;overflow:hidden}
+  .hidden{display:none!important}
+  .inp{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#18181b;color:#fff;margin-bottom:10px;font-size:15px}
+  .btn{width:100%;padding:14px;border-radius:12px;border:none;background:#fe2c55;color:#fff;font-weight:800;font-size:15px;cursor:pointer;position:relative;z-index:10}
+  .pill{background:#1e1e1e;border:1px solid #333;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+  .card{background:#121212;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:10px}
+  #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:#fe2c55;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
+  #authGate{position:fixed;inset:0;background:#09090b;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
+  .auth-box{width:100%;max-width:370px;background:#121212;border:1px solid #27272a;border-radius:24px;padding:24px;text-align:center}
+  .logo-box{width:80px;height:80px;margin:0 auto 10px;border-radius:20px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:3px;display:flex;align-items:center;justify-content:center}
+  .logo-in{width:100%;height:100%;border-radius:17px;background:#121212;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fbbf24}
+  .top-bar{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.8),transparent)}
+  #feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory}
+  .slide{position:relative;height:calc(100vh - 58px);width:100%;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .slide video,.slide img{width:100%;height:100%;object-fit:cover}
+  .actions{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:20}
+  .act{text-align:center;font-size:12px;font-weight:700;cursor:pointer;text-shadow:0 1px 4px #000}
+  .info{position:absolute;left:14px;right:74px;bottom:20px;z-index:20;text-shadow:0 1px 6px #000}
+  .page{height:calc(100vh - 58px);overflow-y:auto;padding:14px;background:#09090b}
+  .nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid #27272a;display:flex;align-items:center;justify-content:space-around;z-index:150}
+  .nbtn{text-align:center;font-size:10px;color:#a1a1aa;cursor:pointer;flex:1}
+  .nbtn.active{color:#fff;font-weight:800}
+  .tik-plus{width:44px;height:30px;border-radius:8px;background:#fff;color:#000;font-size:22px;font-weight:900;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #10b981,3px 0 0 #ef4444}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:600;display:none;align-items:flex-end;justify-content:center}
+  .modal.open{display:flex}
+  .sheet{width:100%;max-width:480px;background:#121212;border-top:1px solid #27272a;border-radius:22px 22px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
+  .tiktok-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:10px -14px}
+  .tgrid-item{position:relative;aspect-ratio:3/4;background:#18181b;overflow:hidden}
+  .tgrid-item video,.tgrid-item img{width:100%;height:100%;object-fit:cover}
+  .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .gitem{background:#18181b;border:1px solid #333;border-radius:14px;padding:10px;text-align:center;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="toast"></div>
 
-<!-- AUTH SCREEN -->
 <div id="authGate">
   <div class="auth-box">
-    <div class="mchat-app-icon">
-      <div class="mchat-app-icon-inner">
-        <div class="mchat-bubbles">
-          <div class="mchat-b1"></div>
-          <div class="mchat-b2"></div>
-        </div>
-        <div class="mchat-logo-text">M•Chat</div>
-      </div>
+    <div class="logo-box"><div class="logo-in">M•Chat</div></div>
+    <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat Studio</h2>
+    <div style="font-size:12px;color:#10b981;margin-bottom:12px">v4 Ready</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button type="button" class="btn" id="tLog" onclick="swMode('login')">Login</button>
+      <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid #333" onclick="swMode('register')">Register</button>
     </div>
-    <h2 style="margin:6px 0; background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900;">M•Chat Studio</h2>
-    <div style="font-size:11px; color:var(--accent); margin-bottom:6px;">v3 Ready</div>
-    <div style="display:flex; gap:8px; margin:10px 0;">
-      <button type="button" class="btn" id="tabLogin" onclick="setAuth('login')">Login</button>
-      <button type="button" class="btn" id="tabReg" style="background:#18181b; color:#fff; border:1px solid var(--border);" onclick="setAuth('register')">Register</button>
-    </div>
-    <input type="text" id="regName" class="inp hidden" placeholder="Full Name">
-    <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)" autocomplete="off">
-    <input type="password" id="pInp" class="inp" placeholder="Password (min 4 chars)" autocomplete="off">
-    <button type="button" class="btn" id="authBtn" onclick="doAuth()">Login</button>
-    <p id="authErr" style="color:var(--tikred); font-size:13px; margin-top:10px; font-weight:700; min-height:18px;"></p>
+    <input type="text" id="rName" class="inp hidden" placeholder="Full Name">
+    <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
+    <input type="password" id="pInp" class="inp" placeholder="Password (min 4)">
+    <button type="button" class="btn" id="goBtn" onclick="runAuth()">Login</button>
+    <p id="errTxt" style="color:#fe2c55;font-size:13px;margin-top:10px;font-weight:700"></p>
   </div>
 </div>
 
-<!-- HOME FEED -->
 <div id="vHome">
   <div class="top-bar">
-    <button type="button" class="pill" style="background:var(--tikred); border:none;" onclick="openLiveModal()">🔴 LIVE</button>
-    <div class="feed-tabs">
-      <span class="ftab" id="tabFing" onclick="setFeedMode('following')">Following</span>
-      <span class="ftab active" id="tabFyp" onclick="setFeedMode('foryou')">For You</span>
+    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="openLive()">🔴 LIVE</button>
+    <div style="display:flex;gap:14px;font-weight:800;font-size:15px">
+      <span id="fFing" style="opacity:0.6;cursor:pointer" onclick="setFMode('following')">Following</span>
+      <span id="fFyp" style="border-bottom:2px solid #fff;padding-bottom:3px;cursor:pointer" onclick="setFMode('foryou')">For You</span>
     </div>
-    <button type="button" class="pill" style="background:transparent; border:none; font-size:18px;" onclick="goTab('discover')">🔍</button>
+    <button type="button" class="pill" style="background:transparent;border:none;font-size:18px" onclick="tab('discover')">🔍</button>
   </div>
   <div id="feed"></div>
 </div>
 
-<!-- DISCOVER / FRIENDS PAGE -->
 <div id="vDiscover" class="page hidden">
-  <div style="display:flex; gap:6px; margin-bottom:12px;">
-    <input id="searchInp" class="inp" style="margin:0;" placeholder="Search songs...">
-    <button type="button" class="btn" style="width:auto; padding:0 16px;" onclick="searchMusic()">Search</button>
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <input id="sInp" class="inp" style="margin:0" placeholder="Search songs...">
+    <button type="button" class="btn" style="width:auto;padding:0 16px" onclick="findSong()">Search</button>
   </div>
-  <audio id="mPlayer" controls class="hidden" style="width:100%; margin-bottom:10px;"></audio>
-  <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+  <audio id="mPlay" controls class="hidden" style="width:100%;margin-bottom:10px"></audio>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center">
     <span>🎁 Daily Bonus (+25 Coins)</span>
-    <button type="button" class="pill" style="background:var(--tikred); border:none;" onclick="claimDaily()">Claim</button>
+    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="daily()">Claim</button>
   </div>
-  <div id="musicList"></div>
-  <h4 style="margin:12px 0 8px 0;">👥 Creators</h4>
-  <div id="creatorList"></div>
+  <div id="sList"></div>
+  <h4 style="margin:12px 0 8px">👥 Creators</h4>
+  <div id="cList"></div>
 </div>
 
-<!-- INBOX / CHAT PAGE -->
 <div id="vInbox" class="page hidden">
-  <div class="card" style="display:flex; gap:8px; justify-content:space-between;">
-    <select id="roomSel" class="inp" style="margin:0; padding:8px;" onchange="loadChat()"><option value="global">🌍 Global Chat</option></select>
-    <select id="langSel" class="inp" style="margin:0; padding:8px;" onchange="loadChat()">
-      <option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option><option value="ar">Arabic</option>
+  <div class="card" style="display:flex;gap:8px">
+    <select id="rSel" class="inp" style="margin:0;padding:8px" onchange="getChat()"><option value="global">🌍 Global Chat</option></select>
+    <select id="lSel" class="inp" style="margin:0;padding:8px" onchange="getChat()">
+      <option value="en">English</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option>
     </select>
   </div>
-  <div id="chatBox" class="card" style="height:56vh; overflow-y:auto;"></div>
-  <div style="display:flex; gap:6px;">
-    <input id="msgInp" class="inp" style="margin:0;" placeholder="Type message...">
-    <button type="button" class="btn" style="width:auto; padding:0 18px;" onclick="sendChat()">Send</button>
+  <div id="cBox" class="card" style="height:56vh;overflow-y:auto"></div>
+  <div style="display:flex;gap:6px">
+    <input id="mInp" class="inp" style="margin:0" placeholder="Type message...">
+    <button type="button" class="btn" style="width:auto;padding:0 18px" onclick="putChat()">Send</button>
   </div>
 </div>
 
-<!-- PROFILE PAGE -->
 <div id="vProfile" class="page hidden">
-  <div class="tk-prof-top">
-    <button type="button" class="tk-icon-btn" onclick="openEditProfile()" title="Edit Profile">✏️</button>
-    <div style="display:flex; align-items:center; gap:14px;">
-      <button type="button" class="pill" style="color:var(--gold); padding:5px 10px;" onclick="openWallet()">🪙 <span id="pCoins">100</span></button>
-      <button type="button" class="tk-icon-btn" onclick="goTab('discover')">👥<span class="tk-badge-red" id="creatorBadge">0</span></button>
-      <button type="button" class="tk-icon-btn" onclick="openModal('menuModal')">☰</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <button type="button" class="pill" style="color:#fbbf24" onclick="openWal()">🪙 <span id="pCoins">100</span></button>
+    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="out()">Logout</button>
+  </div>
+  <div style="text-align:center;margin-bottom:14px">
+    <div id="pChar" style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#000">M</div>
+    <h3 id="pName">User</h3>
+    <div style="color:#a1a1aa;font-size:13px" id="pHand">@user</div>
+    <div style="display:flex;justify-content:center;gap:22px;margin-top:12px">
+      <div><b id="sFing">0</b><br><small style="color:#a1a1aa">Following</small></div>
+      <div><b id="sFers">0</b><br><small style="color:#a1a1aa">Followers</small></div>
+      <div><b id="sDiam">10</b><br><small style="color:#a1a1aa">Diamonds</small></div>
     </div>
   </div>
-
-  <div class="tk-hero">
-    <div class="tk-hero-left">
-      <div class="tk-display-row">
-        <span class="tk-display-name" id="pDisplayName">User</span>
-        <span class="tk-level-dot" id="pPostBadge">0</span>
-      </div>
-      <div class="tk-handle" id="pHandle">@user</div>
-
-      <div class="tk-stats-row">
-        <div class="tk-stat" onclick="openFollowList('following')"><b id="stFing">0</b><span>Following</span></div>
-        <div class="tk-stat" onclick="openFollowList('followers')"><b id="stFers">0</b><span>Followers</span></div>
-        <div class="tk-stat"><b id="stLikes">0</b><span>Likes</span></div>
-      </div>
-    </div>
-
-    <div class="tk-hero-right">
-      <div class="tk-bubble" id="pThought" onclick="openEditProfile()">Spill the tea</div>
-      <label class="tk-avatar-big" style="cursor:pointer;">
-        <img id="pAvatarImg" class="hidden">
-        <span id="pAvatarChar">M</span>
-        <input type="file" accept="image/*" class="hidden" onchange="changeProfilePic(this)">
-      </label>
-      <label class="tk-cyan-plus" title="Change Profile Photo">+
-        <input type="file" accept="image/*" class="hidden" onchange="changeProfilePic(this)">
-      </label>
-    </div>
-  </div>
-
-  <div class="tk-bio" id="pBio">God is good!</div>
-  <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="tk-sub-pill" onclick="openWallet()">🪐 Wallet • <span style="color:var(--gold);">💎 <span id="stDiam">10</span></span></button>
-  </div>
-
-  <div class="prof-tabs">
-    <div class="ptab active" id="ptPosts" onclick="setProfTab('posts')">▤</div>
-    <div class="ptab" id="ptLiked" onclick="setProfTab('liked')">♡</div>
-  </div>
-
-  <div id="myPosts" class="tiktok-grid"></div>
+  <div id="myGrid" class="tiktok-grid"></div>
 </div>
 
-<!-- EDIT PROFILE MODAL -->
-<div class="modal" id="editProfModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>✏️ Edit Profile</h3>
-      <button type="button" onclick="closeModal('editProfModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <label style="font-size:12px;color:var(--muted);">Display Name</label>
-    <input id="epName" class="inp" placeholder="Your name...">
-    <label style="font-size:12px;color:var(--muted);">Bio</label>
-    <input id="epBio" class="inp" placeholder="God is good!">
-    <label style="font-size:12px;color:var(--muted);">Thought Bubble</label>
-    <input id="epThought" class="inp" placeholder="Spill the tea">
-    <button type="button" class="btn" onclick="saveProfileEdits()">💾 Save Changes</button>
-  </div>
-</div>
-
-<!-- PROFILE MENU MODAL -->
-<div class="modal" id="menuModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-      <h3>☰ Settings & Wallet</h3>
-      <button type="button" onclick="closeModal('menuModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <button type="button" class="btn" style="background:#18181b; border:1px solid var(--border); margin-bottom:10px;" onclick="closeModal('menuModal');openWallet()">🪙 Buy Coins / Wallet</button>
-    <button type="button" class="btn" style="background:#18181b; border:1px solid var(--border); margin-bottom:10px;" onclick="closeModal('menuModal');openEditProfile()">✏️ Edit Profile</button>
-    <button type="button" class="btn" style="background:var(--tikred);" onclick="logout()">🚪 Logout</button>
-  </div>
-</div>
-
-<!-- FULLSCREEN POST VIEWER MODAL -->
-<div id="playerModal">
-  <button type="button" onclick="closePlayerModal()" style="position:absolute; top:16px; left:16px; z-index:20; background:rgba(0,0,0,0.6); border:1px solid var(--border); color:#fff; width:38px; height:38px; border-radius:50%; font-size:18px;">✕</button>
-  <div id="playerBody" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
-</div>
-
-<!-- BOTTOM NAV -->
 <div class="nav">
-  <div class="nbtn active" id="nHome" onclick="goTab('home')">🏠<br>Home</div>
-  <div class="nbtn" id="nDiscover" onclick="goTab('discover')">👥<br>Friends</div>
-  <div class="nbtn" onclick="openStudio()"><div class="tik-plus">+</div></div>
-  <div class="nbtn" id="nInbox" onclick="goTab('inbox')">💬<br>Inbox</div>
-  <div class="nbtn" id="nProfile" onclick="goTab('profile')">👤<br>Profile</div>
+  <div class="nbtn active" id="nHome" onclick="tab('home')">🏠<br>Home</div>
+  <div class="nbtn" id="nDiscover" onclick="tab('discover')">👥<br>Friends</div>
+  <div class="nbtn" onclick="openStd()"><div class="tik-plus">+</div></div>
+  <div class="nbtn" id="nInbox" onclick="tab('inbox')">💬<br>Inbox</div>
+  <div class="nbtn" id="nProfile" onclick="tab('profile')">👤<br>Profile</div>
 </div>
 
-<!-- STUDIO MODAL -->
-<div class="modal" id="studioModal">
+<div class="modal" id="stdModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <h3>🎬 M•Chat Studio & Effects</h3>
-      <button type="button" onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:22px;">✕</button>
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+      <h3>🎬 M•Chat Studio</h3>
+      <button type="button" onclick="closeStd()" style="background:none;border:none;color:#fff;font-size:22px">✕</button>
     </div>
-
-    <div class="cam-box">
-      <video id="camVid" class="fx-none" autoplay playsinline></video>
-      <img id="prevImg" class="fx-none hidden">
-      <button type="button" class="pill" style="position:absolute; top:10px; right:10px; background:rgba(0,0,0,0.6);" onclick="flipCam()">🔄 Flip</button>
-      <div id="selSoundTag" class="pill hidden" style="position:absolute; top:10px; left:10px; background:rgba(254,44,85,0.85); border:none;">🎵 Sound</div>
-      <button type="button" class="shutter" id="shutBtn" onclick="toggleRec()"></button>
+    <video id="camV" autoplay playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;object-fit:cover;margin-bottom:8px"></video>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button type="button" class="pill" style="flex:1;padding:10px;background:#fe2c55;border:none" id="recB" onclick="recVid()">🔴 Record</button>
+      <label class="pill" style="flex:1;text-align:center;padding:10px">📁 Gallery<input type="file" accept="video/*,image/*" class="hidden" onchange="pickF(this)"></label>
     </div>
-
-    <div style="font-size:12px; color:var(--muted); font-weight:700;">✨ Filters & Effects:</div>
-    <div class="filter-strip" id="filterStrip">
-      <div class="fchip active" onclick="setFilter('fx-none', this)">Normal</div>
-      <div class="fchip" onclick="setFilter('fx-beauty', this)">✨ Beauty Glow</div>
-      <div class="fchip" onclick="setFilter('fx-warm', this)">☀️ Warm Gold</div>
-      <div class="fchip" onclick="setFilter('fx-vivid', this)">🌈 Vivid Pop</div>
-      <div class="fchip" onclick="setFilter('fx-cool', this)">❄️ Cool Blue</div>
-      <div class="fchip" onclick="setFilter('fx-cyber', this)">💜 Neon Vibe</div>
-      <div class="fchip" onclick="setFilter('fx-vintage', this)">🎞️ Vintage</div>
-      <div class="fchip" onclick="setFilter('fx-bw', this)">🖤 B&W</div>
-    </div>
-
-    <div style="display:flex; gap:8px; margin-bottom:8px;">
-      <label class="pill" style="flex:1; text-align:center; padding:10px;">
-        📁 Gallery (Video/Photo)
-        <input type="file" accept="video/*,image/*" class="hidden" onchange="pickFile(this)">
-      </label>
-      <button type="button" class="pill" style="flex:1; padding:10px;" onclick="openSoundPicker()">🎵 Add Music</button>
-    </div>
-
-    <div id="soundPickerBox" class="card hidden" style="padding:10px;">
-      <div style="display:flex; gap:6px; margin-bottom:6px;">
-        <input id="stMusicQ" class="inp" style="margin:0; padding:8px; font-size:13px;" placeholder="Search song name...">
-        <button type="button" class="pill" style="background:var(--tikred);" onclick="searchStudioMusic()">Search</button>
-      </div>
-      <div id="stMusicRes" style="max-height:110px; overflow-y:auto;"></div>
-    </div>
-
-    <input id="capInp" class="inp" placeholder="Write video caption...">
-    <div id="upStat" style="font-size:12px; color:var(--tikcyan); margin-bottom:8px; font-weight:700;"></div>
-    <button type="button" class="btn" id="pubBtn" onclick="publishPost()">🚀 Post Now</button>
+    <input id="capI" class="inp" placeholder="Write caption...">
+    <div id="stTxt" style="font-size:12px;color:#25f4ee;margin-bottom:8px"></div>
+    <button type="button" class="btn" id="postB" onclick="postNow()">🚀 Post Now</button>
   </div>
 </div>
 
-<!-- FOLLOWERS / FOLLOWING MODAL -->
-<div class="modal" id="followListModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-      <h3 id="flTitle">Following</h3>
-      <button type="button" onclick="closeModal('followListModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <div id="flBody" style="max-height:50vh; overflow-y:auto;"></div>
-  </div>
-</div>
-
-<!-- GIFT MODAL -->
 <div class="modal" id="giftModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between;">
-      <h3>🎁 Send Gift to <span id="gTo">@User</span></h3>
-      <button type="button" onclick="closeModal('giftModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
+    <div style="display:flex;justify-content:space-between"><h3>🎁 Send Gift to <span id="gTo">@User</span></h3><button type="button" onclick="clsM('giftModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
     <div class="gift-grid">
-      <div class="gitem" onclick="sendGift('🌹','Rose',5)">🌹<br><b>Rose</b><br><small style="color:var(--gold);">5 Coins</small></div>
-      <div class="gitem" onclick="sendGift('❤️','Heart',10)">❤️<br><b>Heart</b><br><small style="color:var(--gold);">10 Coins</small></div>
-      <div class="gitem" onclick="sendGift('🐎','Horse',25)">🐎<br><b>Horse</b><br><small style="color:var(--gold);">25 Coins</small></div>
-      <div class="gitem" onclick="sendGift('🦁','Lion',100)">🦁<br><b>Lion</b><br><small style="color:var(--gold);">100 Coins</small></div>
-      <div class="gitem" onclick="sendGift('👑','Crown',500)">👑<br><b>Crown</b><br><small style="color:var(--gold);">500 Coins</small></div>
-      <div class="gitem" onclick="sendGift('🚀','Rocket',1000)">🚀<br><b>Rocket</b><br><small style="color:var(--gold);">1000 Coins</small></div>
+      <div class="gitem" onclick="sendG('🌹',5)">🌹<br><b>Rose</b><br><small style="color:#fbbf24">5 Coins</small></div>
+      <div class="gitem" onclick="sendG('🐎',25)">🐎<br><b>Horse</b><br><small style="color:#fbbf24">25 Coins</small></div>
+      <div class="gitem" onclick="sendG('👑',500)">👑<br><b>Crown</b><br><small style="color:#fbbf24">500 Coins</small></div>
     </div>
   </div>
 </div>
 
-<!-- WALLET MODAL -->
-<div class="modal" id="walletModal">
+<div class="modal" id="walModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-      <h3>🪙 Buy Coins</h3>
-      <button type="button" onclick="closeModal('walletModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button>
-    </div>
-    <div class="card" style="font-size:12px;">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
-    <select id="pkgSel" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option><option value="1500">1500 Coins - 500 ETB</option></select>
-    <input id="txInp" class="inp" placeholder="Enter Transaction ID...">
-    <button type="button" class="btn" onclick="buyCoins()">✅ Submit Order</button>
-    <div id="adminBox" class="hidden" style="margin-top:12px;"><h4>👑 Admin Orders</h4><div id="orderList"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🪙 Buy Coins</h3><button type="button" onclick="clsM('walModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+    <div class="card" style="font-size:12px">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
+    <select id="pkgS" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option></select>
+    <input id="txI" class="inp" placeholder="Transaction ID...">
+    <button type="button" class="btn" onclick="buyC()">✅ Submit Order</button>
+    <div id="admBox" class="hidden" style="margin-top:12px"><h4>👑 Admin Orders</h4><div id="ordL"></div></div>
   </div>
 </div>
 
-<!-- COMMENTS MODAL -->
-<div class="modal" id="commModal">
-  <div class="sheet">
-    <div style="display:flex; justify-content:space-between;"><h3>💬 Comments</h3><button type="button" onclick="closeModal('commModal')" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
-    <div id="commList" style="max-height:40vh; overflow-y:auto; margin:10px 0;"></div>
-    <div style="display:flex; gap:6px;"><input id="cInp" class="inp" style="margin:0;" placeholder="Write a comment..."><button type="button" class="btn" style="width:auto; padding:0 14px;" onclick="addComm()">Post</button></div>
-  </div>
-</div>
-
-<!-- LIVE MODAL -->
 <div class="modal" id="liveModal">
   <div class="sheet">
-    <div style="display:flex; justify-content:space-between;"><h3>🔴 Live Stream</h3><button type="button" onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px;">✕</button></div>
-    <video id="liveVid" autoplay playsinline muted style="width:100%; height:240px; background:#000; border-radius:14px; margin:10px 0; object-fit:cover;"></video>
-    <button type="button" class="btn" onclick="startLive()">🎥 Start Camera Live</button>
+    <div style="display:flex;justify-content:space-between"><h3>🔴 Live</h3><button type="button" onclick="stopLive()" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+    <video id="lvV" autoplay playsinline muted style="width:100%;height:240px;background:#000;border-radius:14px;margin:10px 0;object-fit:cover"></video>
   </div>
 </div>
 
 <script>
-  const DB_URL = "https://voxbridge-studio-default-rtdb.firebaseio.com";
+const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
+let mode="login",fMode="foryou",me=null,users={},posts=[],selF=null,gTarget="",camS=null,rec=null,chunks=[],lvS=null;
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister())).catch(()=>{});
+function msg(t){const e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000);}
+function gLoc(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function sLoc(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+async function dbR(p){const r=await fetch(DB+"/"+p+".json");return r.json();}
+async function dbW(p,d){await fetch(DB+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});}
+async function dbP(p,d){const r=await fetch(DB+"/"+p+".json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});return r.json();}
+
+function swMode(m){
+  mode=m;
+  document.getElementById("tLog").style.background=m==="login"?"#fe2c55":"#18181b";
+  document.getElementById("tReg").style.background=m==="register"?"#fe2c55":"#18181b";
+  document.getElementById("rName").classList.toggle("hidden",m==="login");
+  document.getElementById("goBtn").innerText=m==="login"?"Login":"Register";
+  document.getElementById("errTxt").innerText="";
+}
+
+function enter(u){
+  me=u;me.following=me.following||[];
+  sLoc("mchat_u4",me);
+  document.getElementById("authGate").style.display="none";
+  drawProf();drawFeed();sync();
+  setInterval(sync,6000);
+}
+
+async function runAuth(){
+  const u=document.getElementById("uInp").value.trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"");
+  const p=document.getElementById("pInp").value.trim();
+  const fn=document.getElementById("rName").value.trim();
+  const err=document.getElementById("errTxt");
+  if(u.length<3){err.innerText="Username min 3 letters!";return;}
+  if(p.length<4){err.innerText="Password min 4 chars!";return;}
+  const k=u.toLowerCase();
+  const loc=gLoc("mchat_all4",{});
+  document.getElementById("goBtn").innerText="Loading...";
+
+  if(mode==="register"){
+    let ex=null;try{ex=await dbR("users/"+k)}catch(e){}
+    if(ex&&ex.username){err.innerText="Username taken! Tap Login.";document.getElementById("goBtn").innerText="Register";return;}
+    const nu={username:u,key:k,fullName:fn||u,pass:p,coins:100,diamonds:10,following:[]};
+    loc[k]=nu;sLoc("mchat_all4",loc);
+    dbW("users/"+k,nu).catch(()=>{});
+    enter(nu);
+  }else{
+    let fu=null;try{fu=await dbR("users/"+k)}catch(e){}
+    if(!fu&&loc[k])fu=loc[k];
+    if(!fu){err.innerText="Account not found! Tap Register.";document.getElementById("goBtn").innerText="Login";return;}
+    if(fu.pass&&fu.pass!==p){err.innerText="Wrong password!";document.getElementById("goBtn").innerText="Login";return;}
+    enter(fu);
   }
+}
 
-  // Fast REST API helpers (works on 4G without WebSocket hang)
-  async function dbGet(path) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    try {
-      const res = await fetch(`${DB_URL}/${path}.json`, { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return await res.json();
-    } catch (e) {
-      clearTimeout(timer);
-      throw e;
-    }
-  }
+window.onload=()=>{const c=gLoc("mchat_u4",null);if(c&&c.key)enter(c);};
+function out(){localStorage.removeItem("mchat_u4");location.reload();}
 
-  async function dbSet(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    return await res.json();
-  }
-
-  async function dbPatch(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    return await res.json();
-  }
-
-  async function dbPush(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    return await res.json();
-  }
-
-  async function dbDelete(path) {
-    await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
-  }
-
-  let mode = 'login', feedMode = 'foryou', profTab = 'posts', me = null, users = {}, posts = [], selFile = null, activePost = '', giftTo = '';
-  let camStream = null, rec = null, chunks = [], facing = 'user', liveStream = null;
-  let currentFx = 'fx-none', selectedAudio = null, feedObserver = null, syncInterval = null;
-
-  function toast(m) {
-    const t = document.getElementById('toast');
-    t.innerText = m;
-    t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 3500);
-  }
-
-  function safeGet(key, fallback) {
-    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch(e) { return fallback; }
-  }
-  function safeSet(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
-  }
-
-  function enterApp(userObj) {
-    me = userObj;
-    me.following = Array.isArray(me.following) ? me.following : [];
-    safeSet('mchat_user_v3', me);
-    const gate = document.getElementById('authGate');
-    gate.style.display = 'none';
-    gate.classList.add('hidden');
-    startSync();
-  }
-
-  function setAuth(m) {
-    mode = m;
-    document.getElementById('tabLogin').style.background = m === 'login' ? 'var(--tikred)' : '#18181b';
-    document.getElementById('tabReg').style.background = m === 'register' ? 'var(--tikred)' : '#18181b';
-    document.getElementById('regName').classList.toggle('hidden', m === 'login');
-    document.getElementById('authBtn').innerText = m === 'login' ? 'Login' : 'Register';
-    document.getElementById('authErr').innerText = '';
-  }
-
-  async function doAuth() {
-    const rawU = document.getElementById('uInp').value.trim().replace(/^@/, '');
-    const p = document.getElementById('pInp').value.trim();
-    const fullName = document.getElementById('regName').value.trim();
-    const err = document.getElementById('authErr');
-    const btn = document.getElementById('authBtn');
-    err.innerText = '';
-
-    const cleanU = rawU.replace(/[^a-zA-Z0-9_]/g, '');
-    if (cleanU.length < 3) { err.innerText = 'Username must be at least 3 letters/numbers!'; return; }
-    if (p.length < 4) { err.innerText = 'Password must be at least 4 characters!'; return; }
-
-    const k = cleanU.toLowerCase();
-    btn.disabled = true;
-    btn.innerText = 'Connecting...';
-
-    let localUsers = safeGet('mchat_local_users', {});
-
-    try {
-      if (mode === 'register') {
-        let existing = null;
-        try { existing = await dbGet('users/' + k); } catch (e) {}
-
-        if (existing && existing.username) {
-          err.innerText = 'Username "' + cleanU + '" already exists! Tap Login.';
-          btn.disabled = false; btn.innerText = 'Register'; return;
-        }
-
-        const newUser = {
-          username: cleanU,
-          key: k,
-          fullName: fullName || cleanU,
-          bio: 'God is good!',
-          thought: 'Spill the tea',
-          avatar: '',
-          pass: p,
-          coins: 100,
-          diamonds: 10,
-          following: []
-        };
-        localUsers[k] = newUser;
-        safeSet('mchat_local_users', localUsers);
-        dbSet('users/' + k, newUser).catch(() => {});
-        enterApp(newUser);
-      } else {
-        let foundUser = null;
-        try { foundUser = await dbGet('users/' + k); } catch (e) {}
-        if (!foundUser && localUsers[k]) foundUser = localUsers[k];
-
-        if (!foundUser) {
-          err.innerText = 'Account "' + cleanU + '" not found! Tap Register first.';
-          btn.disabled = false; btn.innerText = 'Login'; return;
-        }
-        if (foundUser.pass && foundUser.pass !== p) {
-          err.innerText = 'Wrong password! Try again.';
-          btn.disabled = false; btn.innerText = 'Login'; return;
-        }
-        enterApp(foundUser);
-      }
-    } catch (e) {
-      err.innerText = 'Error: ' + e.message;
-    } finally {
-      btn.disabled = false;
-      btn.innerText = mode === 'login' ? 'Login' : 'Register';
-    }
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const cached = safeGet('mchat_user_v3', null);
-    if (cached && cached.key) enterApp(cached);
-  });
-
-  function logout() {
-    try { localStorage.removeItem('mchat_user_v3'); } catch(e) {}
-    if (syncInterval) clearInterval(syncInterval);
-    location.reload();
-  }
-
-  async function pullAllData() {
-    if (!me) return;
-    try {
-      const [uData, pData, oData] = await Promise.all([
-        dbGet('users').catch(() => null),
-        dbGet('posts').catch(() => null),
-        dbGet('orders').catch(() => null)
-      ]);
-      if (uData) {
-        users = uData;
-        if (users[me.key]) {
-          me = users[me.key];
-          me.following = Array.isArray(me.following) ? me.following : [];
-          safeSet('mchat_user_v3', me);
-        }
-        renderProfile();
-        renderCreators();
-        const sel = document.getElementById('roomSel');
-        const curRoom = sel.value;
-        sel.innerHTML = '<option value="global">🌍 Global Chat</option>' +
-          Object.values(users).filter(x => x.key !== me.key).map(x => `<option value="${x.key}">💬 @${x.username}</option>`).join('');
-        if (curRoom) sel.value = curRoom;
-      }
-      if (pData !== null) {
-        const o = pData || {};
-        const newPosts = Object.keys(o).map(id => ({ id, ...o[id] })).reverse();
-        if (newPosts.length !== posts.length) {
-          posts = newPosts;
-          renderFeed();
-          renderProfile();
-        }
-      }
-      if (oData !== null) {
-        renderOrders(oData || {});
-      }
-    } catch (e) {}
-  }
-
-  function startSync() {
-    renderProfile();
-    renderFeed();
-    pullAllData();
-    loadChat();
-    if (syncInterval) clearInterval(syncInterval);
-    syncInterval = setInterval(() => {
-      pullAllData();
-      if (!document.getElementById('vInbox').classList.contains('hidden')) loadChat();
-    }, 5000);
-  }
-
-  function setFeedMode(m) {
-    feedMode = m;
-    document.getElementById('tabFyp').classList.toggle('active', m === 'foryou');
-    document.getElementById('tabFing').classList.toggle('active', m === 'following');
-    renderFeed();
-  }
-
-  function setupFeedObserver() {
-    if (feedObserver) feedObserver.disconnect();
-    feedObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        const v = entry.target.querySelector('video');
-        const bg = entry.target.querySelector('.bg-track');
-        if (entry.isIntersecting) {
-          if (v) v.play().catch(() => {});
-          if (bg) bg.play().catch(() => {});
-        } else {
-          if (v) v.pause();
-          if (bg) bg.pause();
-        }
-      });
-    }, { root: document.getElementById('feed'), threshold: 0.65 });
-
-    document.querySelectorAll('#feed .slide').forEach(slide => feedObserver.observe(slide));
-  }
-
-  function renderFeed() {
-    const f = document.getElementById('feed');
-    let list = posts;
-    if (feedMode === 'following') {
-      list = posts.filter(p => (me.following || []).includes((p.authorKey || '').toLowerCase()));
-    }
-    if (!list.length) {
-      f.innerHTML = `<div class="slide"><div style="text-align:center; padding:20px;">
-        <h3>${feedMode === 'following' ? '👥 No Followed Creators Yet' : '🎬 No Videos Yet'}</h3>
-        <p style="color:var(--muted); font-size:13px; margin:8px 0 16px 0;">${feedMode === 'following' ? 'Go to Friends or tap + to follow creators!' : 'Record or upload your first video!'}</p>
-        <button type="button" class="btn" style="width:auto;padding:12px 24px;" onclick="${feedMode === 'following' ? "goTab('discover')" : 'openStudio()'}">${feedMode === 'following' ? '👥 Find Friends' : '+ Record Video'}</button>
-      </div></div>`;
-      return;
-    }
-
-    f.innerHTML = list.map(p => {
-      const k = (p.authorKey || '').toLowerCase();
-      const isF = (me.following || []).includes(k);
-      const fx = p.filter || 'fx-none';
-      const uObj = users[k] || {};
-      const initial = (p.author || 'U')[0].toUpperCase();
-      const avatarHtml = uObj.avatar ? `<img src="${uObj.avatar}" class="avatar-inner">` : `<div class="avatar-inner">${initial}</div>`;
-
-      let media = `<div style="padding:30px;text-align:center;"><h2>${p.text || ''}</h2></div>`;
-      if (p.mediaUrl && p.mediaType === 'video') {
-        media = `<video class="${fx}" src="${p.mediaUrl}" loop playsinline onclick="toggleSlidePlay(this.parentElement)"></video>`;
-      } else if (p.mediaUrl && p.mediaType === 'image') {
-        media = `<img class="${fx}" src="${p.mediaUrl}" onclick="toggleSlidePlay(this.parentElement)">`;
-      } else if (p.mediaUrl && p.mediaType === 'audio') {
-        media = `<div style="text-align:center;padding:24px;background:radial-gradient(circle,#27272a,#000);width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-          <div style="font-size:64px;margin-bottom:14px;">🎵</div>
-          <h3>${p.text}</h3><br><audio src="${p.mediaUrl}" controls></audio>
-        </div>`;
-      }
-
-      const bgAudioHtml = p.bgAudioUrl ? `<audio src="${p.bgAudioUrl}" loop class="bg-track hidden"></audio>` : '';
-
-      return `<div class="slide">${media}${bgAudioHtml}
-        <div class="actions">
-          <div class="avatar-wrap">
-            <div class="avatar-circle">${avatarHtml}</div>${k !== me.key ? `<div class="follow-plus ${isF ? 'following' : ''}" onclick="toggleFollow('${k}')">${isF ? '✓' : '+'}</div>` : ''}
-          </div>
-          <div class="act" onclick="likePost('${p.id}',${p.likes||0})"><div class="act-icon">❤️</div>${p.likes||0
+async function sync(){
+  if(!me)return;
+  try{
+    const [uD,pD,oD]=await Promise.all([dbR("users").catch(()=>null),db
 
