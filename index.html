@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
-<link id="favIcon" rel="icon" type="image/png">
-<link id="appIcon" rel="apple-touch-icon">
-<link id="manifestLink" rel="manifest">
+<link rel="manifest" href="./manifest.json?v=7">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/134/134914.png">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/134/134914.png">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:#000;color:#fff;height:100vh;overflow:hidden}
@@ -52,7 +52,7 @@
   <div class="auth-box">
     <div class="logo-box"><div class="logo-in">M•Chat</div></div>
     <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat Studio</h2>
-    <div id="jsStat" style="font-size:12px;color:#10b981;margin-bottom:10px;font-weight:700">v6 PWA Ready ✅</div>
+    <div style="font-size:12px;color:#10b981;margin-bottom:10px;font-weight:700">v7 Ready ✅</div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="tLog">Login</button>
       <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid #333">Register</button>
@@ -113,10 +113,7 @@
 <div id="vProfile" class="page hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <button type="button" class="pill" style="background:#fbbf24;color:#000;border:none" onclick="openWal()">🪙 <span id="pCoins">100</span> + Buy Coins</button>
-    <div style="display:flex;gap:6px">
-      <button type="button" class="pill hidden" id="instBtn" style="background:#10b981;color:#000;border:none" onclick="installApp()">📲 Install App</button>
-      <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="out()">Logout</button>
-    </div>
+    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="out()">Logout</button>
   </div>
   <div style="text-align:center;margin-bottom:14px">
     <div id="pChar" style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#000">M</div>
@@ -202,49 +199,6 @@
 </div>
 
 <script>
-// Generate PWA Icon & Manifest dynamically so Chrome allows "Install App"
-(function setupPWA(){
-  try{
-    const c=document.createElement("canvas");c.width=512;c.height=512;
-    const ctx=c.getContext("2d");
-    const g=ctx.createLinearGradient(0,0,512,512);
-    g.addColorStop(0,"#10b981");g.addColorStop(0.5,"#fbbf24");g.addColorStop(1,"#ef4444");
-    ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
-    ctx.fillStyle="#09090b";ctx.fillRect(36,36,440,440);
-    ctx.fillStyle="#fbbf24";ctx.font="900 96px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillText("M•Chat",256,260);
-    const png=c.toDataURL("image/png");
-    document.getElementById("favIcon").href=png;
-    document.getElementById("appIcon").href=png;
-    const man={
-      name:"M•Chat",
-      short_name:"M•Chat",
-      start_url:location.href,
-      display:"standalone",
-      background_color:"#09090b",
-      theme_color:"#09090b",
-      icons:[{src:png,sizes:"512x512",type:"image/png",purpose:"any maskable"}]
-    };
-    const blob=new Blob([JSON.stringify(man)],{type:"application/manifest+json"});
-    document.getElementById("manifestLink").href=URL.createObjectURL(blob);
-    if("serviceWorker" in navigator){
-      const swCode="self.addEventListener('fetch',e=>{});";
-      const swBlob=new Blob([swCode],{type:"application/javascript"});
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
-    }
-  }catch(e){}
-})();
-
-let deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",e=>{
-  e.preventDefault();deferredPrompt=e;
-  const b=document.getElementById("instBtn");if(b)b.classList.remove("hidden");
-});
-async function installApp(){
-  if(!deferredPrompt){msg("Tap Chrome ⋮ -> Add to Home screen");return;}
-  deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;
-}
-
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
 let mode="login",fMode="foryou",me=null,users={},posts=[],selF=null,gTarget="",camS=null,rec=null,chunks=[],lvS=null;
 
