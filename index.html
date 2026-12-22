@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +11,7 @@
   body{background:#000;color:#fff;height:100vh;overflow:hidden}
   .hidden{display:none!important}
   .inp{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#18181b;color:#fff;margin-bottom:10px;font-size:15px}
-  .btn{width:100%;padding:14px;border-radius:12px;border:none;background:#fe2c55;color:#fff;font-weight:800;font-size:15px;cursor:pointer;position:relative;z-index:10}
+  .btn{width:100%;padding:14px;border-radius:12px;border:none;background:#fe2c55;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
   .pill{background:#1e1e1e;border:1px solid #333;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
   .card{background:#121212;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:10px}
   #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:#fe2c55;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
@@ -47,15 +48,16 @@
   <div class="auth-box">
     <div class="logo-box"><div class="logo-in">M•Chat</div></div>
     <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat Studio</h2>
-    <div style="font-size:12px;color:#10b981;margin-bottom:12px">v4 Ready</div>
+    <div id="jsStat" style="font-size:12px;color:#fe2c55;margin-bottom:10px;font-weight:700">v5 - Enable JavaScript in Chrome!</div>
+    <noscript><div style="background:#fe2c55;color:#fff;padding:8px;border-radius:10px;margin-bottom:10px;font-size:12px">⚠️ JavaScript is OFF! Tap site icon at top-left -> Permissions -> Allow JavaScript.</div></noscript>
     <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button type="button" class="btn" id="tLog" onclick="swMode('login')">Login</button>
-      <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid #333" onclick="swMode('register')">Register</button>
+      <button type="button" class="btn" id="tLog">Login</button>
+      <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid #333">Register</button>
     </div>
     <input type="text" id="rName" class="inp hidden" placeholder="Full Name">
     <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
     <input type="password" id="pInp" class="inp" placeholder="Password (min 4)">
-    <button type="button" class="btn" id="goBtn" onclick="runAuth()">Login</button>
+    <button type="button" class="btn" id="goBtn">Login</button>
     <p id="errTxt" style="color:#fe2c55;font-size:13px;margin-top:10px;font-weight:700"></p>
   </div>
 </div>
@@ -177,12 +179,18 @@
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
 let mode="login",fMode="foryou",me=null,users={},posts=[],selF=null,gTarget="",camS=null,rec=null,chunks=[],lvS=null;
 
+const jsEl=document.getElementById("jsStat");
+if(jsEl){jsEl.innerText="v5 Ready ✅";jsEl.style.color="#10b981";}
+
 function msg(t){const e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000);}
 function gLoc(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function sLoc(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
-async function dbR(p){const r=await fetch(DB+"/"+p+".json");return r.json();}
-async function dbW(p,d){await fetch(DB+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});}
+async function dbR(p){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);
+  try{const r=await fetch(DB+"/"+p+".json",{signal:c.signal});clearTimeout(t);return r.json();}catch(e){clearTimeout(t);return null;}
+}
+async function dbW(p,d){fetch(DB+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).catch(()=>{});}
 async function dbP(p,d){const r=await fetch(DB+"/"+p+".json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});return r.json();}
 
 function swMode(m){
@@ -196,7 +204,7 @@ function swMode(m){
 
 function enter(u){
   me=u;me.following=me.following||[];
-  sLoc("mchat_u4",me);
+  sLoc("mchat_u5",me);
   document.getElementById("authGate").style.display="none";
   drawProf();drawFeed();sync();
   setInterval(sync,6000);
@@ -210,30 +218,109 @@ async function runAuth(){
   if(u.length<3){err.innerText="Username min 3 letters!";return;}
   if(p.length<4){err.innerText="Password min 4 chars!";return;}
   const k=u.toLowerCase();
-  const loc=gLoc("mchat_all4",{});
-  document.getElementById("goBtn").innerText="Loading...";
+  const loc=gLoc("mchat_all5",{});
+  document.getElementById("goBtn").innerText="Opening...";
 
   if(mode==="register"){
-    let ex=null;try{ex=await dbR("users/"+k)}catch(e){}
+    const ex=await dbR("users/"+k);
     if(ex&&ex.username){err.innerText="Username taken! Tap Login.";document.getElementById("goBtn").innerText="Register";return;}
     const nu={username:u,key:k,fullName:fn||u,pass:p,coins:100,diamonds:10,following:[]};
-    loc[k]=nu;sLoc("mchat_all4",loc);
-    dbW("users/"+k,nu).catch(()=>{});
+    loc[k]=nu;sLoc("mchat_all5",loc);
+    dbW("users/"+k,nu);
     enter(nu);
   }else{
-    let fu=null;try{fu=await dbR("users/"+k)}catch(e){}
+    let fu=await dbR("users/"+k);
     if(!fu&&loc[k])fu=loc[k];
-    if(!fu){err.innerText="Account not found! Tap Register.";document.getElementById("goBtn").innerText="Login";return;}
+    if(!fu){err.innerText="Account not found! Tap Register first.";document.getElementById("goBtn").innerText="Login";return;}
     if(fu.pass&&fu.pass!==p){err.innerText="Wrong password!";document.getElementById("goBtn").innerText="Login";return;}
     enter(fu);
   }
 }
 
-window.onload=()=>{const c=gLoc("mchat_u4",null);if(c&&c.key)enter(c);};
-function out(){localStorage.removeItem("mchat_u4");location.reload();}
+document.getElementById("tLog").onclick=()=>swMode("login");
+document.getElementById("tReg").onclick=()=>swMode("register");
+document.getElementById("goBtn").onclick=runAuth;
+
+const cached=gLoc("mchat_u5",null);
+if(cached&&cached.key)enter(cached);
+
+function out(){localStorage.removeItem("mchat_u5");location.reload();}
 
 async function sync(){
   if(!me)return;
   try{
-    const [uD,pD,oD]=await Promise.all([dbR("users").catch(()=>null),db
+    const [uD,pD,oD]=await Promise.all([dbR("users"),dbR("posts"),dbR("orders")]);
+    if(uD){users=uD;if(users[me.key]){me=users[me.key];me.following=me.following||[];sLoc("mchat_u5",me);}drawProf();drawCreators();
+      document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>`<option value="${x.key}">💬 @${x.username}</option>`).join("");}
+    if(pD){posts=Object.keys(pD).map(id=>({id,...pD[id]})).reverse();drawFeed();drawProf();}
+    if(oD){document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>`<div class="card" style="display:flex;justify-content:space-between"><div><b>@${x.user}</b> (${x.coins})<br><small>${x.tx}</small></div>${x.status==="pending"?`<button class="pill" style="background:#10b981;color:#000" onclick="appOrd('${id}','${x.userKey}',${x.coins})">Approve</button>`:"✅"}</div>`).join("");}
+  }catch(e){}
+}
 
+function setFMode(m){fMode=m;document.getElementById("fFyp").style.opacity=m==="foryou"?"1":"0.6";document.getElementById("fFing").style.opacity=m==="following"?"1":"0.6";drawFeed();}
+
+function drawFeed(){
+  const f=document.getElementById("feed");
+  let l=fMode==="following"?posts.filter(p=>(me.following||[]).includes((p.authorKey||"").toLowerCase())):posts;
+  if(!l.length){f.innerHTML='<div class="slide"><div style="text-align:center"><h3>🎬 No Videos Yet</h3><br><button class="btn" style="width:auto;padding:12px 24px" onclick="openStd()">+ Create Video</button></div></div>';return;}
+  f.innerHTML=l.map(p=>{
+    const k=(p.authorKey||"").toLowerCase();const isF=(me.following||[]).includes(k);
+    let m=`<h2>${p.text||""}</h2>`;
+    if(p.mediaUrl&&p.mediaType==="video")m=`<video src="${p.mediaUrl}" loop playsinline onclick="this.paused?this.play():this.pause()"></video>`;
+    else if(p.mediaUrl&&p.mediaType==="image")m=`<img src="${p.mediaUrl}">`;
+    return `<div class="slide">${m}
+      <div class="actions">
+        ${k!==me.key?`<button class="pill" style="background:${isF?"#27272a":"#fe2c55"};border:none" onclick="togFol('${k}')">${isF?"✓":"+ Follow"}</button>`:""}
+        <div class="act" onclick="likeP('${p.id}',${p.likes||0})">❤️<br>${p.likes||0}</div>
+        <div class="act" onclick="openG('${k}')">🎁<br>Gift</div>
+      </div>
+      <div class="info"><b>@${p.author}</b><div style="font-size:14px;margin-top:4px">${p.text||""}</div></div>
+    </div>`;
+  }).join("");
+}
+
+function likeP(id,c){dbW("posts/"+id+"/likes",c+1);msg("❤️ Liked!");sync();}
+function togFol(k){let f=me.following||[];f=f.includes(k)?f.filter(x=>x!==k):[...f,k];me.following=f;sLoc("mchat_u5",me);dbW("users/"+me.key+"/following",f);drawFeed();drawCreators();drawProf();}
+function drawCreators(){document.getElementById("cList").innerHTML=Object.values(users).filter(u=>u.key!==me.key).map(u=>{const isF=(me.following||[]).includes(u.key);return `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>@${u.username}</b><button class="pill" style="background:${isF?"#27272a":"#fe2c55"};border:none" onclick="togFol('${u.key}')">${isF?"Following":"+ Follow"}</button></div>`;}).join("");}
+
+function drawProf(){
+  if(!me)return;
+  document.getElementById("pName").innerText=me.fullName||me.username;
+  document.getElementById("pHand").innerText="@"+me.username;
+  document.getElementById("pChar").innerText=(me.username||"M")[0].toUpperCase();
+  document.getElementById("pCoins").innerText=me.coins||0;
+  document.getElementById("sDiam").innerText=me.diamonds||0;
+  document.getElementById("sFing").innerText=(me.following||[]).length;
+  document.getElementById("sFers").innerText=Object.values(users).filter(u=>(u.following||[]).includes(me.key)).length;
+  const mine=posts.filter(p=>p.authorKey===me.key);
+  document.getElementById("myGrid").innerHTML=mine.map(p=>`<div class="tgrid-item">${p.mediaType==="video"?`<video src="${p.mediaUrl}" muted></video>`:p.mediaType==="image"?`<img src="${p.mediaUrl}">`:`<div style="padding:10px;font-size:12px">${p.text}</div>`}</div>`).join("");
+}
+
+async function openStd(){document.getElementById("stdModal").classList.add("open");selF=null;try{camS=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("camV").srcObject=camS;}catch(e){}}
+function closeStd(){if(camS)camS.getTracks().forEach(t=>t.stop());document.getElementById("stdModal").classList.remove("open");}
+function recVid(){const b=document.getElementById("recB");if(!rec||rec.state==="inactive"){if(!camS)return;chunks=[];rec=new MediaRecorder(camS);rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{const bl=new Blob(chunks,{type:"video/webm"});selF=new File([bl],"v.webm",{type:"video/webm"});document.getElementById("stTxt").innerText="✅ Video Ready!";};rec.start();b.innerText="⏹️ Stop";}else{rec.stop();b.innerText="🔴 Record";}}
+function pickF(i){selF=i.files[0];if(selF)document.getElementById("stTxt").innerText="✅ "+selF.name;}
+async function postNow(){
+  const t=document.getElementById("capI").value.trim();if(!t&&!selF){msg("Write text or select video!");return;}
+  let url="",tp="";if(selF){tp=selF.type.startsWith("video")?"video":"image";url=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(selF);});}
+  await dbP("posts",{author:me.username,authorKey:me.key,text:t,mediaUrl:url,mediaType:tp,likes:0}).catch(()=>{});
+  document.getElementById("capI").value="";closeStd();tab("home");msg("✅ Posted!");sync();
+}
+
+function openG(k){gTarget=k;document.getElementById("gTo").innerText="@"+k;document.getElementById("giftModal").classList.add("open");}
+function sendG(em,c){if((me.coins||0)<c){clsM("giftModal");openWal();msg("Not enough coins!");return;}me.coins-=c;sLoc("mchat_u5",me);dbW("users/"+me.key+"/coins",me.coins);drawProf();clsM("giftModal");msg(em+" Sent!");}
+function openWal(){document.getElementById("walModal").classList.add("open");document.getElementById("admBox").classList.toggle("hidden",!["mulatu","mengee","admin"].includes(me.key));}
+async function buyC(){const c=Number(document.getElementById("pkgS").value),tx=document.getElementById("txI").value.trim();if(!tx)return;await dbP("orders",{user:me.username,userKey:me.key,coins:c,tx,status:"pending"}).catch(()=>{});document.getElementById("txI").value="";clsM("walModal");msg("✅ Order sent!");}
+async function appOrd(id,k,c){if(!users[k])return;dbW("users/"+k+"/coins",(users[k].coins||0)+c);dbW("orders/"+id+"/status","approved");sync();}
+function daily(){const d=new Date().toDateString();if(localStorage.getItem("mc_d")===d){msg("Already claimed!");return;}me.coins=(me.coins||0)+25;sLoc("mchat_u5",me);dbW("users/"+me.key+"/coins",me.coins);localStorage.setItem("mc_d",d);drawProf();msg("+25 Coins!");}
+async function findSong(){const q=document.getElementById("sInp").value.trim();if(!q)return;const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=6");const d=await r.json();document.getElementById("sList").innerHTML=(d.results||[]).map(t=>`<div class="card" style="display:flex;justify-content:space-between"><div><b>${t.trackName}</b></div><button class="pill" onclick="const p=document.getElementById('mPlay');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play()">▶️</button></div>`).join("");}
+
+async function getChat(){if(!me)return;const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");const d=await dbR(p)||{};const l=Object.values(d).slice(-20);document.getElementById("cBox").innerHTML=l.map(m=>`<div style="margin-bottom:8px;padding:8px;background:#1f1f23;border-radius:10px"><b style="color:#25f4ee">@${m.name}:</b> ${m.text}</div>`).join("");}
+async function putChat(){const t=document.getElementById("mInp").value.trim();if(!t)return;document.getElementById("mInp").value="";const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");await dbP(p,{name:me.username,text:t}).catch(()=>{});getChat();}
+async function openLive(){document.getElementById("liveModal").classList.add("open");try{lvS=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("lvV").srcObject=lvS;}catch(e){}}
+function stopLive(){if(lvS)lvS.getTracks().forEach(t=>t.stop());clsM("liveModal");}
+function tab(t){["vHome","vDiscover","vInbox","vProfile"].forEach(i=>document.getElementById(i).classList.add("hidden"));["nHome","nDiscover","nInbox","nProfile"].forEach(i=>document.getElementById(i).classList.remove("active"));if(t==="home"){document.getElementById("vHome").classList.remove("hidden");document.getElementById("nHome").classList.add("active");}if(t==="discover"){document.getElementById("vDiscover").classList.remove("hidden");document.getElementById("nDiscover").classList.add("active");}if(t==="inbox"){document.getElementById("vInbox").classList.remove("hidden");document.getElementById("nInbox").classList.add("active");getChat();}if(t==="profile"){document.getElementById("vProfile").classList.remove("hidden");document.getElementById("nProfile").classList.add("active");}}
+function clsM(i){document.getElementById(i).classList.remove("open");}
+</script>
+</body>
+</html>
