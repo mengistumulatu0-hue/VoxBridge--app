@@ -1,132 +1,210 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#000000">
 <title>M•Chat</title>
-<link rel="manifest" href="./manifest.json">
 <style>
-  :root{--red:#fe2c55;--cyan:#25f4ee;--gold:#fbbf24;--green:#10b981;--card:#121212;--card2:#1f1f23;--muted:#a1a1aa;--border:rgba(255,255,255,0.13)}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:#000;color:#fff;height:100vh;overflow:hidden}
-  .hidden{display:none!important}
-  .inp{width:100%;padding:13px;border-radius:12px;border:1px solid var(--border);background:#18181b;color:#fff;margin-bottom:10px;font-size:15px;outline:none}
-  .btn{width:100%;padding:14px;border-radius:12px;border:none;background:var(--red);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
-  .pill{background:var(--card2);border:1px solid var(--border);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px}
-  #toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--red);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none}
-  #authGate{position:fixed;inset:0;background:#09090b;z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
-  .auth-box{width:100%;max-width:370px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:24px;text-align:center}
-  .logo-box{width:80px;height:80px;margin:0 auto 10px;border-radius:22px;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:3px}
-  .logo-in{width:100%;height:100%;border-radius:19px;background:#090b0b;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .top-bar{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.85),transparent)}
-  .ftabs{display:flex;gap:18px;align-items:center}
-  .ftab{font-size:16px;font-weight:700;color:rgba(255,255,255,0.65);cursor:pointer;padding-bottom:5px}
-  .ftab.active{color:#fff;font-weight:900;border-bottom:3px solid #fff}
-  #feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
-  #feed::-webkit-scrollbar{display:none}
-  .slide{position:relative;height:calc(100vh - 58px);width:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .slide video,.slide img{width:100%;height:100%;object-fit:cover}
-  .slide::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);pointer-events:none}
-  .actions{position:absolute;right:10px;bottom:22px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:20}
-  .av-wrap{position:relative;width:48px;height:48px;margin-bottom:6px}
-  .av-ring{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);padding:2px;overflow:hidden}
-  .av-in{width:100%;height:100%;border-radius:50%;background:#18181b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;object-fit:cover}
-  .fol-btn{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #000;cursor:pointer}
-  .fol-btn.on{background:#27272a;color:var(--green);font-size:11px}
-  .act{text-align:center;font-size:12px;font-weight:700;cursor:pointer;text-shadow:0 1px 4px #000}
-  .act-ic{font-size:30px;line-height:1;margin-bottom:2px}
-  .info{position:absolute;left:14px;right:76px;bottom:18px;z-index:20;text-shadow:0 1px 6px #000}
-  .info-u{font-size:16px;font-weight:900;margin-bottom:5px;display:flex;align-items:center;gap:6px}
-  .boost-badge{background:linear-gradient(90deg,#fbbf24,#fe2c55);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:10px}
-  .info-cap{font-size:14px;line-height:1.35;margin-bottom:8px}
-  .info-snd{font-size:12px;color:#f4f4f5;font-weight:600}
-  .page{height:calc(100vh - 58px);overflow-y:auto;padding:14px;background:#09090b}
-  .tk-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;gap:6px}
-  .tk-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .tk-name{font-size:23px;font-weight:900;display:flex;align-items:center;gap:8px}
-  .tk-lvl{width:22px;height:22px;border-radius:50%;background:var(--red);font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
-  .tk-stats{display:flex;gap:20px;margin-top:14px}
-  .tk-stats b{font-size:17px;font-weight:900;display:block}
-  .tk-stats span{font-size:12px;color:var(--muted)}
-  .tk-av{width:84px;height:84px;border-radius:50%;background:#18181b;border:2px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;cursor:pointer}
-  .tk-av img{width:100%;height:100%;object-fit:cover}
-  .tiktok-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:10px -14px 0}
-  .tgrid-item{position:relative;aspect-ratio:3/4;background:#18181b;overflow:hidden}
-  .tgrid-item video,.tgrid-item img{width:100%;height:100%;object-fit:cover}
-  .tgrid-play{position:absolute;bottom:5px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
-  .nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:150}
-  .nbtn{text-align:center;font-size:10px;color:var(--muted);cursor:pointer;flex:1}
-  .nbtn.active{color:#fff;font-weight:800}
-  .tik-plus{width:46px;height:30px;border-radius:8px;background:#fff;color:#000;font-size:22px;font-weight:900;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:600;display:none;align-items:flex-end;justify-content:center}
-  .modal.open{display:flex}
-  .sheet{width:100%;max-width:480px;background:#121212;border-top:1px solid var(--border);border-radius:22px 22px 0 0;padding:18px;max-height:92vh;overflow-y:auto}
-  .fstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-  .fchip{flex:0 0 auto;padding:6px 12px;border-radius:14px;background:#1f1f23;border:1px solid var(--border);font-size:12px;font-weight:700;cursor:pointer}
-  .fchip.active{background:var(--red);border-color:var(--red)}
-  .fx-none{filter:none}.fx-beauty{filter:brightness(1.12) contrast(0.95) saturate(1.15)}.fx-warm{filter:sepia(0.32) saturate(1.45)}.fx-vivid{filter:saturate(1.75) contrast(1.15)}.fx-cool{filter:hue-rotate(15deg) saturate(1.25)}.fx-cyber{filter:hue-rotate(290deg) saturate(1.6)}.fx-bw{filter:grayscale(1) contrast(1.25)}
-  .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-  .gitem{background:#18181b;border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;cursor:pointer}
-  #liveFull{position:fixed;inset:0;background:#000;z-index:850;display:none;flex-direction:column}
-  #liveFull.open{display:flex}
-  .lv-stage{position:relative;flex:1;display:flex;flex-direction:column;background:#09090b;overflow:hidden}
-  .lv-stage.split #lvV{height:50%}
-  .lv-stage.split #lvGuest{display:flex;height:50%;border-top:2px solid var(--gold)}
-  #lvV{width:100%;height:100%;object-fit:cover}
-  #lvGuest{display:none;width:100%;background:#18181b;align-items:center;justify-content:center;flex-direction:column}
-  .lv-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:20}
-  .lv-setup{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:16px;background:linear-gradient(to top,rgba(0,0,0,0.96) 70%,transparent)}
-  .lv-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;text-align:center;font-size:11px}
-  .lv-card{background:rgba(35,35,40,0.9);border:1px solid var(--border);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .lv-go{width:100%;padding:15px;border-radius:28px;border:none;background:#fe2c55;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
-  .lv-chat{position:absolute;left:14px;right:80px;bottom:76px;max-height:175px;overflow-y:auto;z-index:20;display:flex;flex-direction:column;gap:6px}
-  .lv-msg{background:rgba(0,0,0,0.6);padding:6px 10px;border-radius:12px;font-size:12px;width:fit-content}
-  .lv-bar{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;z-index:20}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#09090b;color:#fff;height:100vh;overflow:hidden}
+.hidden{display:none!important}
+.inp{width:100%;padding:13px;border-radius:12px;border:1px solid #27272a;background:#18181b;color:#fff;margin-bottom:10px;font-size:15px}
+.btn{width:100%;padding:14px;border-radius:12px;border:none;background:#fe2c55;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.pill{background:#1f1f23;border:1px solid #3f3f46;color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.card{background:#121212;border:1px solid #27272a;border-radius:16px;padding:14px;margin-bottom:10px}
+#auth{position:fixed;inset:0;background:#09090b;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:360px;background:#121212;border:1px solid #27272a;border-radius:22px;padding:24px;text-align:center}
+#feed{height:calc(100vh - 58px);overflow-y:scroll;scroll-snap-type:y mandatory}
+.slide{position:relative;height:calc(100vh - 58px);scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center}
+.slide video,.slide img{width:100%;height:100%;object-fit:cover}
+.acts{position:absolute;right:12px;bottom:30px;display:flex;flex-direction:column;gap:16px;text-align:center;z-index:10}
+.info{position:absolute;left:14px;right:70px;bottom:24px;z-index:10;text-shadow:0 1px 4px #000}
+.page{height:calc(100vh - 58px);overflow-y:auto;padding:14px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#000;border-top:1px solid #27272a;display:flex;align-items:center;justify-content:space-around;z-index:50}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:80;display:none;align-items:flex-end}
+.modal.open{display:flex}
+.sheet{width:100%;background:#121212;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
 </style>
 </head>
 <body>
-<div id="toast"></div>
 
-<div id="authGate">
-  <div class="auth-box">
-    <div class="logo-box"><div class="logo-in"><b style="color:#fbbf24;font-size:18px">M•Chat</b></div></div>
-    <h2 style="color:#fbbf24;font-weight:900">M•Chat</h2>
-    <div style="font-size:12px;color:var(--green);margin-bottom:12px;font-weight:700">v15 Clean & Fast ✅</div>
+<div id="auth">
+  <div class="box">
+    <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat</h2>
+    <p style="color:#10b981;font-size:12px;margin-bottom:14px">v15 Lite Working ✅</p>
     <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button type="button" class="btn" id="tLog" onclick="swMode('login')">Login</button>
-      <button type="button" class="btn" id="tReg" onclick="swMode('register')" style="background:#18181b;border:1px solid var(--border)">Register</button>
+      <button class="btn" id="bL" onclick="setM('login')">Login</button>
+      <button class="btn" id="bR" onclick="setM('reg')" style="background:#18181b">Register</button>
     </div>
-    <input type="text" id="rName" class="inp hidden" placeholder="Full Name">
-    <input type="text" id="uInp" class="inp" placeholder="Username (e.g. mulatu)">
-    <input type="password" id="pInp" class="inp" placeholder="Password (min 4)">
-    <button type="button" class="btn" id="goBtn" onclick="runAuth()">Login</button>
-    <p id="errTxt" style="color:var(--red);font-size:13px;margin-top:10px;font-weight:700"></p>
+    <input id="fn" class="inp hidden" placeholder="Full Name">
+    <input id="un" class="inp" placeholder="Username">
+    <input id="pw" type="password" class="inp" placeholder="Password">
+    <button class="btn" id="go" onclick="auth()">Login</button>
+    <p id="er" style="color:#fe2c55;font-size:13px;margin-top:10px"></p>
   </div>
 </div>
 
-<div id="vHome">
-  <div class="top-bar">
-    <button type="button" class="pill" style="background:var(--red);border:none" onclick="openLive()">🔴 LIVE</button>
-    <div class="ftabs">
-      <span class="ftab" id="fFing" onclick="setFMode('following')">Following</span>
-      <span class="ftab active" id="fFyp" onclick="setFMode('foryou')">For You</span>
-    </div>
-    <button type="button" class="pill" style="color:var(--gold);border-color:var(--gold)" onclick="openWal()">🪙 <span id="topCoins">100</span></button>
+<div id="v1">
+  <div style="position:fixed;top:12px;left:12px;right:12px;z-index:20;display:flex;justify-content:space-between">
+    <button class="pill" style="background:#fe2c55;border:none" onclick="openM('liveM')">🔴 LIVE</button>
+    <b>For You</b>
+    <button class="pill" style="color:#fbbf24" onclick="openM('walM')">🪙 <span id="c1">100</span></button>
   </div>
   <div id="feed"></div>
 </div>
 
-<div id="vDiscover" class="page hidden">
-  <div style="display:flex;gap:6px;margin-bottom:12px">
-    <input id="sInp" class="inp" style="margin:0" placeholder="Search TikTok sounds & songs...">
-    <button type="button" class="btn" style="width:auto;padding:0 16px" onclick="findSong()">Search</button>
-  </div>
-  <audio id="mPlay" controls class="hidden" style="width:100%;margin-bottom:10px"></audio>
-  <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-    <span>🎁 Daily Bonus (+25 Coins)</span>
-    <button type="button" class="pill" style="background:var(--red);border:none" onclick="daily()">Claim</button>
-  </div>
-  <div class="card" style="display:flex;justify-content:space-
+<div id="v2" class="page hidden">
+  <div class="card" style="display:flex;justify-content:space-between"><span>🎁 Daily Bonus</span><button class="pill" style="background:#fe2c55" onclick="bonus()">+25 Coins</button></div>
+  <div class="card" style="display:flex;justify-content:space-between"><span>🪙 Telebirr / CBE</span><button class="pill" style="background:#fbbf24;color:#000" onclick="openM('walM')">Buy Coins</button></div>
+  <div id="uList"></div>
+</div>
 
+<div id="v3" class="page hidden">
+  <div class="card" style="display:flex;gap:8px">
+    <select id="rSel" class="inp" style="margin:0" onchange="loadC()"><option value="global">🌍 Global Chat</option></select>
+    <select id="lSel" class="inp" style="margin:0" onchange="loadC()"><option value="orig">Original</option><option value="om">Afaan Oromoo</option><option value="am">Amharic</option><option value="en">English</option></select>
+  </div>
+  <div id="cBox" class="card" style="height:58vh;overflow-y:auto"></div>
+  <div style="display:flex;gap:6px"><input id="mIn" class="inp" style="margin:0" placeholder="Message..."><button class="btn" style="width:auto;padding:0 18px" onclick="sendC()">Send</button></div>
+</div>
+
+<div id="v4" class="page hidden">
+  <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+    <button class="pill" style="background:#fbbf24;color:#000" onclick="openM('walM')">🪙 <span id="c2">100</span></button>
+    <button class="pill hidden" id="admB" style="background:#fe2c55" onclick="openAdm()">👑 Admin</button>
+    <button class="pill" onclick="logout()">Logout</button>
+  </div>
+  <div class="card" style="text-align:center">
+    <h2 id="pN">User</h2>
+    <p id="pH" style="color:#a1a1aa">@user</p>
+  </div>
+  <div id="myP"></div>
+</div>
+
+<div class="nav">
+  <div onclick="show(1)">🏠<br>Home</div>
+  <div onclick="show(2)">👥<br>Friends</div>
+  <div onclick="openM('stdM')"><span style="background:#fff;color:#000;padding:4px 14px;border-radius:8px;font-weight:900">+</span></div>
+  <div onclick="show(3)">💬<br>Inbox</div>
+  <div onclick="show(4)">👤<br>Profile</div>
+</div>
+
+<div class="modal" id="stdM"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>🎬 Post Video / Photo</h3><span onclick="clsM('stdM')" style="font-size:22px">✕</span></div>
+  <input type="file" accept="video/*,image/*" class="inp" onchange="selF=this.files[0]">
+  <input id="cap" class="inp" placeholder="Caption...">
+  <button class="btn" onclick="post()">🚀 Post Now</button>
+</div></div>
+
+<div class="modal" id="walM"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>🪙 Buy Coins</h3><span onclick="clsM('walM')" style="font-size:22px">✕</span></div>
+  <div class="card" style="font-size:13px">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
+  <select id="pkg" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option></select>
+  <input id="tx" class="inp" placeholder="Transaction ID">
+  <button class="btn" onclick="buy()">Submit Order</button>
+</div></div>
+
+<div class="modal" id="liveM"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>🔴 Go LIVE + Guest</h3><span onclick="clsM('liveM')" style="font-size:22px">✕</span></div>
+  <video id="lvV" autoplay playsinline muted style="width:100%;height:260px;background:#000;border-radius:14px;object-fit:cover"></video>
+  <button class="btn" style="margin-top:10px" onclick="startLv()">Start Camera & Go LIVE</button>
+</div></div>
+
+<div class="modal" id="admM"><div class="sheet">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>👑 Admin Boost / Block</h3><span onclick="clsM('admM')" style="font-size:22px">✕</span></div>
+  <div id="admL"></div>
+</div></div>
+
+<script>
+const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
+const ADM=["mulatu","mengee","admin","mengistumulatu0"];
+let m="login",me=null,users={},posts=[],selF=null;
+
+function setM(x){m=x;document.getElementById("bL").style.background=x==="login"?"#fe2c55":"#18181b";document.getElementById("bR").style.background=x==="reg"?"#fe2c55":"#18181b";document.getElementById("fn").classList.toggle("hidden",x==="login");document.getElementById("go").innerText=x==="login"?"Login":"Register";}
+
+async function rDB(p){try{const r=await fetch(DB+"/"+p+".json");return r.json();}catch(e){return null;}}
+async function wDB(p,d){fetch(DB+"/"+p+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).catch(()=>{});}
+async function pDB(p,d){const r=await fetch(DB+"/"+p+".json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});return r.json();}
+
+function enter(u){
+  me=u;localStorage.setItem("mc_lite",JSON.stringify(u));
+  document.getElementById("auth").style.display="none";
+  draw();sync();setInterval(sync,10000);
+}
+
+async function auth(){
+  const u=document.getElementById("un").value.trim().replace(/[^a-zA-Z0-9_]/g,"");
+  const p=document.getElementById("pw").value.trim();
+  const er=document.getElementById("er");
+  if(u.length<3||p.length<4){er.innerText="Min 3 user, 4 pass!";return;}
+  const k=u.toLowerCase();
+  if(m==="reg"){
+    const ex=await rDB("users/"+k);
+    if(ex&&ex.username){er.innerText="Username taken!";return;}
+    const nu={username:u,key:k,fullName:document.getElementById("fn").value||u,pass:p,coins:100};
+    await wDB("users/"+k,nu);enter(nu);
+  }else{
+    const fu=await rDB("users/"+k);
+    if(!fu){er.innerText="Not found! Tap Register.";return;}
+    if(fu.pass&&fu.pass!==p){er.innerText="Wrong password!";return;}
+    enter(fu);
+  }
+}
+
+try{const c=JSON.parse(localStorage.getItem("mc_lite"));if(c&&c.key)enter(c);}catch(e){}
+function logout(){localStorage.removeItem("mc_lite");location.reload();}
+
+async function sync(){
+  if(!me)return;
+  const [uD,pD]=await Promise.all([rDB("users"),rDB("posts")]);
+  if(uD){users=uD;if(users[me.key])me=users[me.key];document.getElementById("rSel").innerHTML='<option value="global">🌍 Global</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>'<option value="'+x.key+'">@'+x.username+'</option>').join("");}
+  if(pD){posts=Object.keys(pD).map(id=>Object.assign({id},pD[id])).reverse().sort((a,b)=>(b.boosted?1:0)-(a.boosted?1:0));}
+  draw();
+}
+
+function draw(){
+  if(!me)return;
+  document.getElementById("c1").innerText=me.coins||0;
+  document.getElementById("c2").innerText=me.coins||0;
+  document.getElementById("pN").innerText=me.fullName||me.username;
+  document.getElementById("pH").innerText="@"+me.username;
+  document.getElementById("admB").classList.toggle("hidden",ADM.indexOf(me.key)===-1);
+  const vis=posts.filter(p=>!p.blocked);
+  document.getElementById("feed").innerHTML=vis.map(p=>{
+    let med='<h2 style="padding:20px">'+(p.text||"")+'</h2>';
+    if(p.mediaUrl&&p.mediaType==="video")med='<video src="'+p.mediaUrl+'" controls loop playsinline></video>';
+    else if(p.mediaUrl&&p.mediaType==="image")med='<img src="'+p.mediaUrl+'">';
+    return '<div class="slide">'+med+'<div class="acts"><div onclick="lk(\''+p.id+'\','+(p.likes||0)+')">❤️<br>'+(p.likes||0)+'</div></div><div class="info"><b>@'+p.author+' '+(p.boosted?"🔥":"")+'</b><p>'+(p.text||"")+'</p></div></div>';
+  }).join("")||'<div class="slide"><button class="btn" style="width:auto;padding:12px 24px" onclick="openM(\'stdM\')">+ Post First Video</button></div>';
+}
+
+function lk(id,c){wDB("posts/"+id+"/likes",c+1);sync();}
+async function post(){
+  const t=document.getElementById("cap").value.trim();if(!t&&!selF)return;
+  let url="",tp="";if(selF){tp=selF.type.startsWith("video")?"video":"image";url=await new Promise(r=>{const rd=new FileReader();rd.onload=()=>r(rd.result);rd.readAsDataURL(selF);});}
+  await pDB("posts",{author:me.username,authorKey:me.key,text:t,mediaUrl:url,mediaType:tp,likes:0});
+  clsM("stdM");sync();
+}
+async function loadC(){
+  const r=document.getElementById("rSel").value,lg=document.getElementById("lSel").value;
+  const p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");
+  const d=await rDB(p)||{};const l=Object.values(d).slice(-15);
+  const out=await Promise.all(l.map(async m=>{
+    if(lg==="orig")return m;
+    try{const res=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+lg+"&dt=t&q="+encodeURIComponent(m.text));const j=await res.json();return Object.assign({},m,{text:(j[0]||[]).map(x=>x[0]).join("")});}catch(e){return m;}
+  }));
+  document.getElementById("cBox").innerHTML=out.map(m=>'<div style="padding:8px;background:#18181b;border-radius:10px;margin-bottom:6px"><b>@'+m.name+':</b> '+m.text+'</div>').join("");
+}
+async function sendC(){const t=document.getElementById("mIn").value.trim();if(!t)return;document.getElementById("mIn").value="";const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");await pDB(p,{name:me.username,text:t});loadC();}
+function bonus(){me.coins=(me.coins||0)+25;wDB("users/"+me.key+"/coins",me.coins);draw();}
+async function buy(){const c=Number(document.getElementById("pkg").value),tx=document.getElementById("tx").value.trim();if(!tx)return;await pDB("orders",{user:me.username,userKey:me.key,coins:c,tx,status:"pending"});clsM("walM");}
+async function startLv(){const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("lvV").srcObject=s;}
+function openAdm(){openM("admM");document.getElementById("admL").innerHTML=posts.map(p=>'<div class="card" style="display:flex;justify-content:space-between"><span>@'+p.author+'</span><div><button class="pill" onclick="wDB(\'posts/'+p.id+'/boosted\','+(!p.boosted)+');sync()">🔥 Boost</button> <button class="pill" onclick="wDB(\'posts/'+p.id+'/blocked\','+(!p.blocked)+');sync()">🚫 Block</button></div></div>').join("");}
+
+function show(n){[1,2,3,4].forEach(i=>document.getElementById("v"+i).classList.toggle("hidden",i!==n));if(n===3)loadC();}
+function openM(id){document.getElementById(id).classList.add("open");}
+function clsM(id){document.getElementById(id).classList.remove("open");}
+</script>
+</body>
+</html>
