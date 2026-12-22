@@ -1,11 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#09090b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
+<link id="favIcon" rel="icon" type="image/png">
+<link id="appIcon" rel="apple-touch-icon">
+<link id="manifestLink" rel="manifest">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:#000;color:#fff;height:100vh;overflow:hidden}
@@ -48,8 +52,7 @@
   <div class="auth-box">
     <div class="logo-box"><div class="logo-in">M•Chat</div></div>
     <h2 style="color:#fbbf24;margin-bottom:4px">M•Chat Studio</h2>
-    <div id="jsStat" style="font-size:12px;color:#fe2c55;margin-bottom:10px;font-weight:700">v5 - Enable JavaScript in Chrome!</div>
-    <noscript><div style="background:#fe2c55;color:#fff;padding:8px;border-radius:10px;margin-bottom:10px;font-size:12px">⚠️ JavaScript is OFF! Tap site icon at top-left -> Permissions -> Allow JavaScript.</div></noscript>
+    <div id="jsStat" style="font-size:12px;color:#10b981;margin-bottom:10px;font-weight:700">v6 PWA Ready ✅</div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="tLog">Login</button>
       <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid #333">Register</button>
@@ -69,7 +72,7 @@
       <span id="fFing" style="opacity:0.6;cursor:pointer" onclick="setFMode('following')">Following</span>
       <span id="fFyp" style="border-bottom:2px solid #fff;padding-bottom:3px;cursor:pointer" onclick="setFMode('foryou')">For You</span>
     </div>
-    <button type="button" class="pill" style="background:transparent;border:none;font-size:18px" onclick="tab('discover')">🔍</button>
+    <button type="button" class="pill" style="color:#fbbf24;border-color:#fbbf24" onclick="openWal()">🪙 <span id="topCoins">100</span></button>
   </div>
   <div id="feed"></div>
 </div>
@@ -83,6 +86,10 @@
   <div class="card" style="display:flex;justify-content:space-between;align-items:center">
     <span>🎁 Daily Bonus (+25 Coins)</span>
     <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="daily()">Claim</button>
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+    <span>🪙 Buy Coins (Telebirr / CBE)</span>
+    <button type="button" class="pill" style="background:#fbbf24;color:#000;border:none" onclick="openWal()">Buy Coins</button>
   </div>
   <div id="sList"></div>
   <h4 style="margin:12px 0 8px">👥 Creators</h4>
@@ -105,8 +112,11 @@
 
 <div id="vProfile" class="page hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-    <button type="button" class="pill" style="color:#fbbf24" onclick="openWal()">🪙 <span id="pCoins">100</span></button>
-    <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="out()">Logout</button>
+    <button type="button" class="pill" style="background:#fbbf24;color:#000;border:none" onclick="openWal()">🪙 <span id="pCoins">100</span> + Buy Coins</button>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="pill hidden" id="instBtn" style="background:#10b981;color:#000;border:none" onclick="installApp()">📲 Install App</button>
+      <button type="button" class="pill" style="background:#fe2c55;border:none" onclick="out()">Logout</button>
+    </div>
   </div>
   <div style="text-align:center;margin-bottom:14px">
     <div id="pChar" style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#10b981,#fbbf24,#ef4444);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#000">M</div>
@@ -148,11 +158,18 @@
 
 <div class="modal" id="giftModal">
   <div class="sheet">
-    <div style="display:flex;justify-content:space-between"><h3>🎁 Send Gift to <span id="gTo">@User</span></h3><button type="button" onclick="clsM('giftModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3>🎁 Send Gift to <span id="gTo">@User</span></h3>
+      <button type="button" class="pill" style="color:#fbbf24" onclick="clsM('giftModal');openWal()">+ Buy Coins</button>
+      <button type="button" onclick="clsM('giftModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button>
+    </div>
     <div class="gift-grid">
       <div class="gitem" onclick="sendG('🌹',5)">🌹<br><b>Rose</b><br><small style="color:#fbbf24">5 Coins</small></div>
+      <div class="gitem" onclick="sendG('❤️',10)">❤️<br><b>Heart</b><br><small style="color:#fbbf24">10 Coins</small></div>
       <div class="gitem" onclick="sendG('🐎',25)">🐎<br><b>Horse</b><br><small style="color:#fbbf24">25 Coins</small></div>
+      <div class="gitem" onclick="sendG('🦁',100)">🦁<br><b>Lion</b><br><small style="color:#fbbf24">100 Coins</small></div>
       <div class="gitem" onclick="sendG('👑',500)">👑<br><b>Crown</b><br><small style="color:#fbbf24">500 Coins</small></div>
+      <div class="gitem" onclick="sendG('🚀',1000)">🚀<br><b>Rocket</b><br><small style="color:#fbbf24">1000 Coins</small></div>
     </div>
   </div>
 </div>
@@ -160,11 +177,20 @@
 <div class="modal" id="walModal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🪙 Buy Coins</h3><button type="button" onclick="clsM('walModal')" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
-    <div class="card" style="font-size:12px">• <b>Telebirr:</b> 0930787179<br>• <b>CBE:</b> 1000492772503</div>
-    <select id="pkgS" class="inp"><option value="100">100 Coins - 50 ETB</option><option value="500">500 Coins - 200 ETB</option></select>
-    <input id="txI" class="inp" placeholder="Transaction ID...">
-    <button type="button" class="btn" onclick="buyC()">✅ Submit Order</button>
-    <div id="admBox" class="hidden" style="margin-top:12px"><h4>👑 Admin Orders</h4><div id="ordL"></div></div>
+    <div class="card" style="font-size:13px;line-height:1.6">
+      <b>1. Send Money via:</b><br>
+      • <b>Telebirr:</b> 0930787179<br>
+      • <b>CBE:</b> 1000492772503<br>
+      <b>2. Enter Transaction ID below:</b>
+    </div>
+    <select id="pkgS" class="inp">
+      <option value="100">100 Coins - 50 ETB</option>
+      <option value="500">500 Coins - 200 ETB</option>
+      <option value="1500">1500 Coins - 500 ETB</option>
+    </select>
+    <input id="txI" class="inp" placeholder="Enter Transaction ID (e.g. FT26...)">
+    <button type="button" class="btn" onclick="buyC()">✅ Submit Coin Order</button>
+    <div id="admBox" class="hidden" style="margin-top:14px"><h4>👑 Admin Coin Orders</h4><div id="ordL"></div></div>
   </div>
 </div>
 
@@ -176,11 +202,51 @@
 </div>
 
 <script>
+// Generate PWA Icon & Manifest dynamically so Chrome allows "Install App"
+(function setupPWA(){
+  try{
+    const c=document.createElement("canvas");c.width=512;c.height=512;
+    const ctx=c.getContext("2d");
+    const g=ctx.createLinearGradient(0,0,512,512);
+    g.addColorStop(0,"#10b981");g.addColorStop(0.5,"#fbbf24");g.addColorStop(1,"#ef4444");
+    ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
+    ctx.fillStyle="#09090b";ctx.fillRect(36,36,440,440);
+    ctx.fillStyle="#fbbf24";ctx.font="900 96px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("M•Chat",256,260);
+    const png=c.toDataURL("image/png");
+    document.getElementById("favIcon").href=png;
+    document.getElementById("appIcon").href=png;
+    const man={
+      name:"M•Chat",
+      short_name:"M•Chat",
+      start_url:location.href,
+      display:"standalone",
+      background_color:"#09090b",
+      theme_color:"#09090b",
+      icons:[{src:png,sizes:"512x512",type:"image/png",purpose:"any maskable"}]
+    };
+    const blob=new Blob([JSON.stringify(man)],{type:"application/manifest+json"});
+    document.getElementById("manifestLink").href=URL.createObjectURL(blob);
+    if("serviceWorker" in navigator){
+      const swCode="self.addEventListener('fetch',e=>{});";
+      const swBlob=new Blob([swCode],{type:"application/javascript"});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+    }
+  }catch(e){}
+})();
+
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  const b=document.getElementById("instBtn");if(b)b.classList.remove("hidden");
+});
+async function installApp(){
+  if(!deferredPrompt){msg("Tap Chrome ⋮ -> Add to Home screen");return;}
+  deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;
+}
+
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
 let mode="login",fMode="foryou",me=null,users={},posts=[],selF=null,gTarget="",camS=null,rec=null,chunks=[],lvS=null;
-
-const jsEl=document.getElementById("jsStat");
-if(jsEl){jsEl.innerText="v5 Ready ✅";jsEl.style.color="#10b981";}
 
 function msg(t){const e=document.getElementById("toast");e.innerText=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000);}
 function gLoc(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
@@ -253,7 +319,7 @@ async function sync(){
     if(uD){users=uD;if(users[me.key]){me=users[me.key];me.following=me.following||[];sLoc("mchat_u5",me);}drawProf();drawCreators();
       document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>`<option value="${x.key}">💬 @${x.username}</option>`).join("");}
     if(pD){posts=Object.keys(pD).map(id=>({id,...pD[id]})).reverse();drawFeed();drawProf();}
-    if(oD){document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>`<div class="card" style="display:flex;justify-content:space-between"><div><b>@${x.user}</b> (${x.coins})<br><small>${x.tx}</small></div>${x.status==="pending"?`<button class="pill" style="background:#10b981;color:#000" onclick="appOrd('${id}','${x.userKey}',${x.coins})">Approve</button>`:"✅"}</div>`).join("");}
+    if(oD){document.getElementById("ordL").innerHTML=Object.entries(oD).reverse().map(([id,x])=>`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>@${x.user}</b> (${x.coins} Coins)<br><small>Tx: ${x.tx}</small></div>${x.status==="pending"?`<button class="pill" style="background:#10b981;color:#000" onclick="appOrd('${id}','${x.userKey}',${x.coins})">Approve</button>`:"✅"}</div>`).join("");}
   }catch(e){}
 }
 
@@ -289,6 +355,7 @@ function drawProf(){
   document.getElementById("pHand").innerText="@"+me.username;
   document.getElementById("pChar").innerText=(me.username||"M")[0].toUpperCase();
   document.getElementById("pCoins").innerText=me.coins||0;
+  document.getElementById("topCoins").innerText=me.coins||0;
   document.getElementById("sDiam").innerText=me.diamonds||0;
   document.getElementById("sFing").innerText=(me.following||[]).length;
   document.getElementById("sFers").innerText=Object.values(users).filter(u=>(u.following||[]).includes(me.key)).length;
@@ -309,9 +376,9 @@ async function postNow(){
 
 function openG(k){gTarget=k;document.getElementById("gTo").innerText="@"+k;document.getElementById("giftModal").classList.add("open");}
 function sendG(em,c){if((me.coins||0)<c){clsM("giftModal");openWal();msg("Not enough coins!");return;}me.coins-=c;sLoc("mchat_u5",me);dbW("users/"+me.key+"/coins",me.coins);drawProf();clsM("giftModal");msg(em+" Sent!");}
-function openWal(){document.getElementById("walModal").classList.add("open");document.getElementById("admBox").classList.toggle("hidden",!["mulatu","mengee","admin"].includes(me.key));}
-async function buyC(){const c=Number(document.getElementById("pkgS").value),tx=document.getElementById("txI").value.trim();if(!tx)return;await dbP("orders",{user:me.username,userKey:me.key,coins:c,tx,status:"pending"}).catch(()=>{});document.getElementById("txI").value="";clsM("walModal");msg("✅ Order sent!");}
-async function appOrd(id,k,c){if(!users[k])return;dbW("users/"+k+"/coins",(users[k].coins||0)+c);dbW("orders/"+id+"/status","approved");sync();}
+function openWal(){document.getElementById("walModal").classList.add("open");document.getElementById("admBox").classList.toggle("hidden",!["mulatu","mengee","admin","mengistumulatu0"].includes(me.key));}
+async function buyC(){const c=Number(document.getElementById("pkgS").value),tx=document.getElementById("txI").value.trim();if(!tx){msg("Enter Transaction ID!");return;}await dbP("orders",{user:me.username,userKey:me.key,coins:c,tx,status:"pending"}).catch(()=>{});document.getElementById("txI").value="";clsM("walModal");msg("✅ Order submitted!");sync();}
+async function appOrd(id,k,c){if(!users[k])return;dbW("users/"+k+"/coins",(users[k].coins||0)+c);dbW("orders/"+id+"/status","approved");msg("Approved +"+c+" Coins!");sync();}
 function daily(){const d=new Date().toDateString();if(localStorage.getItem("mc_d")===d){msg("Already claimed!");return;}me.coins=(me.coins||0)+25;sLoc("mchat_u5",me);dbW("users/"+me.key+"/coins",me.coins);localStorage.setItem("mc_d",d);drawProf();msg("+25 Coins!");}
 async function findSong(){const q=document.getElementById("sInp").value.trim();if(!q)return;const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=6");const d=await r.json();document.getElementById("sList").innerHTML=(d.results||[]).map(t=>`<div class="card" style="display:flex;justify-content:space-between"><div><b>${t.trackName}</b></div><button class="pill" onclick="const p=document.getElementById('mPlay');p.classList.remove('hidden');p.src='${t.previewUrl}';p.play()">▶️</button></div>`).join("");}
 
@@ -324,3 +391,4 @@ function clsM(i){document.getElementById(i).classList.remove("open");}
 </script>
 </body>
 </html>
+
