@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="M•Chat">
 <title>M•Chat</title>
-<link rel="manifest" href="./manifest.json?v=8">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='46' y='46' width='420' height='420' rx='90' fill='%2309090b'/%3E%3Crect x='135' y='155' width='115' height='75' rx='36' fill='%2310b981'/%3E%3Crect x='262' y='175' width='115' height='75' rx='36' fill='%23ef4444'/%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='92' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='46' y='46' width='420' height='420' rx='90' fill='%2309090b'/%3E%3Crect x='135' y='155' width='115' height='75' rx='36' fill='%2310b981'/%3E%3Crect x='262' y='175' width='115' height='75' rx='36' fill='%23ef4444'/%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='92' fill='%23fbbf24'%3EM%E2%80%A2Chat%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="https://ui-avatars.com/api/?name=M%E2%80%A2C&background=10b981&color=fbbf24&size=192&bold=true&format=png">
+<link rel="apple-touch-icon" href="https://ui-avatars.com/api/?name=M%E2%80%A2C&background=10b981&color=fbbf24&size=512&bold=true&format=png">
 <style>
   :root{--red:#fe2c55;--cyan:#25f4ee;--gold:#fbbf24;--green:#10b981;--card:#121212;--card2:#1f1f23;--muted:#a1a1aa;--border:rgba(255,255,255,0.13)}
   *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -68,7 +67,7 @@
 
   /* TIKTOK PROFILE */
   .page{height:calc(100vh - 58px);overflow-y:auto;padding:14px;background:#09090b}
-  .tk-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px}
+  .tk-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;gap:6px}
   .tk-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .tk-name{font-size:23px;font-weight:900;display:flex;align-items:center;gap:8px}
   .tk-lvl{width:22px;height:22px;border-radius:50%;background:var(--red);font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
@@ -119,7 +118,7 @@
   <div class="auth-box">
     <div class="logo-box"><div class="logo-in"><div class="b-row"><div class="b1"></div><div class="b2"></div></div><b style="color:#fbbf24;font-size:16px">M•Chat</b></div></div>
     <h2 style="background:linear-gradient(90deg,#10b981,#fbbf24,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900">M•Chat</h2>
-    <div style="font-size:12px;color:var(--green);margin-bottom:12px;font-weight:700">v8 TikTok Edition ✅</div>
+    <div style="font-size:12px;color:var(--green);margin-bottom:12px;font-weight:700">v9 App Ready ✅</div>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="tLog">Login</button>
       <button type="button" class="btn" id="tReg" style="background:#18181b;border:1px solid var(--border)">Register</button>
@@ -184,6 +183,7 @@
 <div id="vProfile" class="page hidden">
   <div class="tk-top">
     <button type="button" class="pill" style="background:var(--gold);color:#000;border:none" onclick="openWal()">🪙 <span id="pCoins">100</span> + Buy</button>
+    <button type="button" class="pill hidden" id="instBtn" style="background:var(--green);color:#000;border:none" onclick="installApp()">📲 Install App</button>
     <button type="button" class="pill" style="background:var(--red);border:none" onclick="out()">Logout</button>
   </div>
   <div class="tk-hero">
@@ -330,7 +330,17 @@
 
 <script>
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.register(URL.createObjectURL(new Blob(["self.addEventListener('fetch',()=>{});"],{type:"application/javascript"}))).catch(()=>{});
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
+
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  const b=document.getElementById("instBtn");if(b)b.classList.remove("hidden");
+});
+async function installApp(){
+  if(!deferredPrompt){msg("Tap Chrome ⋮ -> Install app");return;}
+  deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;
 }
 
 const DB="https://voxbridge-studio-default-rtdb.firebaseio.com";
@@ -500,8 +510,5 @@ async function getChat(){if(!me)return;const r=document.getElementById("rSel").v
 async function putChat(){const t=document.getElementById("mInp").value.trim();if(!t)return;document.getElementById("mInp").value="";const r=document.getElementById("rSel").value,p=r==="global"?"public_chat":"dms/"+[me.key,r].sort().join("_");await dbP(p,{name:me.username,text:t}).catch(()=>{});getChat();}
 async function openLive(){document.getElementById("liveModal").classList.add("open");try{lvS=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById("lvV").srcObject=lvS;}catch(e){}}
 function stopLive(){if(lvS)lvS.getTracks().forEach(t=>t.stop());clsM("liveModal");}
-function tab(t){["vHome","vDiscover","vInbox","vProfile"].forEach(i=>document.getElementById(i).classList.add("hidden"));["nHome","nDiscover","nInbox","nProfile"].forEach(i=>document.getElementById(i).classList.remove("active"));if(t==="home"){document.getElementById("vHome").classList.remove("hidden");document.getElementById("nHome").classList.add("active");setupObs();}if(t==="discover"){document.getElementById("vDiscover").classList.remove("hidden");document.getElementById("nDiscover").classList.add("active");}if(t==="inbox"){document.getElementById("vInbox").classList.remove("hidden");document.getElementById("nInbox").classList.add("active");getChat();}if(t==="profile"){document.getElementById("vProfile").classList.remove("hidden");document.getElementById("nProfile").classList.add("active");}}
-function clsM(i){document.getElementById(i).classList.remove("open");}
-</script>
-</body>
-</html>
+function tab(t){["vHome","vDiscover","vInbox","vProfile"].forEach(i=>document.getElementById(i).classList.add("hidden"));["nHome","nDiscover","nInbox","nProfile"].forEach(i=>document.getElementById(i).classList.remove("active"));if(t==="home"){document.getElementById("vHome").classList.remove("hidden");document.getElementById("nHome").classList.add("active");setupObs();}if(t==="discover"){document.getElementById("vDiscover").classList.remove("hidden");document.getElementById("nDiscover").classList.add("active");}if(t==="inbox"){document.getElementById("vInbox").classList.remove("hidden");document.getElementById("nInbox").
+
