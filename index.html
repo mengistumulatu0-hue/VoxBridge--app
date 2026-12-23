@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social, Profile, Favourite & Streaming</title>
+  <title>M•Chat LIVE — Full Screen Social, Chat Translate & Streaming</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -75,14 +75,14 @@
     .home-topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 25;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px; background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      padding: 12px 10px; background: linear-gradient(to bottom, rgba(0,0,0,0.88), transparent);
       pointer-events: none;
     }
     .home-topbar > * { pointer-events: auto; }
-    .feed-tabs { display: flex; gap: 12px; align-items: center; }
+    .feed-tabs { display: flex; gap: 10px; align-items: center; }
     .feed-tab {
-      background: none; border: none; color: rgba(255,255,255,0.65);
-      font-size: 0.96rem; font-weight: 700; cursor: pointer; padding-bottom: 4px;
+      background: none; border: none; color: rgba(255,255,255,0.62);
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; padding-bottom: 4px;
     }
     .feed-tab.active { color: #fff; border-bottom: 2px solid #fff; }
     .brand {
@@ -90,9 +90,9 @@
       background: linear-gradient(90deg, #ff2d55, #ff9500, #5ac8fa);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .top-right-group { display: flex; align-items: center; gap: 6px; }
-    .lang-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 4px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
-    .coin-pill { background: rgba(255,204,0,0.18); border: 1px solid rgba(255,204,0,0.5); color: #ffd60a; padding: 4px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .top-right-group { display: flex; align-items: center; gap: 5px; }
+    .lang-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 4px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .coin-pill { background: rgba(255,204,0,0.18); border: 1px solid rgba(255,204,0,0.5); color: #ffd60a; padding: 4px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
 
     .feed-slide {
       position: relative; width: 100vw; height: 100dvh; flex-shrink: 0;
@@ -164,10 +164,11 @@
     #filter-strip.open { display: flex; }
     .flt-chip { white-space: nowrap; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .flt-chip.active { background: #ff2d55; border-color: #ff2d55; }
-    #chat-overlay { position: absolute; bottom: 72px; left: 10px; right: 68px; max-height: 150px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 5px; }
-    .chat-msg { background: rgba(0,0,0,0.52); padding: 5px 10px; border-radius: 10px; font-size: 0.82rem; width: fit-content; }
-    .chat-msg b { color: #5ac8fa; margin-right: 4px; }
+    #chat-overlay { position: absolute; bottom: 72px; left: 10px; right: 68px; max-height: 155px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 5px; }
+    .chat-msg { background: rgba(0,0,0,0.58); padding: 5px 10px; border-radius: 10px; font-size: 0.82rem; width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chat-msg b { color: #5ac8fa; }
     .gift-msg { background: rgba(255,45,85,0.45); border: 1px solid rgba(255,45,85,0.7); }
+    .tr-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; border-radius: 6px; padding: 1px 5px; font-size: 0.7rem; cursor: pointer; }
     .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px 16px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); }
     .chat-input { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.58); color: #fff; outline: none; }
     .floating-heart { position: absolute; bottom: 80px; right: 20px; font-size: 2rem; animation: floatUp 2.2s ease-out forwards; pointer-events: none; z-index: 30; }
@@ -188,7 +189,7 @@
   <!-- AUTH -->
   <div id="auth-screen">
     <div class="brand-lg">M•Chat LIVE</div>
-    <div class="auth-sub">For You • Following • Profile • Favourites • LIVE</div>
+    <div class="auth-sub">Following • Follow • For You • Chat Translate</div>
     <div class="card">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Login</button>
@@ -203,11 +204,12 @@
     </div>
   </div>
 
-  <!-- HOME: FOR YOU & FOLLOWING -->
+  <!-- HOME: FOLLOWING | FOLLOW | FOR YOU -->
   <div id="tab-home" class="screen active" ondblclick="handleDoubleTap(event)">
     <div class="home-topbar">
       <div class="feed-tabs">
         <button class="feed-tab" id="ftab-following" onclick="setFeedMode('following')">Following</button>
+        <button class="feed-tab" id="ftab-follow" onclick="setFeedMode('follow')">Follow</button>
         <button class="feed-tab active" id="ftab-foryou" onclick="setFeedMode('foryou')">For You</button>
       </div>
       <div class="top-right-group">
@@ -279,7 +281,7 @@
     </div>
   </div>
 
-  <!-- PROFILE WITH POSTS / FAVOURITES / LIKED -->
+  <!-- PROFILE (Posts -> Follow) -->
   <div id="tab-profile" class="screen">
     <div class="app-header">
       <div class="brand">Profile</div>
@@ -291,7 +293,7 @@
       <p style="color:#a0a0b2;font-size:0.85rem;margin-top:4px;" id="prof-email">@user</p>
     </div>
     <div class="stats-row">
-      <div><div class="stat-num" id="stat-posts">0</div><div class="stat-label">Posts</div></div>
+      <div><div class="stat-num" id="stat-posts">0</div><div class="stat-label">Follow</div></div>
       <div><div class="stat-num" id="stat-following">0</div><div class="stat-label">Following</div></div>
       <div><div class="stat-num" id="stat-likes">0</div><div class="stat-label">Likes</div></div>
     </div>
@@ -315,7 +317,7 @@
     </div>
   </div>
 
-  <!-- LIVE ROOM -->
+  <!-- LIVE ROOM WITH CHAT TRANSLATE -->
   <div id="room" ondblclick="liveTapTap(event)">
     <div id="video-grid"></div>
     <div class="top-bar">
@@ -327,6 +329,7 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
+        <button class="lang-btn" onclick="cycleLang()" id="live-lang-label">🌐 OM</button>
         <button class="fab-btn" style="width:36px;height:36px;font-size:1rem;" onclick="shareApp('Watch LIVE: ' + window.location.href)">↗</button>
         <button class="btn-exit" onclick="leaveRoom()">Exit</button>
       </div>
@@ -348,7 +351,7 @@
       <button class="flt-chip" onclick="applyFilter('ai', this)">✨ AI Effects</button>
     </div>
     <div id="chat-overlay"></div>
-    <div class="bottom-bar"><input id="chat-text" class="chat-input" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter') sendChat()" /></div>
+    <div class="bottom-bar"><input id="chat-text" class="chat-input" type="text" placeholder="Say something... (🌐 to translate)" onkeypress="if(event.key==='Enter') sendChat()" /></div>
   </div>
 
   <!-- ADMIN MODAL -->
@@ -398,13 +401,38 @@
     let curLang = "OM";
     function cycleLang() {
       curLang = langOrder[(langOrder.indexOf(curLang) + 1) % langOrder.length];
-      document.getElementById("lang-label").textContent = "🌐 " + (curLang === "AM" ? "አማ" : curLang);
+      const lbl = "🌐 " + (curLang === "AM" ? "አማ" : curLang);
+      document.getElementById("lang-label").textContent = lbl;
+      document.getElementById("live-lang-label").textContent = lbl;
+    }
+
+    // Simple Chat Translator (Oromoo / Amharic / English)
+    const chatDict = {
+      hello: { OM: "Akkam / Nagaan", AM: "ሰላም", EN: "Hello" },
+      hi: { OM: "Akkam", AM: "ሰላም", EN: "Hi" },
+      akkam: { OM: "Akkam", AM: "እንደምን ነህ", EN: "How are you?" },
+      selam: { OM: "Nagaan", AM: "ሰላም", EN: "Peace / Hello" },
+      thanks: { OM: "Galatoomi", AM: "አመሰግናለሁ", EN: "Thanks" },
+      galatoomi: { OM: "Galatoomi", AM: "አመሰግናለሁ", EN: "Thank you" },
+      love: { OM: "Jaalala ❤️", AM: "ፍቅር ❤️", EN: "Love ❤️" },
+      nice: { OM: "Baay'ee bareeda!", AM: "በጣም ቆንጆ!", EN: "Very nice!" },
+      good: { OM: "Gaarii dha", AM: "ጥሩ ነው", EN: "Good" }
+    };
+    function translateMsg(text, btn) {
+      const key = text.toLowerCase().trim().replace(/[^a-z]/g, "");
+      const target = curLang;
+      let tr = chatDict[key]?.[target];
+      if (!tr) {
+        tr = target === "OM" ? `[OM] ${text}` : target === "AM" ? `[አማ] ${text}` : `[EN] ${text}`;
+      }
+      const span = btn.previousElementSibling;
+      if (span) span.textContent = tr;
     }
 
     let authMode = "login";
     let currentUser = JSON.parse(localStorage.getItem("mchat_user") || "null");
     let feedMode = "foryou", profTab = "posts";
-    let posts = JSON.parse(localStorage.getItem("mchat_posts_v2") || "null") || [
+    let posts = [
       { id: 101, user: "MChat_Official", type: "text", url: "", caption: "Baga gara M•Chat LIVE dhuftan! Mallattoo + tuqiitii Video/Photo fe'aa.", likes: 12, liked: false, fav: false, views: 45, comments: [] }
     ];
     let friends = JSON.parse(localStorage.getItem("mchat_friends") || '["MChat_Official"]');
@@ -470,17 +498,16 @@
 
     function updateUI() {
       document.querySelectorAll(".coin-val").forEach(el => el.textContent = coins);
-      const myPosts = posts.filter(p => p.user === currentUser?.name);
-      const totalLikes = posts.filter(p => p.liked).length;
-      document.getElementById("stat-posts").textContent = myPosts.length;
+      document.getElementById("stat-posts").textContent = friends.length;
       document.getElementById("stat-following").textContent = following.length;
-      document.getElementById("stat-likes").textContent = totalLikes;
+      document.getElementById("stat-likes").textContent = posts.filter(p => p.liked).length;
       renderFeed(); renderFriends(); renderProfileGrid();
     }
 
     function setFeedMode(mode) {
       feedMode = mode;
       document.getElementById("ftab-foryou").classList.toggle("active", mode === "foryou");
+      document.getElementById("ftab-follow").classList.toggle("active", mode === "follow");
       document.getElementById("ftab-following").classList.toggle("active", mode === "following");
       renderFeed();
     }
@@ -492,11 +519,10 @@
     }
 
     function addFriend() {
-      const name = document.getElementById("add-friend-name").value.trim();
-      if (!name) return;
+      const name = document.getElementById("add-friend-name").value.trim(); if (!name) return;
       if (!friends.includes(name)) friends.push(name);
       document.getElementById("add-friend-name").value = "";
-      saveState(); renderFriends();
+      saveState(); updateUI();
     }
     function toggleFollow(name) {
       if (following.includes(name)) following = following.filter(x => x !== name);
@@ -510,8 +536,7 @@
     }
 
     function openFriendProfile(name) {
-      const isF = following.includes(name);
-      const isB = blocked.includes(name);
+      const isF = following.includes(name), isB = blocked.includes(name);
       const userPosts = posts.filter(p => p.user === name);
       document.getElementById("friend-prof-body").innerHTML = `
         <div class="profile-hero" style="padding:10px 0;">
@@ -533,14 +558,14 @@
       const el = document.getElementById("friends-list");
       if (!friends.length) { el.innerHTML = `<div style="padding:40px 24px;text-align:center;color:#8e8e93;">Maqaa hiriyaa galchiitii <b>+ Add</b> tuqi!</div>`; return; }
       el.innerHTML = friends.map(name => {
-        const isF = following.includes(name); const isB = blocked.includes(name);
+        const isF = following.includes(name), isB = blocked.includes(name);
         return `
           <div class="list-row">
             <div class="list-left" onclick="openFriendProfile('${name}')">
               <div class="avatar-md">${name[0].toUpperCase()}</div>
               <div>
                 <div style="font-weight:700;">${name}</div>
-                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : (isF ? 'Following • Tuqiitii Profile ilaali' : 'Tuqiitii Profile ilaali')}</div>
+                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : 'Tuqiitii Profile ilaali'}</div>
               </div>
             </div>
             <div style="display:flex;gap:6px;">
@@ -576,6 +601,20 @@
 
     function renderFeed() {
       const el = document.getElementById("home-feed");
+      if (feedMode === "follow") {
+        el.innerHTML = `<div style="padding:72px 16px 24px;min-height:100dvh;background:#0b0b10;">
+          <h3 style="margin-bottom:12px;">Follow People</h3>
+          ${friends.map(name => {
+            const isF = following.includes(name), isB = blocked.includes(name);
+            return `<div class="list-row" style="padding:12px 0;">
+              <div class="list-left" onclick="openFriendProfile('${name}')"><div class="avatar-md">${name[0].toUpperCase()}</div><div><div style="font-weight:700;">@${name}</div><div style="font-size:0.74rem;color:#a0a0b2;">${isF?'Following':'Tap Follow'}</div></div></div>
+              ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
+            </div>`;
+          }).join("")}
+        </div>`;
+        return;
+      }
+
       const visible = posts.filter(p => !blocked.includes(p.user) && (feedMode === "foryou" || following.includes(p.user)));
       if (!visible.length) {
         el.innerHTML = `<div class="home-empty"><div style="font-size:3rem;margin-bottom:12px;">🎬</div><h2>${feedMode==='following'?'Following Feed':'For You Feed'}</h2><p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">${feedMode==='following'?'Namoota ati Follow goote postii hin qaban.':'Mallattoo <b>+</b> tuqiitii Video/Photo upload godhi!'}</p><button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button></div>`;
@@ -697,6 +736,7 @@
         document.getElementById("room-title").innerHTML = `${roomInput} <span class="live-badge">LIVE</span>`;
         document.getElementById("host-avatar").textContent = currentUser.name[0].toUpperCase();
         status.textContent = ""; updateCount(); renderParticipants();
+        addChat("System", "Hello! Baga gara LIVE dhuftan!");
       } catch (err) { status.textContent = "Dogoggora: " + err.message; }
     }
     function updateCount() { if (room) document.getElementById("viewer-count").textContent = `👁 ${room.remoteParticipants.size + 1}/6`; }
@@ -724,7 +764,9 @@
     }
     function addChat(name, text, isGift = false) {
       const box = document.getElementById("chat-overlay"); const div = document.createElement("div");
-      div.className = "chat-msg" + (isGift ? " gift-msg" : ""); div.innerHTML = `<b>${name}:</b> ${text}`;
+      const safe = text.replace(/'/g, "\\'");
+      div.className = "chat-msg" + (isGift ? " gift-msg" : "");
+      div.innerHTML = `<b>${name}:</b> <span>${text}</span> <button class="tr-btn" onclick="translateMsg('${safe}', this)">🌐</button>`;
       box.appendChild(div); box.scrollTop = box.scrollHeight;
     }
     function broadcast(data) { if (room) room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(data)), { reliable: true }); }
