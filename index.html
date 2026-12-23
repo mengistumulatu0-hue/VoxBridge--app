@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,14 +28,14 @@
     .screen { display: none; height: calc(100dvh - 58px); width: 100%; overflow-y: auto; position: relative; background: #0d0d12; }
     .screen.active { display: block; }
 
-    /* TOP TABS (TikTok Style) */
+    /* TOP TABS (Home) */
     #top-tabs { position: fixed; top: 10px; left: 0; right: 0; z-index: 60; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
     .top-center { display: flex; gap: 16px; align-items: center; }
     .top-tab { background: none; border: none; color: rgba(255,255,255,0.65); font-size: 15px; font-weight: 700; padding: 4px 2px; }
     .top-tab.active { color: #fff; border-bottom: 2px solid #fff; }
     .live-badge-top { background: #333; color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; border: none; }
     .live-badge-top.on { background: #fe2c55; animation: pulseRed 1.2s infinite; }
-    @keyframes pulseRed { 0%,100%{opacity:1; box-shadow:0 0 0 0 rgba(254,44,85,0.7);} 50%{opacity:0.85; box-shadow:0 0 10px 3px rgba(254,44,85,0.9);} }
+    @keyframes pulseRed { 0%,100%{opacity:1;} 50%{opacity:0.75; box-shadow:0 0 10px 3px rgba(254,44,85,0.9);} }
 
     /* FEED (9:16) */
     #home-screen { scroll-snap-type: y mandatory; overflow-y: scroll; background: #000; }
@@ -53,53 +52,87 @@
     .liked { color: #fe2c55; }
     .saved { color: #ffd700; }
 
+    /* INBOX (TikTok Style - Suuraa 1ffaa) */
+    #inbox-screen { background: #fff; color: #111; }
+    .inbox-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; font-size: 18px; font-weight: 800; border-bottom: 1px solid #eee; position: sticky; top: 0; background: #fff; z-index: 10; }
+    .stories-row { display: flex; gap: 14px; overflow-x: auto; padding: 12px 14px; border-bottom: 1px solid #f0f0f0; }
+    .story-item { flex: 0 0 auto; text-align: center; width: 66px; font-size: 11px; color: #333; }
+    .story-ring { width: 60px; height: 60px; border-radius: 50%; padding: 2px; border: 2.5px solid #fe2c55; margin: 0 auto 4px; position: relative; }
+    .story-ring.create { border-color: #ddd; }
+    .story-avatar { width: 100%; height: 100%; border-radius: 50%; background: #222; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; }
+    .story-plus { position: absolute; bottom: -2px; right: -2px; background: #25f4ee; color: #000; width: 20px; height: 20px; border-radius: 50%; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    .inbox-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid #f5f5f5; }
+    .inbox-icon { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; color: #fff; }
+    .inbox-info { flex: 1; }
+    .inbox-info b { font-size: 14px; display: block; }
+    .inbox-info span { font-size: 12px; color: #666; }
+    #chat-box { max-height: 210px; overflow-y: auto; background: #f7f7f9; border-radius: 10px; padding: 10px; margin: 8px 14px; border: 1px solid #eee; }
+    .msg { background: #fff; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; color: #111; border: 1px solid #ececec; }
+    .msg b { color: #fe2c55; }
+    .chat-send-row { display: flex; gap: 6px; padding: 0 14px 16px; }
+    .chat-send-row input { flex: 1; padding: 10px 12px; border-radius: 20px; border: 1px solid #ddd; background: #f5f5f5; color: #111; font-size: 14px; }
+    .chat-send-row button { padding: 0 16px; border-radius: 20px; border: none; background: #fe2c55; color: #fff; font-weight: 700; }
+
+    /* PROFILE (TikTok Style - Suuraa 3ffaa) */
+    #profile-screen { background: #fff; color: #111; }
+    .prof-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 20px; }
+    .prof-header-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 16px 8px; }
+    .prof-name-block h2 { font-size: 22px; font-weight: 800; }
+    .prof-name-block p { font-size: 13px; color: #666; margin-top: 2px; }
+    .prof-stats-tik { display: flex; gap: 18px; margin: 12px 0; font-size: 12px; color: #666; }
+    .prof-stats-tik b { display: block; font-size: 17px; color: #111; }
+    .prof-avatar-tik { width: 84px; height: 84px; border-radius: 50%; background: #fe2c55; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; position: relative; flex-shrink: 0; }
+    .prof-plus-badge { position: absolute; bottom: 0; right: 0; background: #25f4ee; color: #000; width: 24px; height: 24px; border-radius: 50%; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    .prof-bio-tik { padding: 0 16px; font-size: 13px; color: #222; }
+    .prof-btn-row { display: flex; gap: 8px; padding: 10px 16px; }
+    .prof-pill-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid #ddd; background: #f8f8f8; color: #111; font-size: 12px; font-weight: 700; }
+    .prof-tabs { display: flex; justify-content: space-around; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 10px 0; font-size: 18px; color: #777; }
+    .prof-tabs .active { color: #111; border-bottom: 2px solid #111; padding-bottom: 4px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .grid-item { aspect-ratio: 9/16; background: #222; overflow: hidden; position: relative; }
+    .grid-item video, .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+    .grid-views { position: absolute; bottom: 4px; left: 4px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000; }
+
+    /* + CREATE / STUDIO & LIVE */
+    #upload-screen { padding: 14px; background: #0d0d12; }
+    .studio-mode-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mode-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 800; font-size: 14px; color: #fff; background: #252532; }
+    .mode-btn.live { background: #fe2c55; }
+    .file-label { display: inline-block; width: 48%; text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; background: #fe2c55; color: #fff; margin: 4px 0; cursor: pointer; }
+    .file-label.photo { background: #25f4ee; color: #000; }
+    input[type="file"] { display: none; }
+
     /* LIVE SCREEN */
     #live-screen { background: #000; position: relative; overflow: hidden; }
     #live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px; width: 100%; height: 100%; padding: 4px; }
-    .live-tile { background: #181818; border-radius: 10px; overflow: hidden; position: relative; }
+    .live-tile { background: #181818; border-radius: 10px; overflow: hidden; }
     .live-tile video { width: 100%; height: 100%; object-fit: cover; }
     .live-top-bar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; z-index: 30; }
     .live-pill { background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 14px; font-size: 12px; font-weight: 700; }
     .live-controls { position: absolute; bottom: 10px; left: 6px; right: 6px; display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; z-index: 30; }
-    .l-btn { padding: 8px 11px; border-radius: 18px; border: none; font-weight: 700; font-size: 11px; background: rgba(0,0,0,0.75); color: #fff; border: 1px solid #444; }
+    .l-btn { padding: 8px 11px; border-radius: 18px; border: 1px solid #444; font-weight: 700; font-size: 11px; background: rgba(0,0,0,0.75); color: #fff; }
     .l-btn.red { background: #fe2c55; border-color: #fe2c55; }
     .l-btn.gold { background: #ffd700; color: #000; border-color: #ffd700; }
     #yt-frame { position: absolute; top: 46px; left: 10px; right: 10px; height: 170px; z-index: 25; border-radius: 10px; border: 2px solid #fe2c55; display: none; background: #000; }
     .tap-heart { position: absolute; font-size: 28px; pointer-events: none; z-index: 40; animation: floatUp 1s ease-out forwards; }
     @keyframes floatUp { 0%{transform:translateY(0) scale(1);opacity:1;} 100%{transform:translateY(-120px) scale(1.6);opacity:0;} }
 
-    /* PROFILE (TikTok Style) */
+    /* FRIENDS */
     .pad { padding: 14px; }
     .card { background: #181822; padding: 12px; border-radius: 12px; margin-bottom: 10px; }
-    .avatar { width: 82px; height: 82px; border-radius: 50%; background: #fe2c55; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; }
-    .stats-row { display: flex; justify-content: center; gap: 28px; margin: 12px 0; font-size: 12px; color: #aaa; }
-    .stats-row b { display: block; font-size: 18px; color: #fff; text-align: center; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 8px; }
-    .grid-item { aspect-ratio: 9/16; background: #222; overflow: hidden; position: relative; }
-    .grid-item video, .grid-item img { width: 100%; height: 100%; object-fit: cover; }
-    .grid-views { position: absolute; bottom: 4px; left: 4px; font-size: 11px; font-weight: 700; text-shadow: 0 1px 4px #000; }
-    #chat-box { height: 180px; overflow-y: auto; background: #101016; border-radius: 10px; padding: 8px; margin: 8px 0; }
-    .msg { background: #242432; padding: 7px 10px; border-radius: 8px; margin-bottom: 5px; font-size: 13px; }
-    .msg b { color: #25f4ee; }
-
-    /* STUDIO */
-    #upload-screen { padding: 12px; }
-    .file-label { display: inline-block; width: 48%; text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; background: #fe2c55; color: #fff; margin: 4px 0; cursor: pointer; }
-    .file-label.photo { background: #25f4ee; color: #000; }
-    input[type="file"] { display: none; }
 
     /* MODAL */
     #comment-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: flex-end; }
     .modal-sheet { background: #16161e; width: 100%; max-height: 65dvh; border-radius: 18px 18px 0 0; padding: 14px; display: flex; flex-direction: column; }
     #comment-list { flex: 1; overflow-y: auto; margin: 10px 0; }
 
-    /* BOTTOM NAV */
+    /* BOTTOM NAV (Home | Friends | + | Inbox | Profile) */
     #bottom-nav { height: 58px; background: #000; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; }
     .nav-btn { background: none; border: none; color: #888; font-size: 10px; display: flex; flex-direction: column; align-items: center; position: relative; }
     .nav-btn.active { color: #fff; font-weight: 700; }
     .nav-icon { font-size: 19px; }
     .nav-plus { background: linear-gradient(90deg, #25f4ee, #fe2c55); padding: 3px 13px; border-radius: 8px; color: #000; font-weight: 800; font-size: 18px; }
-    .red-dot { position: absolute; top: 0; right: 2px; width: 8px; height: 8px; background: #fe2c55; border-radius: 50%; display: none; }
+    .red-dot { position: absolute; top: 0; right: 2px; width: 8px; height: 8px; background: #fe2c55; border-radius: 50%; }
   </style>
 </head>
 <body>
@@ -132,16 +165,20 @@
     <!-- HOME -->
     <div id="home-screen" class="screen active"></div>
 
-    <!-- FRIENDS & SEARCH -->
+    <!-- FRIENDS -->
     <div id="friends-screen" class="screen pad">
-      <h2>🔍 Search & Friends</h2>
+      <h2>🔍 Friends & Search</h2>
       <input class="input" id="search-input" placeholder="Barbaadi..." oninput="renderSearch()" />
       <div id="search-results"></div>
     </div>
 
-    <!-- UPLOAD -->
+    <!-- + CREATE (Upload + LIVE Inside Here) -->
     <div id="upload-screen" class="screen">
-      <h3>🎬 Maxxansa Haaraa (Cloudinary Free)</h3>
+      <h3 style="margin-bottom:10px;">+ Create (Video, Photo, LIVE)</h3>
+      <div class="studio-mode-bar">
+        <button class="mode-btn live" onclick="switchTab('live'); joinLive();">🔴 Go LIVE Now</button>
+        <button class="mode-btn" onclick="switchTab('live')">👀 Watch LIVE</button>
+      </div>
       <textarea class="input" id="post-caption" rows="3" placeholder="Caption / #hashtag barreessi..."></textarea>
       <div style="display:flex;justify-content:space-between;margin:8px 0;">
         <label class="file-label">🎥 Video<input type="file" accept="video/*" onchange="handleMediaPost(event,'video')" /></label>
@@ -150,7 +187,7 @@
       <p id="upload-status" style="color:#25f4ee; text-align:center; font-weight:700;"></p>
     </div>
 
-    <!-- LIVE (Tap-Tap, DJ, YT, Coins, Admin, Guest) -->
+    <!-- LIVE -->
     <div id="live-screen" class="screen" onclick="tapTapLike(event)">
       <div class="live-top-bar">
         <div class="live-pill" id="live-status-pill">● LIVE: Offline</div>
@@ -171,34 +208,82 @@
       </div>
     </div>
 
-    <!-- PROFILE (Following, Followers, Likes + Chat) -->
-    <div id="profile-screen" class="screen pad">
-      <div style="text-align:center;">
-        <div class="avatar" id="prof-avatar">U</div>
-        <h2 id="prof-name">User</h2>
-        <p id="prof-bio" style="color:#aaa; font-size:12px;">God is good! • M•Chat Creator</p>
-        <div class="stats-row">
-          <div><b id="stat-following">0</b>Following</div>
-          <div><b id="stat-followers">0</b>Followers</div>
-          <div><b id="stat-likes">0</b>Likes</div>
+    <!-- INBOX (Suuraa 1ffaa - Chat Achi Keessatti) -->
+    <div id="inbox-screen" class="screen">
+      <div class="inbox-header">
+        <span>👥</span>
+        <span>Inbox 🟢</span>
+        <span onclick="switchTab('friends')" style="cursor:pointer;">🔍</span>
+      </div>
+      <div class="stories-row">
+        <div class="story-item" onclick="switchTab('upload')">
+          <div class="story-ring create"><div class="story-avatar" id="story-me">M</div><div class="story-plus">+</div></div>
+          <span>Create</span>
         </div>
-        <button class="btn btn-gold" style="padding:7px;font-size:12px;max-width:170px;" onclick="buyCoins()">🪙 Buy Coins (<span id="prof-coins">100</span>)</button>
+        <div class="story-item">
+          <div class="story-ring"><div class="story-avatar" style="background:#e91e63;">H</div></div>
+          <span>Hawwii</span>
+        </div>
+        <div class="story-item">
+          <div class="story-ring"><div class="story-avatar" style="background:#3f51b5;">D</div></div>
+          <span>dani_royal</span>
+        </div>
+        <div class="story-item">
+          <div class="story-ring"><div class="story-avatar" style="background:#009688;">G</div></div>
+          <span>Garee</span>
+        </div>
       </div>
 
-      <div class="card" style="margin-top:12px;">
-        <h3>💬 Chat / Inbox</h3>
-        <div id="chat-box"></div>
-        <div style="display:flex;gap:6px;">
-          <input class="input" id="chat-input" placeholder="Ergaa barreessi..." style="margin:0;" />
-          <button class="btn btn-primary" style="width:72px;margin:0;" onclick="sendChat()">Send</button>
-        </div>
+      <div class="inbox-row">
+        <div class="inbox-icon" style="background:#fe2c55;">⚡</div>
+        <div class="inbox-info"><b>Activity & new followers</b><span>New likes, comments & follows</span></div>
+      </div>
+      <div class="inbox-row">
+        <div class="inbox-icon" style="background:#1c2541;">📥</div>
+        <div class="inbox-info"><b>System notifications</b><span>M•Chat LIVE is ready!</span></div>
       </div>
 
-      <div class="card">
-        <h3>🎬 Videos</h3>
-        <div class="grid-3" id="my-posts-grid"></div>
+      <div style="padding:10px 14px 4px; font-weight:800; font-size:14px;">💬 Direct Chat</div>
+      <div id="chat-box"></div>
+      <div class="chat-send-row">
+        <input id="chat-input" placeholder="Ergaa barreessi..." />
+        <button onclick="sendChat()">Send</button>
       </div>
-      <button class="btn btn-secondary" onclick="logout()">Ba'i (Logout)</button>
+    </div>
+
+    <!-- PROFILE (Suuraa 3ffaa - TikTok Clean Style) -->
+    <div id="profile-screen" class="screen">
+      <div class="prof-top-bar">
+        <span onclick="editBio()" style="cursor:pointer;">✏️</span>
+        <span style="display:flex;gap:14px;"><span onclick="switchTab('friends')" style="cursor:pointer;">👤+</span><span onclick="logout()" style="cursor:pointer;font-size:14px;color:#fe2c55;font-weight:700;">Logout</span></span>
+      </div>
+      <div class="prof-header-row">
+        <div class="prof-name-block">
+          <h2 id="prof-name">menge</h2>
+          <p id="prof-handle">@mchat</p>
+          <div class="prof-stats-tik">
+            <div><b id="stat-following">0</b>Following</div>
+            <div><b id="stat-followers">0</b>Followers</div>
+            <div><b id="stat-likes">0</b>Likes</div>
+          </div>
+        </div>
+        <div class="prof-avatar-tik" onclick="switchTab('upload')">
+          <span id="prof-avatar">M</span>
+          <div class="prof-plus-badge">+</div>
+        </div>
+      </div>
+      <div class="prof-bio-tik" id="prof-bio">God is good!</div>
+      <div class="prof-btn-row">
+        <button class="prof-pill-btn" onclick="buyCoins()">🪙 Coins (<span id="prof-coins">100</span>)</button>
+        <button class="prof-pill-btn" onclick="editBio()">Edit bio</button>
+      </div>
+      <div class="prof-tabs">
+        <span class="active">▦</span>
+        <span>🔒</span>
+        <span>🔁</span>
+        <span>🔖</span>
+      </div>
+      <div class="grid-3" id="my-posts-grid"></div>
     </div>
 
     <!-- COMMENTS MODAL -->
@@ -213,12 +298,12 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAV -->
+    <!-- BOTTOM NAV (Home | Friends | + | Inbox | Profile) -->
     <div id="bottom-nav">
       <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</button>
       <button class="nav-btn" id="nav-friends" onclick="switchTab('friends')"><span class="nav-icon">👥</span>Friends</button>
       <button class="nav-btn" id="nav-upload" onclick="switchTab('upload')"><span class="nav-plus">+</span></button>
-      <button class="nav-btn" id="nav-live" onclick="switchTab('live')"><span class="red-dot" id="live-red-dot"></span><span class="nav-icon">📡</span>LIVE</button>
+      <button class="nav-btn" id="nav-inbox" onclick="switchTab('inbox')"><span class="red-dot"></span><span class="nav-icon">💬</span>Inbox</button>
       <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="nav-icon">👤</span>Profile</button>
     </div>
   </div>
@@ -252,7 +337,9 @@
         document.getElementById("auth-screen").style.display = "none";
         document.getElementById("app").style.display = "block";
         document.getElementById("prof-name").textContent = currentUser.name;
+        document.getElementById("prof-handle").textContent = "@" + currentUser.name.toLowerCase().replace(/\s+/g, "");
         document.getElementById("prof-avatar").textContent = currentUser.name[0].toUpperCase();
+        document.getElementById("story-me").textContent = currentUser.name[0].toUpperCase();
         listenPosts(); listenChat(); listenLiveStatus();
       } else {
         document.getElementById("auth-screen").style.display = "flex";
@@ -272,6 +359,7 @@
       } catch (e) { document.getElementById("auth-error").textContent = e.message; }
     }
     function logout() { auth.signOut(); }
+    function editBio() { const b = prompt("Bio haaraa barreessi:"); if (b) document.getElementById("prof-bio").textContent = b; }
 
     function switchTab(tab) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -285,26 +373,16 @@
       btn.classList.add("active"); renderFeed();
     }
 
-    // LIVE STATUS (Red Glow Indicator)
     function listenLiveStatus() {
       db.collection("live_state").doc("main").onSnapshot(doc => {
         const d = doc.data() || { active: false, likes: 0 };
         const badge = document.getElementById("top-live-badge");
-        const dot = document.getElementById("live-red-dot");
         document.getElementById("live-like-count").textContent = d.likes || 0;
-        if (d.active) {
-          badge.classList.add("on"); badge.textContent = "● LIVE";
-          dot.style.display = "block";
-          document.getElementById("live-status-pill").textContent = "● LIVE: " + (d.host || "Active");
-        } else {
-          badge.classList.remove("on"); badge.textContent = "LIVE";
-          dot.style.display = "none";
-          document.getElementById("live-status-pill").textContent = "● LIVE: Offline";
-        }
+        if (d.active) { badge.classList.add("on"); badge.textContent = "● LIVE"; document.getElementById("live-status-pill").textContent = "● LIVE: " + (d.host || "Active"); }
+        else { badge.classList.remove("on"); badge.textContent = "LIVE"; document.getElementById("live-status-pill").textContent = "● LIVE: Offline"; }
       });
     }
 
-    // UPLOAD TO CLOUDINARY
     async function handleMediaPost(e, type) {
       const file = e.target.files[0]; if (!file) return;
       const st = document.getElementById("upload-status"); st.textContent = "Uploading... ⏳";
@@ -324,7 +402,6 @@
       } catch (err) { st.textContent = "Error: " + err.message; }
     }
 
-    // FEED
     function listenPosts() {
       db.collection("posts").orderBy("createdAt", "desc").onSnapshot(snap => {
         allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -366,16 +443,14 @@
     async function addView(id) { await db.collection("posts").doc(id).update({ views: firebase.firestore.FieldValue.increment(1) }); }
     function toggleFollow(u) {
       if (myFollowing.includes(u)) myFollowing = myFollowing.filter(x => x !== u); else myFollowing.push(u);
-      document.getElementById("stat-following").textContent = myFollowing.length;
-      renderFeed();
+      document.getElementById("stat-following").textContent = myFollowing.length; renderFeed();
     }
     function sharePost(txt) { navigator.share ? navigator.share({ title: "M•Chat", text: txt, url: location.href }) : alert("Link copied!"); }
 
-    // COMMENTS
     function openComments(id) {
       activeCommentPost = id; const p = allPosts.find(x => x.id === id);
       const list = document.getElementById("comment-list"); list.innerHTML = "";
-      (p?.comments || []).forEach(c => list.innerHTML += `<div class="msg"><b>@${c.user}:</b> ${c.text}</div>`);
+      (p?.comments || []).forEach(c => list.innerHTML += `<div class="msg" style="background:#242432;color:#fff;border:none;"><b>@${c.user}:</b> ${c.text}</div>`);
       document.getElementById("comment-modal").style.display = "flex";
     }
     async function submitComment() {
@@ -384,7 +459,6 @@
       inp.value = ""; openComments(activeCommentPost);
     }
 
-    // PROFILE & SEARCH
     function renderProfile() {
       const mine = allPosts.filter(p => p.uid === currentUser?.uid);
       document.getElementById("stat-likes").textContent = mine.reduce((a, b) => a + (b.likes || 0), 0);
@@ -400,7 +474,6 @@
       allPosts.filter(p => !q || (p.user + " " + p.caption).toLowerCase().includes(q)).forEach(p => b.innerHTML += `<div class="card"><b>@${p.user}</b> — ${p.caption}</div>`);
     }
 
-    // LIVE: TAP-TAP, DJ, YT, COINS, GIFTS, GUEST, ADMIN
     async function joinLive() {
       try {
         const res = await fetch(`${TOKEN_SERVER}?room=mchat-main&identity=${encodeURIComponent(currentUser.name)}`);
@@ -436,15 +509,11 @@
     function openYT() {
       const f = document.getElementById("yt-frame");
       if (f.style.display === "block") { f.style.display = "none"; f.src = ""; return; }
-      const url = prompt("YouTube Video ID ykn Link galchi:");
-      if (!url) return;
+      const url = prompt("YouTube Video ID ykn Link galchi:"); if (!url) return;
       const id = url.includes("v=") ? url.split("v=")[1].split("&")[0] : url.split("/").pop();
       f.src = `https://www.youtube.com/embed/${id}?autoplay=1`; f.style.display = "block";
     }
-    function toggleDJ() {
-      const a = document.getElementById("dj-audio");
-      if (djPlaying) { a.pause(); djPlaying = false; } else { a.play(); djPlaying = true; }
-    }
+    function toggleDJ() { const a = document.getElementById("dj-audio"); if (djPlaying) { a.pause(); djPlaying = false; } else { a.play(); djPlaying = true; } }
     function buyCoins() {
       const amt = parseInt(prompt("Koyinii meeqa bituu barbaadda? (100, 500, 1000):", "500") || "0");
       if (amt > 0) { myCoins += amt; document.getElementById("coin-bal").textContent = myCoins; document.getElementById("prof-coins").textContent = myCoins; alert(`+${amt} Coins bitameera!`); }
@@ -455,11 +524,10 @@
       db.collection("chats").add({ user: "🎁 GIFT", text: `${currentUser.name} kennaa 🌹 erge!`, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
       alert("🎁 Kennaan ergameera! (-10 Coins)");
     }
-    function requestGuest() { alert("➕ Gaaffiin Guest ergameera! Host yeroo eeyyamu LIVE irraatti ni baata."); }
-    function adminPanel() { alert("👑 Admin Panel:\n• Add Guest\n• Mute User\n• End LIVE Stream\n• Manage Reports"); }
+    function requestGuest() { alert("➕ Gaaffiin Guest ergameera!"); }
+    function adminPanel() { alert("👑 Admin Panel:\n• Add Guest\n• Mute User\n• End LIVE Stream"); }
     function shareLive() { navigator.share ? navigator.share({ title: "M•Chat LIVE", url: location.href }) : alert("LIVE Link copied!"); }
 
-    // CHAT
     function listenChat() {
       db.collection("chats").orderBy("createdAt", "asc").limitToLast(30).onSnapshot(snap => {
         const box = document.getElementById("chat-box"); box.innerHTML = "";
@@ -475,3 +543,4 @@
   </script>
 </body>
 </html>
+
