@@ -1,26 +1,8 @@
-
 {
-  "id": "/VoxBridge--app/",
   "name": "M•Chat",
   "short_name": "M•Chat",
-  "start_url": "/VoxBridge--app/index.html",
-  "scope": "/VoxBridge--app/",
+  "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#000000",
-  "theme_color": "#000000",
-  "icons": [
-    {
-      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f4ac.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f4ac.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "theme_color": "#fe2c55"
 }
