@@ -1,11 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social, Real Chat Translate & Streaming</title>
+  <title>M•Chat LIVE — 100% Cloud Social & Streaming</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
+  <!-- Firebase Compat SDKs (Works directly on GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -190,7 +194,7 @@
   <!-- AUTH -->
   <div id="auth-screen">
     <div class="brand-lg">M•Chat LIVE</div>
-    <div class="auth-sub">Following • Follow • For You • Real Chat Translate</div>
+    <div class="auth-sub">100% Cloud • Firebase • LiveKit • Real Translate</div>
     <div class="card">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Login</button>
@@ -198,14 +202,14 @@
       </div>
       <div id="reg-name-wrap" style="display:none;"><input id="auth-name" class="field" type="text" placeholder="Full Name" /></div>
       <input id="auth-email" class="field" type="email" placeholder="Email Address" />
-      <input id="auth-pass" class="field" type="password" placeholder="Password" />
+      <input id="auth-pass" class="field" type="password" placeholder="Password (min 6 chars)" />
       <button class="btn-primary" id="auth-submit-btn" onclick="handleAuth()">Login</button>
       <button class="btn-sec" style="margin-top:10px;" onclick="loginAsGuest()">👤 Continue as Guest</button>
       <div class="err-msg" id="auth-err"></div>
     </div>
   </div>
 
-  <!-- HOME: FOLLOWING | FOLLOW | FOR YOU -->
+  <!-- HOME -->
   <div id="tab-home" class="screen active" ondblclick="handleDoubleTap(event)">
     <div class="home-topbar">
       <div class="feed-tabs">
@@ -236,6 +240,7 @@
     <div class="app-header"><div class="brand">Create (+)</div></div>
     <div style="padding:16px;">
       <input id="post-caption" class="field" type="text" placeholder="Write a caption..." />
+      <div id="upload-status" style="color:#5ac8fa;font-size:0.85rem;margin-bottom:8px;text-align:center;"></div>
       <input id="video-gallery" type="file" accept="video/*" style="display:none;" onchange="handleMediaPost(event, 'video')" />
       <input id="photo-gallery" type="file" accept="image/*" style="display:none;" onchange="handleMediaPost(event, 'image')" />
       <input id="video-cam" type="file" accept="video/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'video')" />
@@ -310,7 +315,7 @@
     <div class="mini-grid" id="profile-grid"></div>
   </div>
 
-  <!-- DIRECT CHAT MODAL -->
+  <!-- DIRECT CHAT MODAL (REAL-TIME FIRESTORE) -->
   <div class="modal-backdrop" id="dm-modal" onclick="if(event.target===this) closeModal('dm-modal')">
     <div class="modal-sheet">
       <div class="modal-header"><span id="dm-title">💬 Chat</span><button class="btn-copy" onclick="closeModal('dm-modal')">X</button></div>
@@ -407,6 +412,21 @@
   </div>
 
   <script>
+    // ====== FIREBASE CONFIGURATION (mchat-live) ======
+    const firebaseConfig = {
+      apiKey: "AIzaSyBdEBW4L2xlBhhBaPqNDWtlhXz_cTe601c",
+      authDomain: "mchat-live-5b921.firebaseapp.com",
+      projectId: "mchat-live-5b921",
+      storageBucket: "mchat-live-5b921.firebasestorage.app",
+      messagingSenderId: "404381611074",
+      appId: "1:404381611074:web:f8db9e024cc979908c69db",
+      measurementId: "G-SPFWXTPYTD"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
     const LIVEKIT_URL = "wss://project-m-chat-qjnoubnd.livekit.cloud";
     const TOKEN_SERVER = "https://mchat-token-server.onrender.com/token";
 
@@ -420,11 +440,8 @@
       renderFeed();
     }
 
-    // PAUSE ALL FEED VIDEOS WHEN LEAVING FOR YOU / HOME
     function pauseAllFeedVideos() {
-      document.querySelectorAll("#home-feed video").forEach(v => {
-        try { v.pause(); } catch (e) {}
-      });
+      document.querySelectorAll("#home-feed video").forEach(v => { try { v.pause(); } catch (e) {} });
     }
 
     // REAL TRANSLATOR (Dictionary + MyMemory Free API)
@@ -434,55 +451,30 @@
       "hello": { EN: "Hello", OM: "Akkam / Nagaan", AM: "ሰላም" },
       "hi": { EN: "Hi", OM: "Akkam", AM: "ሰላም" },
       "akkam": { EN: "How are you?", OM: "Akkam", AM: "እንደምን ነህ?" },
-      "endemin neh": { EN: "How are you?", OM: "Akkam jirta?", AM: "እንደምን ነህ?" },
-      "galatoomi": { EN: "Thank you", OM: "Galatoomi", AM: "አመሰግናለሁ" },
-      "thanks": { EN: "Thanks", OM: "Galatoomi", AM: "አመሰግናለሁ" },
-      "love": { EN: "Love", OM: "Jaalala", AM: "ፍቅር" },
-      "good": { EN: "Good", OM: "Gaarii dha", AM: "ጥሩ ነው" },
-      "nice": { EN: "Very nice!", OM: "Baay'ee bareeda!", AM: "በጣም ቆንጆ!" }
+      "galatoomi": { EN: "Thank you", OM: "Galatoomi", AM: "አመሰግናለሁ" }
     };
-
     async function translateMsg(text, btn) {
-      const span = btn.previousElementSibling;
-      if (!span) return;
+      const span = btn.previousElementSibling; if (!span) return;
       const clean = text.toLowerCase().trim().replace(/[^\w\s]/g, "");
       const targetCode = curLang === "OM" ? "om" : curLang === "AM" ? "am" : "en";
-
-      // 1. Check fast local phrase dictionary first
-      if (phraseDict[clean]?.[curLang]) {
-        span.textContent = phraseDict[clean][curLang];
-        return;
-      }
-
-      // 2. Call MyMemory Free Translation API
-      const prev = span.textContent;
-      span.textContent = "Translating...";
+      if (phraseDict[clean]?.[curLang]) { span.textContent = phraseDict[clean][curLang]; return; }
+      const prev = span.textContent; span.textContent = "Translating...";
       try {
         const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=autodetect|${targetCode}`);
         const data = await res.json();
-        const translated = data?.responseData?.translatedText;
-        if (translated && translated.toLowerCase() !== text.toLowerCase()) {
-          span.textContent = translated;
-        } else {
-          span.textContent = prev;
-        }
-      } catch (e) {
-        span.textContent = prev;
-      }
+        span.textContent = data?.responseData?.translatedText || prev;
+      } catch (e) { span.textContent = prev; }
     }
 
     let authMode = "login";
     let currentUser = JSON.parse(localStorage.getItem("mchat_user") || "null");
     let feedMode = "foryou", profTab = "posts";
-    let activeChatUser = "MChat_Official";
-    let dmMessages = JSON.parse(localStorage.getItem("mchat_dms") || "{}");
-    let posts = [
-      { id: 101, user: "MChat_Official", type: "text", url: "", caption: "Welcome to M•Chat LIVE! Tap the + button to upload Video/Photo.", likes: 12, liked: false, fav: false, views: 45, comments: [] }
-    ];
+    let activeChatUser = "MChat_Official", dmUnsub = null;
+    let posts = [];
     let friends = JSON.parse(localStorage.getItem("mchat_friends") || '["MChat_Official"]');
     let following = JSON.parse(localStorage.getItem("mchat_following") || "[]");
     let blocked = JSON.parse(localStorage.getItem("mchat_blocked") || "[]");
-    let pendingPayments = JSON.parse(localStorage.getItem("mchat_payments") || "[]");
+    let pendingPayments = [];
     let activePostId = null, liveLikes = 0, currentFilter = "none";
     let coins = Number(localStorage.getItem("mchat_coins") || 0);
     let room = null, micEnabled = true, camEnabled = true;
@@ -491,10 +483,17 @@
       localStorage.setItem("mchat_friends", JSON.stringify(friends));
       localStorage.setItem("mchat_following", JSON.stringify(following));
       localStorage.setItem("mchat_blocked", JSON.stringify(blocked));
-      localStorage.setItem("mchat_payments", JSON.stringify(pendingPayments));
       localStorage.setItem("mchat_coins", String(coins));
-      localStorage.setItem("mchat_dms", JSON.stringify(dmMessages));
     }
+
+    // REAL-TIME FIRESTORE LISTENERS
+    db.collection("posts").orderBy("createdAt", "desc").onSnapshot(snap => {
+      posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      updateUI();
+    });
+    db.collection("payments").orderBy("createdAt", "desc").onSnapshot(snap => {
+      pendingPayments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    });
 
     function setAuthMode(mode) {
       authMode = mode;
@@ -508,22 +507,25 @@
       currentUser = { name: "Guest_" + rand, email: "guest@mchat.live", isGuest: true };
       localStorage.setItem("mchat_user", JSON.stringify(currentUser)); enterApp();
     }
-    function handleAuth() {
+    async function handleAuth() {
       const email = document.getElementById("auth-email").value.trim().toLowerCase();
       const pass = document.getElementById("auth-pass").value;
       const err = document.getElementById("auth-err");
-      if (!email || !pass) return (err.textContent = "Enter email and password.");
-      const users = JSON.parse(localStorage.getItem("mchat_users") || "{}");
-      if (authMode === "register") {
-        const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
-        if (users[email]) return (err.textContent = "Account already exists.");
-        users[email] = { name, email, pass }; localStorage.setItem("mchat_users", JSON.stringify(users));
-        currentUser = { name, email };
-      } else {
-        if (!users[email] || users[email].pass !== pass) return (err.textContent = "Invalid email or password.");
-        currentUser = { name: users[email].name, email };
-      }
-      localStorage.setItem("mchat_user", JSON.stringify(currentUser)); enterApp();
+      err.textContent = "";
+      if (!email || pass.length < 6) return (err.textContent = "Enter email & 6+ char password.");
+      try {
+        if (authMode === "register") {
+          const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          await cred.user.updateProfile({ displayName: name });
+          currentUser = { name, email, uid: cred.user.uid };
+        } else {
+          const cred = await auth.signInWithEmailAndPassword(email, pass);
+          currentUser = { name: cred.user.displayName || email.split("@")[0], email, uid: cred.user.uid };
+        }
+        localStorage.setItem("mchat_user", JSON.stringify(currentUser));
+        enterApp();
+      } catch (e) { err.textContent = e.message; }
     }
     function enterApp() {
       document.getElementById("auth-screen").style.display = "none";
@@ -532,7 +534,7 @@
       document.getElementById("prof-avatar").textContent = currentUser.name[0].toUpperCase();
       updateUI();
     }
-    function logout() { pauseAllFeedVideos(); localStorage.removeItem("mchat_user"); currentUser = null; document.getElementById("auth-screen").style.display = "flex"; }
+    function logout() { pauseAllFeedVideos(); auth.signOut().catch(()=>{}); localStorage.removeItem("mchat_user"); currentUser = null; document.getElementById("auth-screen").style.display = "flex"; }
 
     function switchTab(tab) {
       if (tab !== "home") pauseAllFeedVideos();
@@ -547,7 +549,7 @@
       document.querySelectorAll(".coin-val").forEach(el => el.textContent = coins);
       document.getElementById("stat-posts").textContent = friends.length;
       document.getElementById("stat-following").textContent = following.length;
-      document.getElementById("stat-likes").textContent = posts.filter(p => p.liked).length;
+      document.getElementById("stat-likes").textContent = posts.filter(p => p.likedBy?.includes(currentUser?.name)).length;
       renderFeed(); renderFriends(); renderProfileGrid();
     }
 
@@ -566,31 +568,38 @@
       renderProfileGrid();
     }
 
+    // REAL-TIME FIRESTORE DM CHAT
+    function dmRoomId(a, b) { return [a, b].sort().join("__"); }
     function openDM(name) {
       pauseAllFeedVideos();
       activeChatUser = name || "MChat_Official";
       document.getElementById("dm-title").textContent = "💬 Chat with @" + activeChatUser;
-      const list = dmMessages[activeChatUser] || [];
-      document.getElementById("dm-list").innerHTML = list.length
-        ? list.map(m => {
-            const safe = m.text.replace(/'/g, "\\'");
-            return `<div class="comment-item"><div><b>${m.user}:</b> <span>${m.text}</span></div><button class="tr-btn" onclick="translateMsg('${safe}', this)">🌐</button></div>`;
-          }).join("")
-        : `<div style="color:#888;font-size:0.85rem;">Start chatting with @${activeChatUser}!</div>`;
       document.getElementById("dm-modal").classList.add("open");
+      if (dmUnsub) dmUnsub();
+      const rid = dmRoomId(currentUser.name, activeChatUser);
+      dmUnsub = db.collection("dms").doc(rid).collection("messages").orderBy("createdAt", "asc").onSnapshot(snap => {
+        const list = snap.docs.map(d => d.data());
+        document.getElementById("dm-list").innerHTML = list.length
+          ? list.map(m => {
+              const safe = (m.text || "").replace(/'/g, "\\'");
+              return `<div class="comment-item"><div><b>${m.user}:</b> <span>${m.text}</span></div><button class="tr-btn" onclick="translateMsg('${safe}', this)">🌐</button></div>`;
+            }).join("")
+          : `<div style="color:#888;font-size:0.85rem;">Start chatting with @${activeChatUser}!</div>`;
+      });
     }
-    function sendDM() {
+    async function sendDM() {
       const txt = document.getElementById("dm-input").value.trim(); if (!txt) return;
-      if (!dmMessages[activeChatUser]) dmMessages[activeChatUser] = [];
-      dmMessages[activeChatUser].push({ user: currentUser.name, text: txt });
-      saveState(); document.getElementById("dm-input").value = ""; openDM(activeChatUser);
+      const rid = dmRoomId(currentUser.name, activeChatUser);
+      document.getElementById("dm-input").value = "";
+      await db.collection("dms").doc(rid).collection("messages").add({
+        user: currentUser.name, text: txt, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
     }
 
     function addFriend() {
       const name = document.getElementById("add-friend-name").value.trim(); if (!name) return;
       if (!friends.includes(name)) friends.push(name);
-      document.getElementById("add-friend-name").value = "";
-      saveState(); updateUI();
+      document.getElementById("add-friend-name").value = ""; saveState(); updateUI();
     }
     function toggleFollow(name) {
       if (following.includes(name)) following = following.filter(x => x !== name);
@@ -619,24 +628,20 @@
         </div>
         <div style="font-weight:700;margin-top:8px;">Posts (${userPosts.length})</div>
         <div class="mini-grid">
-          ${userPosts.length ? userPosts.map(p => `<div class="mini-tile">${p.type==='video'?`<video src="${p.url}"></video>`:p.type==='image'?`<img src="${p.url}">`:`<div>${p.caption}</div>`}<div class="mini-views">👁 ${p.views}</div></div>`).join("") : '<div style="grid-column:1/4;color:#888;padding:16px;text-align:center;">No posts yet.</div>'}
+          ${userPosts.length ? userPosts.map(p => `<div class="mini-tile">${p.type==='video'?`<video src="${p.url}"></video>`:p.type==='image'?`<img src="${p.url}">`:`<div>${p.caption}</div>`}<div class="mini-views">👁 ${p.views||1}</div></div>`).join("") : '<div style="grid-column:1/4;color:#888;padding:16px;text-align:center;">No posts yet.</div>'}
         </div>`;
       document.getElementById("friend-prof-modal").classList.add("open");
     }
 
     function renderFriends() {
       const el = document.getElementById("friends-list");
-      if (!friends.length) { el.innerHTML = `<div style="padding:40px 24px;text-align:center;color:#8e8e93;">Add a friend above!</div>`; return; }
       el.innerHTML = friends.map(name => {
         const isF = following.includes(name), isB = blocked.includes(name);
         return `
           <div class="list-row">
             <div class="list-left" onclick="openFriendProfile('${name}')">
               <div class="avatar-md">${name[0].toUpperCase()}</div>
-              <div>
-                <div style="font-weight:700;">${name}</div>
-                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : 'Tap to view profile'}</div>
-              </div>
+              <div><div style="font-weight:700;">${name}</div><div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : 'Tap to view profile'}</div></div>
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn-sm btn-unfollow" onclick="openDM('${name}')">💬</button>
@@ -647,22 +652,42 @@
       }).join("");
     }
 
-    function handleMediaPost(event, type) {
+    // UPLOAD MEDIA TO FIREBASE STORAGE + FIRESTORE
+    async function handleMediaPost(event, type) {
       const file = event.target.files && event.target.files[0]; if (!file) return;
-      const url = URL.createObjectURL(file);
-      const caption = document.getElementById("post-caption").value.trim() || (type === "video" ? "New Video!" : "New Photo!");
-      posts.unshift({ id: Date.now(), user: currentUser.name, type, url, caption, likes: 0, liked: false, fav: false, views: 1, comments: [] });
-      document.getElementById("post-caption").value = ""; event.target.value = "";
-      updateUI(); switchTab("home");
+      const status = document.getElementById("upload-status");
+      status.textContent = "Uploading to cloud... ⏳";
+      try {
+        const ref = storage.ref(`posts/${Date.now()}_${file.name}`);
+        await ref.put(file);
+        const url = await ref.getDownloadURL();
+        const caption = document.getElementById("post-caption").value.trim() || (type === "video" ? "New Video!" : "New Photo!");
+        await db.collection("posts").add({
+          user: currentUser.name, type, url, caption,
+          likes: 0, likedBy: [], favBy: [], views: 1, comments: [],
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById("post-caption").value = ""; event.target.value = "";
+        status.textContent = ""; switchTab("home");
+      } catch (e) {
+        status.textContent = "Upload error: " + e.message;
+      }
     }
 
-    function togglePostLike(id) {
+    async function togglePostLike(id) {
       const p = posts.find(x => x.id === id); if (!p) return;
-      p.liked = !p.liked; p.likes += p.liked ? 1 : -1; updateUI();
+      const hasLiked = p.likedBy?.includes(currentUser.name);
+      await db.collection("posts").doc(id).update({
+        likedBy: hasLiked ? firebase.firestore.FieldValue.arrayRemove(currentUser.name) : firebase.firestore.FieldValue.arrayUnion(currentUser.name),
+        likes: firebase.firestore.FieldValue.increment(hasLiked ? -1 : 1)
+      });
     }
-    function togglePostFav(id) {
+    async function togglePostFav(id) {
       const p = posts.find(x => x.id === id); if (!p) return;
-      p.fav = !p.fav; updateUI();
+      const hasFav = p.favBy?.includes(currentUser.name);
+      await db.collection("posts").doc(id).update({
+        favBy: hasFav ? firebase.firestore.FieldValue.arrayRemove(currentUser.name) : firebase.firestore.FieldValue.arrayUnion(currentUser.name)
+      });
     }
     function handleDoubleTap(e) {
       const h = document.createElement("div"); h.className = "tap-heart"; h.textContent = "❤️";
@@ -691,11 +716,13 @@
 
       const visible = posts.filter(p => !blocked.includes(p.user) && (feedMode === "foryou" || following.includes(p.user)));
       if (!visible.length) {
-        el.innerHTML = `<div class="home-empty"><div style="font-size:3rem;margin-bottom:12px;">🎬</div><h2>${feedMode==='following'?'Following Feed':'For You Feed'}</h2><p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">${feedMode==='following'?'No posts from accounts you follow yet.':'Tap the + button to upload Video/Photo!'}</p><button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button></div>`;
+        el.innerHTML = `<div class="home-empty"><div style="font-size:3rem;margin-bottom:12px;">🎬</div><h2>${feedMode==='following'?'Following Feed':'For You Feed'}</h2><p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">Tap the + button to upload Video/Photo to the cloud!</p><button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button></div>`;
         return;
       }
       el.innerHTML = visible.map(p => {
         const isF = following.includes(p.user);
+        const liked = p.likedBy?.includes(currentUser?.name);
+        const fav = p.favBy?.includes(currentUser?.name);
         return `
           <div class="feed-slide">
             ${p.type === "video" ? `<video src="${p.url}" autoplay loop playsinline controls></video>`
@@ -707,13 +734,13 @@
                 ${p.user !== currentUser?.name ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${p.user}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
               </div>
               ${p.type !== "text" ? `<div style="font-size:0.92rem;">${p.caption}</div>` : ''}
-              <div style="font-size:0.74rem;color:#ddd;margin-top:4px;">👁 ${p.views} views</div>
+              <div style="font-size:0.74rem;color:#ddd;margin-top:4px;">👁 ${p.views||1} views</div>
             </div>
             <div class="feed-overlay-actions">
-              <button class="act-btn" onclick="togglePostLike(${p.id})">${p.liked ? '❤️' : '🤍'}<span>${p.likes}</span></button>
-              <button class="act-btn" onclick="openComments(${p.id})">💬<span>${p.comments.length}</span></button>
+              <button class="act-btn" onclick="togglePostLike('${p.id}')">${liked ? '❤️' : '🤍'}<span>${p.likes||0}</span></button>
+              <button class="act-btn" onclick="openComments('${p.id}')">💬<span>${(p.comments||[]).length}</span></button>
               <button class="act-btn" onclick="openDM('${p.user}')">✉️<span>Chat</span></button>
-              <button class="act-btn" onclick="togglePostFav(${p.id})">${p.fav ? '⭐' : '🔖'}<span>${p.fav ? 'Saved' : 'Fav'}</span></button>
+              <button class="act-btn" onclick="togglePostFav('${p.id}')">${fav ? '⭐' : '🔖'}<span>${fav ? 'Saved' : 'Fav'}</span></button>
               <button class="act-btn" onclick="shareApp('${p.caption}')">↗️<span>Share</span></button>
             </div>
           </div>`;
@@ -723,41 +750,42 @@
     function renderProfileGrid() {
       const el = document.getElementById("profile-grid");
       const list = profTab === "posts" ? posts.filter(p => p.user === currentUser?.name)
-        : profTab === "fav" ? posts.filter(p => p.fav)
-        : posts.filter(p => p.liked);
+        : profTab === "fav" ? posts.filter(p => p.favBy?.includes(currentUser?.name))
+        : posts.filter(p => p.likedBy?.includes(currentUser?.name));
       if (!list.length) { el.innerHTML = `<div style="grid-column:1/4;padding:32px;text-align:center;color:#888;">Nothing here yet.</div>`; return; }
-      el.innerHTML = list.map(p => `
-        <div class="mini-tile">
-          ${p.type === "video" ? `<video src="${p.url}"></video>` : p.type === "image" ? `<img src="${p.url}" />` : `<div>${p.caption.slice(0,30)}</div>`}
-          <div class="mini-views">👁 ${p.views}</div>
-        </div>`).join("");
+      el.innerHTML = list.map(p => `<div class="mini-tile">${p.type === "video" ? `<video src="${p.url}"></video>` : p.type === "image" ? `<img src="${p.url}" />` : `<div>${p.caption.slice(0,30)}</div>`}<div class="mini-views">👁 ${p.views||1}</div></div>`).join("");
     }
 
     function openComments(id) {
       activePostId = id; const p = posts.find(x => x.id === id); if (!p) return;
-      document.getElementById("comment-list").innerHTML = p.comments.length
-        ? p.comments.map(c => `<div class="comment-item"><div><b>${c.user}:</b> <span>${c.text}</span></div></div>`).join("")
+      const cmts = p.comments || [];
+      document.getElementById("comment-list").innerHTML = cmts.length
+        ? cmts.map(c => `<div class="comment-item"><div><b>${c.user}:</b> <span>${c.text}</span></div></div>`).join("")
         : `<div style="color:#888;font-size:0.85rem;">Be the first to comment!</div>`;
       document.getElementById("comment-modal").classList.add("open");
     }
-    function submitComment() {
+    async function submitComment() {
       const txt = document.getElementById("comment-input").value.trim(); if (!txt || !activePostId) return;
-      const p = posts.find(x => x.id === activePostId); if (p) p.comments.push({ user: currentUser.name, text: txt });
-      document.getElementById("comment-input").value = ""; openComments(activePostId); renderFeed();
+      document.getElementById("comment-input").value = "";
+      await db.collection("posts").doc(activePostId).update({
+        comments: firebase.firestore.FieldValue.arrayUnion({ user: currentUser.name, text: txt })
+      });
+      setTimeout(() => openComments(activePostId), 300);
     }
+
     function openAdminPanel() {
       document.getElementById("admin-body").innerHTML = `
         <div style="display:flex;justify-content:space-around;padding:10px;background:rgba(255,255,255,0.06);border-radius:12px;">
-          <div><b>${posts.length}</b> Posts</div><div><b>${friends.length}</b> Friends</div><div><b>${blocked.length}</b> Blocked</div>
+          <div><b>${posts.length}</b> Posts</div><div><b>${friends.length}</b> Friends</div><div><b>${pendingPayments.length}</b> Payments</div>
         </div>
         <div style="font-weight:700;">Pending Payments (${pendingPayments.length})</div>
-        ${pendingPayments.length ? pendingPayments.map((pay, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div><b>${pay.method}</b> • ${pay.tx}</div><button class="btn-sm btn-follow" onclick="approvePayment(${i})">Approve +500</button></div>`).join("") : '<div style="color:#888;">No pending payments.</div>'}
+        ${pendingPayments.length ? pendingPayments.map((pay) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div><b>${pay.method}</b> • ${pay.tx}</div><button class="btn-sm btn-follow" onclick="approvePayment('${pay.id}')">Approve +500</button></div>`).join("") : '<div style="color:#888;">No pending payments.</div>'}
         <div style="font-weight:700;">Posts (${posts.length})</div>
-        ${posts.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div>@${p.user}: ${p.caption.slice(0,20)}</div><button class="btn-sm btn-block" onclick="deletePost(${p.id})">Delete</button></div>`).join("")}`;
+        ${posts.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div>@${p.user}: ${(p.caption||"").slice(0,20)}</div><button class="btn-sm btn-block" onclick="deletePost('${p.id}')">Delete</button></div>`).join("")}`;
       document.getElementById("admin-modal").classList.add("open");
     }
-    function approvePayment(i) { coins += 500; pendingPayments.splice(i, 1); saveState(); updateUI(); openAdminPanel(); }
-    function deletePost(id) { posts = posts.filter(p => p.id !== id); updateUI(); openAdminPanel(); }
+    async function approvePayment(id) { coins += 500; saveState(); await db.collection("payments").doc(id).delete(); updateUI(); openAdminPanel(); }
+    async function deletePost(id) { await db.collection("posts").doc(id).delete(); openAdminPanel(); }
     function openDJModal() { document.getElementById("dj-modal").classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function playYouTube() {
@@ -771,11 +799,11 @@
       btn.classList.add("active"); document.querySelectorAll("#video-grid video").forEach(v => { v.className = "filter-" + name; });
     }
     function copyText(txt) { navigator.clipboard?.writeText(txt); alert("Copied: " + txt); }
-    function submitPayment() {
+    async function submitPayment() {
       const method = document.getElementById("pay-method").value; const tx = document.getElementById("pay-tx").value.trim();
       const s = document.getElementById("pay-status"); if (!tx) { s.style.color="#ff6961"; s.textContent="Enter Transaction ID."; return; }
-      pendingPayments.push({ method, tx, user: currentUser.name }); saveState();
-      s.style.color="#34c759"; s.textContent=`Request ${method} (${tx}) sent to Admin!`; document.getElementById("pay-tx").value="";
+      await db.collection("payments").add({ method, tx, user: currentUser.name, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      s.style.color="#34c759"; s.textContent=`Request ${method} (${tx}) sent to Cloud Admin!`; document.getElementById("pay-tx").value="";
     }
     function editProfile() {
       const n = prompt("New name:", currentUser.name);
@@ -865,3 +893,4 @@
   </script>
 </body>
 </html>
+
