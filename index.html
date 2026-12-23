@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social, DJ, Filters & Streaming</title>
+  <title>M•Chat LIVE — Full Screen Social, Upload, DJ & Multi-Guest</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -14,7 +13,7 @@
       height: 100dvh; width: 100vw; overflow: hidden; display: flex; flex-direction: column;
     }
 
-    /* FILTERS (CSS LIVE VIDEO) */
+    /* FILTERS */
     .filter-none { filter: none; }
     .filter-beauty { filter: brightness(1.14) contrast(0.95) saturate(1.15) blur(0.4px); }
     .filter-face { filter: sepia(0.35) contrast(1.2) saturate(1.3); }
@@ -33,7 +32,7 @@
       background: linear-gradient(90deg, #ff2d55, #ff9500, #5ac8fa);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .auth-sub { color: #a0a0b2; font-size: 0.9rem; margin-bottom: 22px; text-align: center; }
+    .auth-sub { color: #a0a0b2; font-size: 0.9rem; margin-bottom: 20px; text-align: center; }
     .card {
       width: 100%; max-width: 360px;
       background: rgba(255,255,255,0.07);
@@ -64,7 +63,7 @@
     .err-msg { color: #ff6961; font-size: 0.82rem; margin-top: 8px; min-height: 18px; text-align: center; }
 
     /* SCREENS */
-    .screen { display: none; flex: 1; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 68px; flex-direction: column; }
+    .screen { display: none; flex: 1; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 72px; flex-direction: column; }
     .screen.active { display: flex; }
 
     /* HOME FULL SCREEN FEED */
@@ -126,6 +125,14 @@
     }
 
     /* CREATE (+) */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .create-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 14px 10px; border-radius: 14px; text-align: center;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 700;
+    }
+    .create-btn .ico-lg { font-size: 1.7rem; }
     .create-option {
       display: flex; align-items: center; gap: 14px;
       padding: 14px; margin-bottom: 10px; border-radius: 16px;
@@ -167,10 +174,10 @@
     .stat-num { font-size: 1.15rem; font-weight: 800; text-align: center; }
     .stat-label { font-size: 0.72rem; color: #a0a0b2; }
 
-    /* MODAL (COMMENT & DJ/YOUTUBE) */
+    /* MODAL */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 280;
-      background: rgba(0,0,0,0.7); align-items: flex-end; justify-content: center;
+      background: rgba(0,0,0,0.72); align-items: flex-end; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
@@ -181,30 +188,38 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
     .comment-item { padding: 8px 10px; background: rgba(255,255,255,0.06); border-radius: 10px; font-size: 0.86rem; }
 
-    /* FULL SCREEN LIVE ROOM */
+    /* FULL SCREEN LIVE ROOM (MULTI-GUEST 1-6) */
     #room {
       display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh;
       z-index: 250; background: #000; flex-direction: column;
     }
-    #video-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; background: #000; }
-    #video-grid.count-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
-    #video-grid.count-2 { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 2px; }
-    #video-grid.count-multi { grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 2px; }
-    .video-tile { position: relative; width: 100%; height: 100%; overflow: hidden; background: #111; display: flex; align-items: center; justify-content: center; }
+    #video-grid {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr);
+      gap: 3px; padding: 58px 3px 68px; background: #0b0b0f;
+    }
+    .video-tile {
+      position: relative; width: 100%; height: 100%; overflow: hidden;
+      background: #161620; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
     .video-tile video { width: 100%; height: 100%; object-fit: cover; transition: filter 0.25s; }
-    .tile-label { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.55); padding: 3px 9px; border-radius: 8px; font-size: 0.75rem; }
-    .top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent); }
-    .host-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.5); padding: 4px 12px 4px 4px; border-radius: 999px; }
+    .empty-seat {
+      border: 1px dashed rgba(255,255,255,0.22); color: rgba(255,255,255,0.5);
+      flex-direction: column; gap: 4px; font-size: 0.8rem;
+    }
+    .tile-label { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; }
+    .top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); }
+    .host-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.55); padding: 4px 12px 4px 4px; border-radius: 999px; }
     .avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ff2d55, #ff9500); display: flex; align-items: center; justify-content: center; font-weight: 800; }
     .live-badge { background: #ff2d55; font-size: 0.62rem; font-weight: 800; padding: 2px 5px; border-radius: 4px; margin-left: 4px; }
     .btn-exit { background: rgba(255,59,48,0.88); border: none; color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .live-right-actions { position: absolute; right: 12px; bottom: 84px; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .fab-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(0,0,0,0.52); color: #fff; font-size: 1.2rem; cursor: pointer; }
+    .live-right-actions { position: absolute; right: 10px; bottom: 82px; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .fab-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 1.15rem; cursor: pointer; }
     .fab-btn.gift { background: linear-gradient(135deg, #ffcc00, #ff9500); color: #000; }
     .fab-btn.heart { background: rgba(255,45,85,0.88); }
     #filter-strip {
-      display: none; position: absolute; bottom: 68px; left: 10px; right: 64px; z-index: 25;
-      gap: 6px; overflow-x: auto; padding: 6px; background: rgba(0,0,0,0.65); border-radius: 14px;
+      display: none; position: absolute; bottom: 68px; left: 10px; right: 62px; z-index: 25;
+      gap: 6px; overflow-x: auto; padding: 6px; background: rgba(0,0,0,0.72); border-radius: 14px;
     }
     #filter-strip.open { display: flex; }
     .flt-chip {
@@ -212,12 +227,12 @@
       background: rgba(255,255,255,0.1); color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .flt-chip.active { background: #ff2d55; border-color: #ff2d55; }
-    #chat-overlay { position: absolute; bottom: 72px; left: 12px; right: 72px; max-height: 160px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 6px; }
-    .chat-msg { background: rgba(0,0,0,0.48); padding: 6px 11px; border-radius: 12px; font-size: 0.84rem; width: fit-content; }
+    #chat-overlay { position: absolute; bottom: 72px; left: 10px; right: 68px; max-height: 150px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 5px; }
+    .chat-msg { background: rgba(0,0,0,0.52); padding: 5px 10px; border-radius: 10px; font-size: 0.82rem; width: fit-content; }
     .chat-msg b { color: #5ac8fa; margin-right: 4px; }
-    .gift-msg { background: rgba(255,45,85,0.42); border: 1px solid rgba(255,45,85,0.7); }
-    .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px 18px; background: linear-gradient(to top, rgba(0,0,0,0.88), transparent); }
-    .chat-input { flex: 1; padding: 11px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.52); color: #fff; outline: none; }
+    .gift-msg { background: rgba(255,45,85,0.45); border: 1px solid rgba(255,45,85,0.7); }
+    .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px 16px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); }
+    .chat-input { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.58); color: #fff; outline: none; }
     .floating-heart { position: absolute; bottom: 80px; right: 20px; font-size: 2rem; animation: floatUp 2.2s ease-out forwards; pointer-events: none; z-index: 30; }
     .tap-heart { position: fixed; font-size: 4rem; transform: translate(-50%,-50%) scale(0.8); animation: popHeart 0.7s ease-out forwards; pointer-events: none; z-index: 290; }
     @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-280px) scale(1.45); opacity: 0; } }
@@ -245,26 +260,27 @@
 </head>
 <body>
 
-  <!-- AUTH -->
+  <!-- AUTH WITH GUEST LOGIN -->
   <div id="auth-screen">
     <div class="brand-lg">M•Chat LIVE</div>
-    <div class="auth-sub" data-i18n="subtitle">Post Video & Photo • LIVE • DJ • AI Effects</div>
+    <div class="auth-sub">Post Video & Photo • Multi-Guest LIVE • DJ • AI Effects</div>
     <div class="card">
       <div class="auth-tabs">
-        <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')" data-i18n="login">Login</button>
-        <button class="auth-tab" id="tab-btn-reg" onclick="setAuthMode('register')" data-i18n="register">Register</button>
+        <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Login</button>
+        <button class="auth-tab" id="tab-btn-reg" onclick="setAuthMode('register')">Register</button>
       </div>
       <div id="reg-name-wrap" style="display:none;">
         <input id="auth-name" class="field" type="text" placeholder="Full Name" />
       </div>
       <input id="auth-email" class="field" type="email" placeholder="Email Address" />
       <input id="auth-pass" class="field" type="password" placeholder="Password" />
-      <button class="btn-primary" id="auth-submit-btn" onclick="handleAuth()" data-i18n="login">Login</button>
+      <button class="btn-primary" id="auth-submit-btn" onclick="handleAuth()">Login</button>
+      <button class="btn-sec" style="margin-top:10px;" onclick="loginAsGuest()">👤 Continue as Guest (Keessummaa)</button>
       <div class="err-msg" id="auth-err"></div>
     </div>
   </div>
 
-  <!-- HOME (FULL SCREEN POST FEED + DOUBLE TAP) -->
+  <!-- HOME -->
   <div id="tab-home" class="screen active" ondblclick="handleDoubleTap(event)">
     <div class="home-topbar">
       <div class="brand">M•Chat</div>
@@ -278,31 +294,40 @@
 
   <!-- FRIENDS -->
   <div id="tab-friends" class="screen">
-    <div class="app-header"><div class="brand" data-i18n="friends">Friends</div></div>
+    <div class="app-header"><div class="brand">Friends</div></div>
     <div style="padding:48px 24px;text-align:center;color:#8e8e93;">
       <div style="font-size:2.4rem;margin-bottom:10px;">👥</div>
-      <span data-i18n="friendsEmpty">Hiriyyoonni yeroo galmaa'an asitti mul'atu.</span><br><br>
-      <button class="btn-sec" style="max-width:220px;margin:0 auto;" onclick="shareApp('Join me on M•Chat LIVE!')" data-i18n="invite">Invite Friends ↗️</button>
+      Hiriyyoonni yeroo galmaa'an asitti mul'atu.<br><br>
+      <button class="btn-sec" style="max-width:220px;margin:0 auto;" onclick="shareApp('Join me on M•Chat LIVE!')">Invite Friends ↗️</button>
     </div>
   </div>
 
-  <!-- CREATE (+) HUB -->
+  <!-- CREATE (+) HUB (UPLOAD FIXED) -->
   <div id="tab-create" class="screen">
     <div class="app-header"><div class="brand">Create (+)</div></div>
     <div style="padding:16px;">
       <input id="post-caption" class="field" type="text" placeholder="Ibsa / Caption barreessi..." />
-      <input id="video-input" type="file" accept="video/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'video')" />
-      <input id="photo-input" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'image')" />
 
-      <button class="create-option" onclick="document.getElementById('video-input').click()">
-        <span class="ico-lg">📹</span>
-        <div><h3 data-i18n="recVideo">Video Waraabi / Fe'i</h3><p>Kameraa ykn gallery irraa Home irratti post godhi</p></div>
-      </button>
+      <!-- Hidden inputs: NO forced capture so Gallery ALWAYS works -->
+      <input id="video-gallery" type="file" accept="video/*" style="display:none;" onchange="handleMediaPost(event, 'video')" />
+      <input id="photo-gallery" type="file" accept="image/*" style="display:none;" onchange="handleMediaPost(event, 'image')" />
+      <input id="video-cam" type="file" accept="video/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'video')" />
+      <input id="photo-cam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'image')" />
 
-      <button class="create-option" onclick="document.getElementById('photo-input').click()">
-        <span class="ico-lg">📸</span>
-        <div><h3 data-i18n="takePhoto">Photo Kaasi / Fe'i</h3><p>Suuraa kaasi ykn gallery irraa Home irratti post godhi</p></div>
-      </button>
+      <div class="upload-grid">
+        <button class="create-btn" onclick="document.getElementById('video-gallery').click()">
+          <span class="ico-lg">🎞️</span><span>Upload Video (Gallery)</span>
+        </button>
+        <button class="create-btn" onclick="document.getElementById('photo-gallery').click()">
+          <span class="ico-lg">🖼️</span><span>Upload Photo (Gallery)</span>
+        </button>
+        <button class="create-btn" onclick="document.getElementById('video-cam').click()">
+          <span class="ico-lg">📹</span><span>Video Waraabi</span>
+        </button>
+        <button class="create-btn" onclick="document.getElementById('photo-cam').click()">
+          <span class="ico-lg">📸</span><span>Photo Kaasi</span>
+        </button>
+      </div>
 
       <button class="create-option" onclick="openDJModal()">
         <span class="ico-lg">🎧</span>
@@ -310,10 +335,10 @@
       </button>
 
       <div class="card" style="margin-top:12px;text-align:center;max-width:100%;">
-        <h3 style="margin-bottom:6px;">🔴 Go LIVE (Full Screen)</h3>
+        <h3 style="margin-bottom:6px;">🔴 Go LIVE (1–6 Guests)</h3>
         <p style="color:#a0a0b2;font-size:0.8rem;margin-bottom:12px;">Beauty • Face • BG • Funny • AI Effects</p>
         <input id="roomname" class="field" type="text" value="mchat-room-1" placeholder="Room Name" />
-        <button class="btn-primary" onclick="joinRoom()" data-i18n="goLive">🔴 Go LIVE / Join Room</button>
+        <button class="btn-primary" onclick="joinRoom()">🔴 LIVE Seeni / Join Room</button>
         <div id="status" class="err-msg" style="color:#ffcf5c;"></div>
       </div>
     </div>
@@ -321,7 +346,7 @@
 
   <!-- WALLET -->
   <div id="tab-wallet" class="screen">
-    <div class="app-header"><div class="brand" data-i18n="wallet">Wallet & Koyinii</div></div>
+    <div class="app-header"><div class="brand">Wallet & Koyinii</div></div>
     <div class="wallet-card">
       <div style="color:#a0a0b2;font-size:0.82rem;">Total Balance</div>
       <div style="font-size:2rem;font-weight:800;margin:4px 0;color:#ffd60a;">🪙 <span class="coin-val">0</span> Coins</div>
@@ -354,7 +379,7 @@
   <!-- PROFILE -->
   <div id="tab-profile" class="screen">
     <div class="app-header">
-      <div class="brand" data-i18n="profile">Profile</div>
+      <div class="brand">Profile</div>
       <button class="btn-exit" style="background:rgba(255,255,255,0.16);" onclick="logout()">Logout</button>
     </div>
     <div class="profile-hero">
@@ -374,15 +399,15 @@
     </div>
   </div>
 
-  <!-- FULL SCREEN LIVE ROOM -->
+  <!-- FULL SCREEN MULTI-GUEST LIVE ROOM (1–6 SEATS) -->
   <div id="room" ondblclick="sendHeart()">
-    <div id="video-grid" class="count-1"></div>
+    <div id="video-grid"></div>
     <div class="top-bar">
       <div class="host-pill">
         <div class="avatar-sm" id="host-avatar">M</div>
         <div>
           <div style="font-size:0.82rem;font-weight:700;" id="room-title">mchat-room-1 <span class="live-badge">LIVE</span></div>
-          <div style="font-size:0.68rem;color:#ddd;" id="viewer-count">👁 1 online</div>
+          <div style="font-size:0.68rem;color:#ddd;" id="viewer-count">👁 1/6 guests</div>
         </div>
       </div>
       <button class="btn-exit" onclick="leaveRoom()">Exit</button>
@@ -424,11 +449,10 @@
     </div>
   </div>
 
-  <!-- ONLINE DJ & YOUTUBE MODAL -->
+  <!-- DJ & YOUTUBE MODAL -->
   <div class="modal-backdrop" id="dj-modal" onclick="if(event.target===this) closeModal('dj-modal')">
     <div class="modal-sheet">
       <div class="modal-header"><span>🎧 Online DJ & YouTube</span><button class="btn-copy" onclick="closeModal('dj-modal')">X</button></div>
-      <p style="font-size:0.8rem;color:#a0a0b2;">Linkii YouTube galchiitii muuziqaa LIVE taphachiisi:</p>
       <input id="yt-url" class="field" type="text" placeholder="https://www.youtube.com/watch?v=..." />
       <button class="btn-primary" onclick="playYouTube()">▶ Play on DJ Deck</button>
       <div id="yt-player-wrap" style="margin-top:8px;"></div>
@@ -437,32 +461,22 @@
 
   <!-- BOTTOM NAV -->
   <div class="nav-bar">
-    <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span><span data-i18n="home">Home</span></button>
-    <button class="nav-item" id="nav-friends" onclick="switchTab('friends')"><span class="ico">👥</span><span data-i18n="friends">Friends</span></button>
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
+    <button class="nav-item" id="nav-friends" onclick="switchTab('friends')"><span class="ico">👥</span>Friends</button>
     <button class="nav-item" id="nav-create" onclick="switchTab('create')"><span class="go-live-nav">+</span></button>
-    <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="ico">🪙</span><span data-i18n="walletNav">Wallet</span></button>
-    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span><span data-i18n="profile">Profile</span></button>
+    <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="ico">🪙</span>Wallet</button>
+    <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profile</button>
   </div>
 
   <script>
     const LIVEKIT_URL = "wss://project-m-chat-qjnoubnd.livekit.cloud";
     const TOKEN_SERVER = "https://mchat-token-server.onrender.com/token";
 
-    const i18n = {
-      OM: { label: "🌐 OM", home: "Home", friends: "Hiriyyoota", walletNav: "Wallet", wallet: "Wallet & Koyinii", profile: "Profile", login: "Seeni (Login)", register: "Galmaa'i", subtitle: "Viidiyoo & Suuraa • LIVE • DJ • AI Effects", friendsEmpty: "Hiriyyoonni yeroo galmaa'an asitti mul'atu.", invite: "Hiriyyoota Waami ↗️", recVideo: "Video Waraabi / Fe'i", takePhoto: "Photo Kaasi / Fe'i", goLive: "🔴 LIVE Seeni" },
-      AM: { label: "🌐 አማ", home: "መነሻ", friends: "ጓደኞች", walletNav: "ቦርሳ", wallet: "ቦርሳ እና ኮይን", profile: "መገለጫ", login: "ግባ (Login)", register: "ተመዝገብ", subtitle: "ቪዲዮ እና ፎቶ • ላይቭ • ዲጄ • AI", friendsEmpty: "ጓደኞች ሲመዘገቡ እዚህ ይታያሉ።", invite: "ጓደኞችን ጋብዝ ↗️", recVideo: "ቪዲዮ ቅረጽ / ጫን", takePhoto: "ፎቶ አንሳ / ጫን", goLive: "🔴 ላይቭ ግባ" },
-      EN: { label: "🌐 EN", home: "Home", friends: "Friends", walletNav: "Wallet", wallet: "Wallet & Coins", profile: "Profile", login: "Login", register: "Register", subtitle: "Post Video & Photo • LIVE • DJ • AI Effects", friendsEmpty: "Friends will appear here when they join.", invite: "Invite Friends ↗️", recVideo: "Record / Upload Video", takePhoto: "Take / Upload Photo", goLive: "🔴 Go LIVE / Join Room" }
-    };
     const langOrder = ["OM", "AM", "EN"];
     let curLang = "OM";
-
     function cycleLang() {
       curLang = langOrder[(langOrder.indexOf(curLang) + 1) % langOrder.length];
-      document.getElementById("lang-label").textContent = i18n[curLang].label;
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.getAttribute("data-i18n");
-        if (i18n[curLang][k]) el.textContent = i18n[curLang][k];
-      });
+      document.getElementById("lang-label").textContent = "🌐 " + (curLang === "AM" ? "አማ" : curLang);
     }
 
     let authMode = "login";
@@ -479,8 +493,15 @@
       document.getElementById("tab-btn-login").classList.toggle("active", mode === "login");
       document.getElementById("tab-btn-reg").classList.toggle("active", mode === "register");
       document.getElementById("reg-name-wrap").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("auth-submit-btn").textContent = mode === "register" ? i18n[curLang].register : i18n[curLang].login;
+      document.getElementById("auth-submit-btn").textContent = mode === "register" ? "Create Account" : "Login";
       document.getElementById("auth-err").textContent = "";
+    }
+
+    function loginAsGuest() {
+      const rand = Math.floor(100 + Math.random() * 900);
+      currentUser = { name: "Guest_" + rand, email: "guest@mchat.live", isGuest: true };
+      localStorage.setItem("mchat_user", JSON.stringify(currentUser));
+      enterApp();
     }
 
     function handleAuth() {
@@ -496,7 +517,7 @@
         localStorage.setItem("mchat_users", JSON.stringify(users));
         currentUser = { name, email };
       } else {
-        if (!users[email] || users[email].pass !== pass) return (err.textContent = "Email ykn Password sirrii miti (dura Register tuqi).");
+        if (!users[email] || users[email].pass !== pass) return (err.textContent = "Email ykn Password sirrii miti.");
         currentUser = { name: users[email].name, email };
       }
       localStorage.setItem("mchat_user", JSON.stringify(currentUser));
@@ -522,14 +543,16 @@
     }
 
     function handleMediaPost(event, type) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const url = URL.createObjectURL(file);
       const caption = document.getElementById("post-caption").value.trim() || (type === "video" ? "New Video on M•Chat!" : "New Photo on M•Chat!");
       posts.unshift({ id: Date.now(), user: currentUser.name, type, url, caption, likes: 0, liked: false, comments: [] });
       document.getElementById("post-caption").value = "";
       document.getElementById("stat-posts").textContent = posts.length;
-      renderFeed(); switchTab("home");
+      event.target.value = "";
+      renderFeed();
+      switchTab("home");
     }
 
     function togglePostLike(id) {
@@ -593,8 +616,8 @@
           <div class="home-empty">
             <div style="font-size:3rem;margin-bottom:12px;">🎬</div>
             <h2>M•Chat LIVE</h2>
-            <p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">Mallattoo <b>+</b> gidduu tuqiitii <b>Video</b>, <b>Photo</b>, <b>DJ/YouTube</b>, ykn <b>LIVE</b> bani!</p>
-            <button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Post / Go LIVE</button>
+            <p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">Mallattoo <b>+</b> gidduu tuqiitii <b>Gallery irraa Video/Photo</b> upload godhi ykn <b>LIVE (1–6 Guests)</b> seeni!</p>
+            <button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button>
           </div>`;
         return;
       }
@@ -680,13 +703,14 @@
       }
     }
 
-    function updateCount() { if (room) document.getElementById("viewer-count").textContent = `👁 ${room.remoteParticipants.size + 1} online`; }
+    function updateCount() {
+      if (room) document.getElementById("viewer-count").textContent = `👁 ${room.remoteParticipants.size + 1}/6 guests`;
+    }
 
     function renderParticipants() {
       const grid = document.getElementById("video-grid");
       grid.innerHTML = "";
       const all = [room.localParticipant, ...Array.from(room.remoteParticipants.values())].slice(0, 6);
-      grid.className = all.length === 1 ? "count-1" : all.length === 2 ? "count-2" : "count-multi";
       all.forEach((p) => {
         const tile = document.createElement("div");
         tile.className = "video-tile";
@@ -696,7 +720,7 @@
           el.autoplay = true; el.playsInline = true; el.className = "filter-" + currentFilter;
           if (p === room.localParticipant) el.muted = true;
           tile.appendChild(el);
-        } else tile.innerHTML = `<div style="font-size:3rem;">👤</div>`;
+        } else tile.innerHTML = `<div style="font-size:2.5rem;">👤</div>`;
         const audioPub = Array.from(p.audioTrackPublications.values()).find(pub => pub.track);
         if (audioPub?.track && p !== room.localParticipant) tile.appendChild(audioPub.track.attach());
         const label = document.createElement("div");
@@ -705,6 +729,12 @@
         tile.appendChild(label);
         grid.appendChild(tile);
       });
+      for (let i = all.length; i < 6; i++) {
+        const empty = document.createElement("div");
+        empty.className = "video-tile empty-seat";
+        empty.innerHTML = `<div style="font-size:1.5rem;">+</div><div>Guest Seat ${i + 1}</div>`;
+        grid.appendChild(empty);
+      }
     }
 
     function addChat(name, text, isGift = false) {
@@ -734,3 +764,4 @@
   </script>
 </body>
 </html>
+
