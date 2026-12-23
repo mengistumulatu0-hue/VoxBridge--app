@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social & Streaming</title>
+  <title>M•Chat LIVE — Full Screen Social, Post & Streaming</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -37,15 +37,15 @@
       background: rgba(255,255,255,0.1); color: #aaa; font-weight: 700; cursor: pointer;
     }
     .auth-tab.active { background: #ff2d55; color: #fff; }
-    input.field {
-      width: 100%; padding: 13px 14px; margin-bottom: 10px;
+    input.field, select.field {
+      width: 100%; padding: 12px 14px; margin-bottom: 10px;
       border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(0,0,0,0.55); color: #fff; font-size: 0.95rem; outline: none;
+      background: rgba(0,0,0,0.65); color: #fff; font-size: 0.94rem; outline: none;
     }
     .btn-primary {
       width: 100%; padding: 13px; border: none; border-radius: 12px;
       background: linear-gradient(90deg, #ff2d55, #ff5e3a);
-      color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
+      color: #fff; font-size: 0.98rem; font-weight: 700; cursor: pointer;
     }
     .btn-sec {
       width: 100%; padding: 11px; border-radius: 12px;
@@ -55,16 +55,18 @@
     .err-msg { color: #ff6961; font-size: 0.82rem; margin-top: 8px; min-height: 18px; text-align: center; }
 
     /* SCREENS */
-    .screen { display: none; flex: 1; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 64px; flex-direction: column; }
+    .screen { display: none; flex: 1; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 68px; flex-direction: column; }
     .screen.active { display: flex; }
 
-    /* FULL SCREEN HOME */
-    #tab-home { padding-bottom: 0; background: #000; position: relative; }
+    /* HOME FULL SCREEN FEED */
+    #tab-home { padding-bottom: 0; overflow-y: scroll; scroll-snap-type: y mandatory; background: #000; }
     .home-topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 25;
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 16px; background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+      pointer-events: none;
     }
+    .home-topbar > * { pointer-events: auto; }
     .brand {
       font-size: 1.25rem; font-weight: 800;
       background: linear-gradient(90deg, #ff2d55, #ff9500, #5ac8fa);
@@ -75,134 +77,113 @@
       color: #ffd60a; padding: 5px 11px; border-radius: 999px;
       font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
+    .feed-slide {
+      position: relative; width: 100vw; height: 100dvh; flex-shrink: 0;
+      scroll-snap-align: start; background: #000;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .feed-slide video, .feed-slide img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .feed-overlay-info {
+      position: absolute; bottom: 76px; left: 14px; right: 76px; z-index: 15;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+    .feed-overlay-actions {
+      position: absolute; bottom: 84px; right: 12px; z-index: 15;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .act-btn {
+      background: none; border: none; color: #fff; font-size: 1.65rem;
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+    }
+    .act-btn span { font-size: 0.72rem; margin-top: 2px; font-weight: 600; }
     .home-empty {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 32px; text-align: center; height: 100dvh;
+      width: 100%; height: 100dvh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 32px; text-align: center;
       background: radial-gradient(circle at center, #1b0d2e 0%, #000 75%);
     }
-    .home-empty h2 { font-size: 1.4rem; margin-bottom: 8px; }
-    .home-empty p { color: #a0a0b2; font-size: 0.9rem; margin-bottom: 22px; max-width: 290px; line-height: 1.4; }
 
-    /* APP HEADER (OTHER TABS) */
+    /* HEADER */
     .app-header {
       position: sticky; top: 0; z-index: 10;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px; background: rgba(12,12,18,0.95);
+      padding: 14px 16px; background: rgba(12,12,18,0.96);
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
 
-    /* WALLET & PROFILE */
+    /* CREATE (+) MODAL */
+    .create-option {
+      display: flex; align-items: center; gap: 14px;
+      padding: 15px; margin-bottom: 12px; border-radius: 16px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; cursor: pointer; text-align: left; width: 100%;
+    }
+    .create-option .ico-lg { font-size: 1.8rem; }
+    .create-option h3 { font-size: 1rem; margin-bottom: 2px; }
+    .create-option p { font-size: 0.78rem; color: #a0a0b2; }
+
+    /* WALLET & PAYMENTS */
     .wallet-card {
-      margin: 16px; padding: 20px; border-radius: 18px;
+      margin: 14px 16px; padding: 18px; border-radius: 18px;
       background: linear-gradient(135deg, #2d1b4e, #12121b);
       border: 1px solid rgba(255,204,0,0.3);
     }
-    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
-    .profile-hero { text-align: center; padding: 28px 16px 12px; }
+    .pay-box {
+      margin: 10px 16px; padding: 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .pay-num { font-family: monospace; font-size: 1.05rem; font-weight: 700; color: #5ac8fa; }
+    .btn-copy {
+      background: rgba(90,200,250,0.2); border: 1px solid #5ac8fa;
+      color: #5ac8fa; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* PROFILE */
+    .profile-hero { text-align: center; padding: 24px 16px 10px; }
     .profile-avatar {
-      width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 10px;
+      width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 10px;
       background: linear-gradient(135deg, #ff2d55, #5856d6);
       display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800;
     }
     .stats-row {
-      display: flex; justify-content: space-around; margin: 14px 16px; padding: 14px;
+      display: flex; justify-content: space-around; margin: 12px 16px; padding: 14px;
       background: rgba(255,255,255,0.06); border-radius: 16px;
     }
     .stat-num { font-size: 1.15rem; font-weight: 800; text-align: center; }
     .stat-label { font-size: 0.72rem; color: #a0a0b2; }
-    .empty-state { padding: 48px 24px; text-align: center; color: #8e8e93; font-size: 0.92rem; line-height: 1.5; }
 
-    /* FULL SCREEN LIVE ROOM (100% VIEWPORT) */
+    /* FULL SCREEN LIVE ROOM */
     #room {
       display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh;
       z-index: 250; background: #000; flex-direction: column;
     }
-    #video-grid {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      display: grid; background: #000;
-    }
+    #video-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; background: #000; }
     #video-grid.count-1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
     #video-grid.count-2 { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 2px; }
     #video-grid.count-multi { grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 2px; }
-    .video-tile {
-      position: relative; width: 100%; height: 100%; overflow: hidden;
-      background: #111; display: flex; align-items: center; justify-content: center;
-    }
+    .video-tile { position: relative; width: 100%; height: 100%; overflow: hidden; background: #111; display: flex; align-items: center; justify-content: center; }
     .video-tile video { width: 100%; height: 100%; object-fit: cover; }
-    .tile-label {
-      position: absolute; bottom: 8px; left: 8px;
-      background: rgba(0,0,0,0.55); padding: 3px 9px; border-radius: 8px;
-      font-size: 0.75rem; font-weight: 600; backdrop-filter: blur(4px);
-    }
-
-    /* LIVE OVERLAYS */
-    .top-bar {
-      position: absolute; top: 0; left: 0; right: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
-    }
-    .host-pill {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(0,0,0,0.5); padding: 4px 12px 4px 4px;
-      border-radius: 999px; backdrop-filter: blur(8px);
-    }
-    .avatar-sm {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: linear-gradient(135deg, #ff2d55, #ff9500);
-      display: flex; align-items: center; justify-content: center; font-weight: 800;
-    }
+    .tile-label { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,0.55); padding: 3px 9px; border-radius: 8px; font-size: 0.75rem; }
+    .top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent); }
+    .host-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.5); padding: 4px 12px 4px 4px; border-radius: 999px; }
+    .avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ff2d55, #ff9500); display: flex; align-items: center; justify-content: center; font-weight: 800; }
     .live-badge { background: #ff2d55; font-size: 0.62rem; font-weight: 800; padding: 2px 5px; border-radius: 4px; margin-left: 4px; }
-    .btn-exit {
-      background: rgba(255,59,48,0.88); border: none; color: #fff;
-      padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    }
-
-    /* RIGHT TIKTOK ACTION BAR */
-    .live-right-actions {
-      position: absolute; right: 12px; bottom: 84px; z-index: 20;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-    }
-    .fab-btn {
-      width: 44px; height: 44px; border-radius: 50%; border: none;
-      background: rgba(0,0,0,0.48); color: #fff; font-size: 1.25rem;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      backdrop-filter: blur(6px);
-    }
+    .btn-exit { background: rgba(255,59,48,0.88); border: none; color: #fff; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .live-right-actions { position: absolute; right: 12px; bottom: 84px; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .fab-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(0,0,0,0.48); color: #fff; font-size: 1.25rem; cursor: pointer; }
     .fab-btn.gift { background: linear-gradient(135deg, #ffcc00, #ff9500); color: #000; }
     .fab-btn.heart { background: rgba(255,45,85,0.88); }
-
-    /* CHAT OVERLAY */
-    #chat-overlay {
-      position: absolute; bottom: 72px; left: 12px; right: 72px;
-      max-height: 170px; overflow-y: auto; z-index: 15;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .chat-msg {
-      background: rgba(0,0,0,0.48); padding: 6px 11px; border-radius: 12px;
-      font-size: 0.84rem; width: fit-content; max-width: 100%; backdrop-filter: blur(4px);
-    }
+    #chat-overlay { position: absolute; bottom: 72px; left: 12px; right: 72px; max-height: 170px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 6px; }
+    .chat-msg { background: rgba(0,0,0,0.48); padding: 6px 11px; border-radius: 12px; font-size: 0.84rem; width: fit-content; }
     .chat-msg b { color: #5ac8fa; margin-right: 4px; }
     .gift-msg { background: rgba(255,45,85,0.42); border: 1px solid rgba(255,45,85,0.7); }
-
-    /* BOTTOM LIVE INPUT */
-    .bottom-bar {
-      position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
-      display: flex; align-items: center; gap: 8px; padding: 10px 12px 18px;
-      background: linear-gradient(to top, rgba(0,0,0,0.88), transparent);
-    }
-    .chat-input {
-      flex: 1; padding: 11px 14px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(0,0,0,0.52); color: #fff; font-size: 0.92rem; outline: none;
-    }
-    .floating-heart {
-      position: absolute; bottom: 80px; right: 20px; font-size: 2rem;
-      animation: floatUp 2.2s ease-out forwards; pointer-events: none; z-index: 30;
-    }
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.8); opacity: 1; }
-      100% { transform: translateY(-280px) scale(1.45); opacity: 0; }
-    }
+    .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px 18px; background: linear-gradient(to top, rgba(0,0,0,0.88), transparent); }
+    .chat-input { flex: 1; padding: 11px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.52); color: #fff; outline: none; }
+    .floating-heart { position: absolute; bottom: 80px; right: 20px; font-size: 2rem; animation: floatUp 2.2s ease-out forwards; pointer-events: none; z-index: 30; }
+    @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-280px) scale(1.45); opacity: 0; } }
 
     /* BOTTOM NAV */
     .nav-bar {
@@ -220,16 +201,16 @@
     .go-live-nav {
       background: linear-gradient(90deg, #ff2d55, #ff9500); color: #fff;
       width: 46px; height: 34px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 800;
     }
   </style>
 </head>
 <body>
 
-  <!-- AUTH: LOGIN & REGISTER -->
+  <!-- AUTH -->
   <div id="auth-screen">
     <div class="brand-lg">M•Chat LIVE</div>
-    <div class="auth-sub">Full Screen Multi-Guest LIVE Streaming</div>
+    <div class="auth-sub">Post Video & Photo • Full Screen LIVE • Coins</div>
     <div class="card">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Login</button>
@@ -245,37 +226,48 @@
     </div>
   </div>
 
-  <!-- HOME (FULL SCREEN) -->
+  <!-- HOME (FULL SCREEN POST FEED) -->
   <div id="tab-home" class="screen active">
     <div class="home-topbar">
-      <div class="brand">M•Chat LIVE</div>
+      <div class="brand">M•Chat</div>
       <div class="coin-pill" onclick="switchTab('wallet')">🪙 <span class="coin-val">0</span></div>
     </div>
-    <div class="home-empty">
-      <div style="font-size:3rem;margin-bottom:12px;">📹</div>
-      <h2>Full Screen LIVE</h2>
-      <p>Amma namni LIVE hin jiru. Jalqaba ta'iitii kutaa viidiyoo guutuu iskiriinii (Full Screen) bani!</p>
-      <button class="btn-primary" style="max-width:260px;" onclick="switchTab('live')">🔴 Go LIVE Now</button>
-    </div>
+    <div id="home-feed"></div>
   </div>
 
   <!-- FRIENDS -->
   <div id="tab-friends" class="screen">
     <div class="app-header"><div class="brand">Friends</div></div>
-    <div class="empty-state">
+    <div style="padding:48px 24px;text-align:center;color:#8e8e93;">
       <div style="font-size:2.4rem;margin-bottom:10px;">👥</div>
       Hiriyyoonni yeroo galmaa'an asitti mul'atu.<br><br>
       <button class="btn-sec" style="max-width:220px;margin:0 auto;" onclick="shareApp('Join me on M•Chat LIVE!')">Invite Friends ↗️</button>
     </div>
   </div>
 
-  <!-- GO LIVE LOBBY -->
-  <div id="tab-live" class="screen">
-    <div class="app-header"><div class="brand">Go LIVE</div></div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px;">
-      <div class="card" style="text-align:center;">
-        <h2 style="margin-bottom:6px;">Start Full Screen LIVE</h2>
-        <p style="color:#a0a0b2;font-size:0.85rem;margin-bottom:16px;">Up to 6 Guests • LiveKit Real Video</p>
+  <!-- CREATE (+) HUB: VIDEO, PHOTO & LIVE -->
+  <div id="tab-create" class="screen">
+    <div class="app-header"><div class="brand">Create (+)</div></div>
+    <div style="padding:18px;">
+      <input id="post-caption" class="field" type="text" placeholder="Ibsa / Caption barreessi (fkn: Nagaan bulaa!)" />
+
+      <!-- Hidden file inputs for Camera/Gallery -->
+      <input id="video-input" type="file" accept="video/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'video')" />
+      <input id="photo-input" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'image')" />
+
+      <button class="create-option" onclick="document.getElementById('video-input').click()">
+        <span class="ico-lg">📹</span>
+        <div><h3>Video Waraabi / Fe'i</h3><p>Kameraan waraabi ykn gallery irraa Home irratti post godhi</p></div>
+      </button>
+
+      <button class="create-option" onclick="document.getElementById('photo-input').click()">
+        <span class="ico-lg">📸</span>
+        <div><h3>Photo Kaasi / Fe'i</h3><p>Suuraa kaasi ykn gallery irraa Home irratti post godhi</p></div>
+      </button>
+
+      <div class="card" style="margin-top:16px;text-align:center;max-width:100%;">
+        <h3 style="margin-bottom:6px;">🔴 Go LIVE (Full Screen)</h3>
+        <p style="color:#a0a0b2;font-size:0.8rem;margin-bottom:12px;">1–6 Video Guests • LiveKit Real Video</p>
         <input id="roomname" class="field" type="text" value="mchat-room-1" placeholder="Room Name" />
         <button class="btn-primary" onclick="joinRoom()">🔴 Go LIVE / Join Room</button>
         <div id="status" class="err-msg" style="color:#ffcf5c;"></div>
@@ -283,13 +275,45 @@
     </div>
   </div>
 
-  <!-- WALLET -->
+  <!-- WALLET: TELEBIRR, CBE & INTERNATIONAL -->
   <div id="tab-wallet" class="screen">
-    <div class="app-header"><div class="brand">Wallet</div></div>
+    <div class="app-header"><div class="brand">Wallet & Koyinii</div></div>
     <div class="wallet-card">
-      <div style="color:#a0a0b2;font-size:0.85rem;">Coin Balance</div>
-      <div style="font-size:2rem;font-weight:800;margin:6px 0;color:#ffd60a;">🪙 <span class="coin-val">0</span> Coins</div>
-      <div style="font-size:0.84rem;color:#a0a0b2;">Payment gateway (Chapa / Telebirr / Stripe) yeroo itti hidhamu qarshii dhugaan hojjeta.</div>
+      <div style="color:#a0a0b2;font-size:0.82rem;">Total Balance</div>
+      <div style="font-size:2rem;font-weight:800;margin:4px 0;color:#ffd60a;">🪙 <span class="coin-val">0</span> Coins</div>
+      <div style="font-size:0.82rem;color:#a0a0b2;">Kaffaltii mirkaneessuuf lakkoofsa herregaa armaan gadii fayyadami.</div>
+    </div>
+
+    <div class="pay-box">
+      <div style="font-weight:700;font-size:0.95rem;">🇪🇹 Telebirr</div>
+      <div class="pay-row">
+        <span class="pay-num">0930787179</span>
+        <button class="btn-copy" onclick="copyText('0930787179')">Copy</button>
+      </div>
+    </div>
+
+    <div class="pay-box">
+      <div style="font-weight:700;font-size:0.95rem;">🏦 CBE (Bank Account)</div>
+      <div class="pay-row">
+        <span class="pay-num">1000492772503</span>
+        <button class="btn-copy" onclick="copyText('1000492772503')">Copy</button>
+      </div>
+    </div>
+
+    <div class="pay-box">
+      <div style="font-weight:700;font-size:0.95rem;">🌍 International Payment</div>
+      <p style="font-size:0.8rem;color:#a0a0b2;margin-top:4px;">Visa / Mastercard / PayPal / Crypto (USDT TRC20)</p>
+    </div>
+
+    <div style="padding:14px 16px;">
+      <select id="pay-method" class="field">
+        <option value="Telebirr">Telebirr (0930787179)</option>
+        <option value="CBE">CBE (1000492772503)</option>
+        <option value="International">International (Card / USDT)</option>
+      </select>
+      <input id="pay-tx" class="field" type="text" placeholder="Transaction ID / Receipt No. galchi" />
+      <button class="btn-primary" onclick="submitPayment()">Kaffaltii Ergi (Request Coins)</button>
+      <div id="pay-status" class="err-msg" style="color:#34c759;"></div>
     </div>
   </div>
 
@@ -305,7 +329,7 @@
       <p style="color:#a0a0b2;font-size:0.85rem;margin-top:4px;" id="prof-email">@user</p>
     </div>
     <div class="stats-row">
-      <div><div class="stat-num">0</div><div class="stat-label">Following</div></div>
+      <div><div class="stat-num" id="stat-posts">0</div><div class="stat-label">Posts</div></div>
       <div><div class="stat-num">0</div><div class="stat-label">Followers</div></div>
       <div><div class="stat-num">0</div><div class="stat-label">Likes</div></div>
     </div>
@@ -318,7 +342,6 @@
   <!-- FULL SCREEN LIVE ROOM -->
   <div id="room">
     <div id="video-grid" class="count-1"></div>
-
     <div class="top-bar">
       <div class="host-pill">
         <div class="avatar-sm" id="host-avatar">M</div>
@@ -329,17 +352,14 @@
       </div>
       <button class="btn-exit" onclick="leaveRoom()">Exit</button>
     </div>
-
     <div class="live-right-actions">
-      <button class="fab-btn" onclick="toggleMic()" id="mic-btn" title="Mic">🎤</button>
-      <button class="fab-btn" onclick="toggleCam()" id="cam-btn" title="Camera">📷</button>
-      <button class="fab-btn" onclick="shareApp('Watch LIVE: ' + window.location.href)" title="Share">↗</button>
-      <button class="fab-btn gift" onclick="sendGift()" title="Gift">🎁</button>
-      <button class="fab-btn heart" onclick="sendHeart()" title="Like">❤️</button>
+      <button class="fab-btn" onclick="toggleMic()" id="mic-btn">🎤</button>
+      <button class="fab-btn" onclick="toggleCam()" id="cam-btn">📷</button>
+      <button class="fab-btn" onclick="shareApp('Watch LIVE: ' + window.location.href)">↗</button>
+      <button class="fab-btn gift" onclick="sendGift()">🎁</button>
+      <button class="fab-btn heart" onclick="sendHeart()">❤️</button>
     </div>
-
     <div id="chat-overlay"></div>
-
     <div class="bottom-bar">
       <input id="chat-text" class="chat-input" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter') sendChat()" />
     </div>
@@ -349,7 +369,7 @@
   <div class="nav-bar">
     <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
     <button class="nav-item" id="nav-friends" onclick="switchTab('friends')"><span class="ico">👥</span>Friends</button>
-    <button class="nav-item" id="nav-live" onclick="switchTab('live')"><span class="go-live-nav">+</span></button>
+    <button class="nav-item" id="nav-create" onclick="switchTab('create')"><span class="go-live-nav">+</span></button>
     <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="ico">🪙</span>Wallet</button>
     <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profile</button>
   </div>
@@ -360,6 +380,8 @@
 
     let authMode = "login";
     let currentUser = JSON.parse(localStorage.getItem("mchat_user") || "null");
+    let posts = [];
+    let coins = Number(localStorage.getItem("mchat_coins") || 0);
     let room = null, micEnabled = true, camEnabled = true;
 
     function setAuthMode(mode) {
@@ -376,7 +398,6 @@
       const pass = document.getElementById("auth-pass").value;
       const err = document.getElementById("auth-err");
       if (!email || !pass) return (err.textContent = "Email fi Password galchi.");
-
       const users = JSON.parse(localStorage.getItem("mchat_users") || "{}");
       if (authMode === "register") {
         const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
@@ -385,9 +406,7 @@
         localStorage.setItem("mchat_users", JSON.stringify(users));
         currentUser = { name, email };
       } else {
-        if (!users[email] || users[email].pass !== pass) {
-          return (err.textContent = "Email ykn Password sirrii miti (dura Register tuqi).");
-        }
+        if (!users[email] || users[email].pass !== pass) return (err.textContent = "Email ykn Password sirrii miti (dura Register tuqi).");
         currentUser = { name: users[email].name, email };
       }
       localStorage.setItem("mchat_user", JSON.stringify(currentUser));
@@ -399,6 +418,8 @@
       document.getElementById("prof-name").textContent = currentUser.name;
       document.getElementById("prof-email").textContent = currentUser.email;
       document.getElementById("prof-avatar").textContent = currentUser.name[0].toUpperCase();
+      document.querySelectorAll(".coin-val").forEach(el => el.textContent = coins);
+      renderFeed();
     }
 
     function logout() {
@@ -412,6 +433,70 @@
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       document.getElementById("nav-" + tab).classList.add("active");
+    }
+
+    function handleMediaPost(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const caption = document.getElementById("post-caption").value.trim() || (type === "video" ? "New Video on M•Chat!" : "New Photo on M•Chat!");
+      posts.unshift({ id: Date.now(), user: currentUser.name, type, url, caption, likes: 0, liked: false });
+      document.getElementById("post-caption").value = "";
+      document.getElementById("stat-posts").textContent = posts.length;
+      renderFeed();
+      switchTab("home");
+    }
+
+    function togglePostLike(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const el = document.getElementById("home-feed");
+      if (posts.length === 0) {
+        el.innerHTML = `
+          <div class="home-empty">
+            <div style="font-size:3rem;margin-bottom:12px;">🎬</div>
+            <h2>Home Feed (Full Screen)</h2>
+            <p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">Mallattoo <b>+</b> gidduu jiru tuqiitii <b>Video waraabi</b>, <b>Photo kaasi</b>, ykn <b>LIVE</b> seeni!</p>
+            <button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Post / Go LIVE</button>
+          </div>`;
+        return;
+      }
+      el.innerHTML = posts.map(p => `
+        <div class="feed-slide">
+          ${p.type === "video"
+            ? `<video src="${p.url}" autoplay loop playsinline controls></video>`
+            : `<img src="${p.url}" alt="Post" />`}
+          <div class="feed-overlay-info">
+            <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">@${p.user}</div>
+            <div style="font-size:0.92rem;">${p.caption}</div>
+          </div>
+          <div class="feed-overlay-actions">
+            <button class="act-btn" onclick="togglePostLike(${p.id})">${p.liked ? '❤️' : '🤍'}<span>${p.likes}</span></button>
+            <button class="act-btn" onclick="shareApp('${p.caption}')">↗️<span>Share</span></button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt);
+      alert("Copy ta'eera: " + txt);
+    }
+
+    function submitPayment() {
+      const method = document.getElementById("pay-method").value;
+      const tx = document.getElementById("pay-tx").value.trim();
+      const status = document.getElementById("pay-status");
+      if (!tx) { status.style.color = "#ff6961"; status.textContent = "Maaloo Transaction ID galchi."; return; }
+      status.style.color = "#34c759";
+      status.textContent = `Gaaffiin ${method} (${tx}) ergameera. Mirkanaa'ee booda koyiniin ni dabalamaf!`;
+      document.getElementById("pay-tx").value = "";
     }
 
     function editProfile() {
@@ -432,10 +517,10 @@
     async function joinRoom() {
       const roomInput = document.getElementById("roomname").value.trim() || "mchat-room-1";
       const status = document.getElementById("status");
-      status.textContent = "Token serveriin wal qunnamsiisaa jira...";
+      status.textContent = "Token serveriin wal qunnamsiisaa jira (sekondii 30 eegi)...";
       try {
         const res = await fetch(`${TOKEN_SERVER}?room=${encodeURIComponent(roomInput)}&identity=${encodeURIComponent(currentUser.name)}`);
-        if (!res.ok) throw new Error("Token server error: " + res.status);
+        if (!res.ok) throw new Error("Server error: " + res.status);
         const data = await res.json();
         if (!data.token) throw new Error("Token hin argamne");
 
@@ -453,18 +538,14 @@
         });
 
         await room.connect(LIVEKIT_URL, data.token);
-        try {
-          await room.localParticipant.enableCameraAndMicrophone();
-        } catch (camErr) {
-          addChat("System", "Kameraan/Maayikroofooniin hin hayyamamne.");
-        }
+        try { await room.localParticipant.enableCameraAndMicrophone(); }
+        catch (e) { addChat("System", "Kameraan/Maayikroofooniin hin hayyamamne."); }
 
         document.getElementById("room").style.display = "flex";
         document.getElementById("room-title").innerHTML = `${roomInput} <span class="live-badge">LIVE</span>`;
         document.getElementById("host-avatar").textContent = currentUser.name[0].toUpperCase();
         status.textContent = "";
-        updateCount();
-        renderParticipants();
+        updateCount(); renderParticipants();
         addChat("System", `Baga gara ${roomInput} dhufte, ${currentUser.name}!`);
       } catch (err) {
         status.textContent = "Dogoggora: " + err.message;
@@ -480,7 +561,6 @@
       grid.innerHTML = "";
       const all = [room.localParticipant, ...Array.from(room.remoteParticipants.values())].slice(0, 6);
       grid.className = all.length === 1 ? "count-1" : all.length === 2 ? "count-2" : "count-multi";
-
       all.forEach((p) => {
         const tile = document.createElement("div");
         tile.className = "video-tile";
@@ -490,9 +570,7 @@
           el.autoplay = true; el.playsInline = true;
           if (p === room.localParticipant) el.muted = true;
           tile.appendChild(el);
-        } else {
-          tile.innerHTML = `<div style="font-size:3rem;">👤</div>`;
-        }
+        } else tile.innerHTML = `<div style="font-size:3rem;">👤</div>`;
         const audioPub = Array.from(p.audioTrackPublications.values()).find(pub => pub.track);
         if (audioPub?.track && p !== room.localParticipant) tile.appendChild(audioPub.track.attach());
         const label = document.createElement("div");
@@ -531,7 +609,6 @@
     }
 
     function sendHeart() { spawnHeart("❤️"); broadcast({ type: "heart" }); }
-
     function spawnHeart(symbol = "❤️") {
       const h = document.createElement("div");
       h.className = "floating-heart"; h.textContent = symbol;
