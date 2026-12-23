@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social, Chat Translate & Streaming</title>
+  <title>M•Chat LIVE — Full Screen Social, Chat & Streaming</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -142,7 +142,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-sheet { width: 100%; max-width: 480px; max-height: 82dvh; background: #14141c; border-radius: 20px 20px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-    .comment-item { padding: 8px 10px; background: rgba(255,255,255,0.06); border-radius: 10px; font-size: 0.86rem; }
+    .comment-item { padding: 8px 10px; background: rgba(255,255,255,0.06); border-radius: 10px; font-size: 0.86rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     /* LIVE ROOM */
     #room { display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 250; background: #000; flex-direction: column; }
@@ -168,7 +168,7 @@
     .chat-msg { background: rgba(0,0,0,0.58); padding: 5px 10px; border-radius: 10px; font-size: 0.82rem; width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .chat-msg b { color: #5ac8fa; }
     .gift-msg { background: rgba(255,45,85,0.45); border: 1px solid rgba(255,45,85,0.7); }
-    .tr-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; border-radius: 6px; padding: 1px 5px; font-size: 0.7rem; cursor: pointer; }
+    .tr-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; cursor: pointer; }
     .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px 16px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); }
     .chat-input { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.58); color: #fff; outline: none; }
     .floating-heart { position: absolute; bottom: 80px; right: 20px; font-size: 2rem; animation: floatUp 2.2s ease-out forwards; pointer-events: none; z-index: 30; }
@@ -213,7 +213,7 @@
         <button class="feed-tab active" id="ftab-foryou" onclick="setFeedMode('foryou')">For You</button>
       </div>
       <div class="top-right-group">
-        <button class="lang-btn" onclick="cycleLang()" id="lang-label">🌐 OM</button>
+        <button class="lang-btn" onclick="cycleLang()" id="lang-label">🌐 EN</button>
         <div class="coin-pill" onclick="switchTab('wallet')">🪙 <span class="coin-val">0</span></div>
       </div>
     </div>
@@ -224,7 +224,7 @@
   <div id="tab-friends" class="screen">
     <div class="app-header"><div class="brand">Friends</div></div>
     <div style="padding:12px 16px;display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,0.08);">
-      <input id="add-friend-name" class="field" style="margin:0;flex:1;" type="text" placeholder="Maqaa hiriyaa galchi..." />
+      <input id="add-friend-name" class="field" style="margin:0;flex:1;" type="text" placeholder="Enter friend name..." />
       <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="addFriend()">+ Add</button>
     </div>
     <div id="friends-list"></div>
@@ -234,7 +234,7 @@
   <div id="tab-create" class="screen">
     <div class="app-header"><div class="brand">Create (+)</div></div>
     <div style="padding:16px;">
-      <input id="post-caption" class="field" type="text" placeholder="Ibsa / Caption barreessi..." />
+      <input id="post-caption" class="field" type="text" placeholder="Write a caption..." />
       <input id="video-gallery" type="file" accept="video/*" style="display:none;" onchange="handleMediaPost(event, 'video')" />
       <input id="photo-gallery" type="file" accept="image/*" style="display:none;" onchange="handleMediaPost(event, 'image')" />
       <input id="video-cam" type="file" accept="video/*" capture="environment" style="display:none;" onchange="handleMediaPost(event, 'video')" />
@@ -243,17 +243,17 @@
       <div class="upload-grid">
         <button class="create-btn" onclick="document.getElementById('video-gallery').click()"><span class="ico-lg">🎞️</span><span>Upload Video</span></button>
         <button class="create-btn" onclick="document.getElementById('photo-gallery').click()"><span class="ico-lg">🖼️</span><span>Upload Photo</span></button>
-        <button class="create-btn" onclick="document.getElementById('video-cam').click()"><span class="ico-lg">📹</span><span>Video Waraabi</span></button>
-        <button class="create-btn" onclick="document.getElementById('photo-cam').click()"><span class="ico-lg">📸</span><span>Photo Kaasi</span></button>
+        <button class="create-btn" onclick="document.getElementById('video-cam').click()"><span class="ico-lg">📹</span><span>Record Video</span></button>
+        <button class="create-btn" onclick="document.getElementById('photo-cam').click()"><span class="ico-lg">📸</span><span>Take Photo</span></button>
       </div>
       <button class="create-option" onclick="openDJModal()">
         <span class="ico-lg">🎧</span>
-        <div><h3>Online DJ & YouTube</h3><p>Linkii YouTube / muuziqaa galchii taphachiisi</p></div>
+        <div><h3>Online DJ & YouTube</h3><p>Paste a YouTube link to play music</p></div>
       </button>
       <div class="card" style="margin-top:12px;text-align:center;max-width:100%;">
         <h3 style="margin-bottom:6px;">🔴 Go LIVE (1–6 Guests)</h3>
         <input id="roomname" class="field" type="text" value="mchat-room-1" placeholder="Room Name" />
-        <button class="btn-primary" onclick="joinRoom()">🔴 LIVE Seeni / Join Room</button>
+        <button class="btn-primary" onclick="joinRoom()">🔴 Go LIVE / Join Room</button>
         <div id="status" class="err-msg" style="color:#ffcf5c;"></div>
       </div>
     </div>
@@ -261,7 +261,7 @@
 
   <!-- WALLET -->
   <div id="tab-wallet" class="screen">
-    <div class="app-header"><div class="brand">Wallet & Koyinii</div></div>
+    <div class="app-header"><div class="brand">Wallet & Coins</div></div>
     <div class="wallet-card">
       <div style="color:#a0a0b2;font-size:0.82rem;">Total Balance</div>
       <div style="font-size:2rem;font-weight:800;margin:4px 0;color:#ffd60a;">🪙 <span class="coin-val">0</span> Coins</div>
@@ -275,13 +275,13 @@
         <option value="CBE">CBE (1000492772503)</option>
         <option value="International">International</option>
       </select>
-      <input id="pay-tx" class="field" type="text" placeholder="Transaction ID galchi" />
-      <button class="btn-primary" onclick="submitPayment()">Kaffaltii Ergi</button>
+      <input id="pay-tx" class="field" type="text" placeholder="Enter Transaction ID" />
+      <button class="btn-primary" onclick="submitPayment()">Submit Payment</button>
       <div id="pay-status" class="err-msg" style="color:#34c759;"></div>
     </div>
   </div>
 
-  <!-- PROFILE (Posts -> Follow) -->
+  <!-- PROFILE -->
   <div id="tab-profile" class="screen">
     <div class="app-header">
       <div class="brand">Profile</div>
@@ -309,15 +309,27 @@
     <div class="mini-grid" id="profile-grid"></div>
   </div>
 
+  <!-- DIRECT CHAT MODAL -->
+  <div class="modal-backdrop" id="dm-modal" onclick="if(event.target===this) closeModal('dm-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header"><span id="dm-title">💬 Chat</span><button class="btn-copy" onclick="closeModal('dm-modal')">X</button></div>
+      <div id="dm-list" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="dm-input" class="field" style="margin:0;flex:1;" type="text" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendDM()" />
+        <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="sendDM()">Send</button>
+      </div>
+    </div>
+  </div>
+
   <!-- FRIEND PROFILE MODAL -->
   <div class="modal-backdrop" id="friend-prof-modal" onclick="if(event.target===this) closeModal('friend-prof-modal')">
     <div class="modal-sheet">
-      <div class="modal-header"><span>👤 Profile Hiriyaa</span><button class="btn-copy" onclick="closeModal('friend-prof-modal')">X</button></div>
+      <div class="modal-header"><span>👤 Friend Profile</span><button class="btn-copy" onclick="closeModal('friend-prof-modal')">X</button></div>
       <div id="friend-prof-body"></div>
     </div>
   </div>
 
-  <!-- LIVE ROOM WITH CHAT TRANSLATE -->
+  <!-- LIVE ROOM -->
   <div id="room" ondblclick="liveTapTap(event)">
     <div id="video-grid"></div>
     <div class="top-bar">
@@ -329,7 +341,7 @@
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="lang-btn" onclick="cycleLang()" id="live-lang-label">🌐 OM</button>
+        <button class="lang-btn" onclick="cycleLang()" id="live-lang-label">🌐 EN</button>
         <button class="fab-btn" style="width:36px;height:36px;font-size:1rem;" onclick="shareApp('Watch LIVE: ' + window.location.href)">↗</button>
         <button class="btn-exit" onclick="leaveRoom()">Exit</button>
       </div>
@@ -368,7 +380,7 @@
       <div class="modal-header"><span>💬 Comments</span><button class="btn-copy" onclick="closeModal('comment-modal')">X</button></div>
       <div id="comment-list" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
       <div style="display:flex;gap:8px;">
-        <input id="comment-input" class="field" style="margin:0;flex:1;" type="text" placeholder="Yaada kee barreessi..." />
+        <input id="comment-input" class="field" style="margin:0;flex:1;" type="text" placeholder="Write a comment..." />
         <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="submitComment()">Send</button>
       </div>
     </div>
@@ -397,16 +409,16 @@
     const LIVEKIT_URL = "wss://project-m-chat-qjnoubnd.livekit.cloud";
     const TOKEN_SERVER = "https://mchat-token-server.onrender.com/token";
 
-    const langOrder = ["OM", "AM", "EN"];
-    let curLang = "OM";
+    const langOrder = ["EN", "OM", "AM"];
+    let curLang = "EN";
     function cycleLang() {
       curLang = langOrder[(langOrder.indexOf(curLang) + 1) % langOrder.length];
       const lbl = "🌐 " + (curLang === "AM" ? "አማ" : curLang);
       document.getElementById("lang-label").textContent = lbl;
       document.getElementById("live-lang-label").textContent = lbl;
+      renderFeed();
     }
 
-    // Simple Chat Translator (Oromoo / Amharic / English)
     const chatDict = {
       hello: { OM: "Akkam / Nagaan", AM: "ሰላም", EN: "Hello" },
       hi: { OM: "Akkam", AM: "ሰላም", EN: "Hi" },
@@ -420,11 +432,8 @@
     };
     function translateMsg(text, btn) {
       const key = text.toLowerCase().trim().replace(/[^a-z]/g, "");
-      const target = curLang;
-      let tr = chatDict[key]?.[target];
-      if (!tr) {
-        tr = target === "OM" ? `[OM] ${text}` : target === "AM" ? `[አማ] ${text}` : `[EN] ${text}`;
-      }
+      let tr = chatDict[key]?.[curLang];
+      if (!tr) tr = `[${curLang}] ${text}`;
       const span = btn.previousElementSibling;
       if (span) span.textContent = tr;
     }
@@ -432,8 +441,10 @@
     let authMode = "login";
     let currentUser = JSON.parse(localStorage.getItem("mchat_user") || "null");
     let feedMode = "foryou", profTab = "posts";
+    let activeChatUser = "MChat_Official";
+    let dmMessages = JSON.parse(localStorage.getItem("mchat_dms") || "{}");
     let posts = [
-      { id: 101, user: "MChat_Official", type: "text", url: "", caption: "Baga gara M•Chat LIVE dhuftan! Mallattoo + tuqiitii Video/Photo fe'aa.", likes: 12, liked: false, fav: false, views: 45, comments: [] }
+      { id: 101, user: "MChat_Official", type: "text", url: "", caption: "Welcome to M•Chat LIVE! Tap the + button to upload Video/Photo.", likes: 12, liked: false, fav: false, views: 45, comments: [] }
     ];
     let friends = JSON.parse(localStorage.getItem("mchat_friends") || '["MChat_Official"]');
     let following = JSON.parse(localStorage.getItem("mchat_following") || "[]");
@@ -449,6 +460,7 @@
       localStorage.setItem("mchat_blocked", JSON.stringify(blocked));
       localStorage.setItem("mchat_payments", JSON.stringify(pendingPayments));
       localStorage.setItem("mchat_coins", String(coins));
+      localStorage.setItem("mchat_dms", JSON.stringify(dmMessages));
     }
 
     function setAuthMode(mode) {
@@ -467,15 +479,15 @@
       const email = document.getElementById("auth-email").value.trim().toLowerCase();
       const pass = document.getElementById("auth-pass").value;
       const err = document.getElementById("auth-err");
-      if (!email || !pass) return (err.textContent = "Email fi Password galchi.");
+      if (!email || !pass) return (err.textContent = "Enter email and password.");
       const users = JSON.parse(localStorage.getItem("mchat_users") || "{}");
       if (authMode === "register") {
         const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
-        if (users[email]) return (err.textContent = "Account kun duraan jira.");
+        if (users[email]) return (err.textContent = "Account already exists.");
         users[email] = { name, email, pass }; localStorage.setItem("mchat_users", JSON.stringify(users));
         currentUser = { name, email };
       } else {
-        if (!users[email] || users[email].pass !== pass) return (err.textContent = "Email ykn Password sirrii miti.");
+        if (!users[email] || users[email].pass !== pass) return (err.textContent = "Invalid email or password.");
         currentUser = { name: users[email].name, email };
       }
       localStorage.setItem("mchat_user", JSON.stringify(currentUser)); enterApp();
@@ -518,6 +530,25 @@
       renderProfileGrid();
     }
 
+    function openDM(name) {
+      activeChatUser = name || "MChat_Official";
+      document.getElementById("dm-title").textContent = "💬 Chat with @" + activeChatUser;
+      const list = dmMessages[activeChatUser] || [];
+      document.getElementById("dm-list").innerHTML = list.length
+        ? list.map(m => {
+            const safe = m.text.replace(/'/g, "\\'");
+            return `<div class="comment-item"><div><b>${m.user}:</b> <span>${m.text}</span></div><button class="tr-btn" onclick="translateMsg('${safe}', this)">🌐</button></div>`;
+          }).join("")
+        : `<div style="color:#888;font-size:0.85rem;">Start chatting with @${activeChatUser}!</div>`;
+      document.getElementById("dm-modal").classList.add("open");
+    }
+    function sendDM() {
+      const txt = document.getElementById("dm-input").value.trim(); if (!txt) return;
+      if (!dmMessages[activeChatUser]) dmMessages[activeChatUser] = [];
+      dmMessages[activeChatUser].push({ user: currentUser.name, text: txt });
+      saveState(); document.getElementById("dm-input").value = ""; openDM(activeChatUser);
+    }
+
     function addFriend() {
       const name = document.getElementById("add-friend-name").value.trim(); if (!name) return;
       if (!friends.includes(name)) friends.push(name);
@@ -544,19 +575,20 @@
           <h2>@${name}</h2>
           <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
             ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}');openFriendProfile('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
+            <button class="btn-sm btn-unfollow" onclick="openDM('${name}')">💬 Chat</button>
             <button class="btn-sm btn-block" onclick="toggleBlock('${name}');openFriendProfile('${name}')">${isB ? 'Unblock' : 'Block'}</button>
           </div>
         </div>
         <div style="font-weight:700;margin-top:8px;">Posts (${userPosts.length})</div>
         <div class="mini-grid">
-          ${userPosts.length ? userPosts.map(p => `<div class="mini-tile">${p.type==='video'?`<video src="${p.url}"></video>`:p.type==='image'?`<img src="${p.url}">`:`<div>${p.caption}</div>`}<div class="mini-views">👁 ${p.views}</div></div>`).join("") : '<div style="grid-column:1/4;color:#888;padding:16px;text-align:center;">Postiin hin jiru.</div>'}
+          ${userPosts.length ? userPosts.map(p => `<div class="mini-tile">${p.type==='video'?`<video src="${p.url}"></video>`:p.type==='image'?`<img src="${p.url}">`:`<div>${p.caption}</div>`}<div class="mini-views">👁 ${p.views}</div></div>`).join("") : '<div style="grid-column:1/4;color:#888;padding:16px;text-align:center;">No posts yet.</div>'}
         </div>`;
       document.getElementById("friend-prof-modal").classList.add("open");
     }
 
     function renderFriends() {
       const el = document.getElementById("friends-list");
-      if (!friends.length) { el.innerHTML = `<div style="padding:40px 24px;text-align:center;color:#8e8e93;">Maqaa hiriyaa galchiitii <b>+ Add</b> tuqi!</div>`; return; }
+      if (!friends.length) { el.innerHTML = `<div style="padding:40px 24px;text-align:center;color:#8e8e93;">Add a friend above!</div>`; return; }
       el.innerHTML = friends.map(name => {
         const isF = following.includes(name), isB = blocked.includes(name);
         return `
@@ -565,10 +597,11 @@
               <div class="avatar-md">${name[0].toUpperCase()}</div>
               <div>
                 <div style="font-weight:700;">${name}</div>
-                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : 'Tuqiitii Profile ilaali'}</div>
+                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : 'Tap to view profile'}</div>
               </div>
             </div>
             <div style="display:flex;gap:6px;">
+              <button class="btn-sm btn-unfollow" onclick="openDM('${name}')">💬</button>
               ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
               <button class="btn-sm btn-block" onclick="toggleBlock('${name}')">${isB ? 'Unblock' : 'Block'}</button>
             </div>
@@ -608,7 +641,10 @@
             const isF = following.includes(name), isB = blocked.includes(name);
             return `<div class="list-row" style="padding:12px 0;">
               <div class="list-left" onclick="openFriendProfile('${name}')"><div class="avatar-md">${name[0].toUpperCase()}</div><div><div style="font-weight:700;">@${name}</div><div style="font-size:0.74rem;color:#a0a0b2;">${isF?'Following':'Tap Follow'}</div></div></div>
-              ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
+              <div style="display:flex;gap:6px;">
+                <button class="btn-sm btn-unfollow" onclick="openDM('${name}')">💬 Chat</button>
+                ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
+              </div>
             </div>`;
           }).join("")}
         </div>`;
@@ -617,7 +653,7 @@
 
       const visible = posts.filter(p => !blocked.includes(p.user) && (feedMode === "foryou" || following.includes(p.user)));
       if (!visible.length) {
-        el.innerHTML = `<div class="home-empty"><div style="font-size:3rem;margin-bottom:12px;">🎬</div><h2>${feedMode==='following'?'Following Feed':'For You Feed'}</h2><p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">${feedMode==='following'?'Namoota ati Follow goote postii hin qaban.':'Mallattoo <b>+</b> tuqiitii Video/Photo upload godhi!'}</p><button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button></div>`;
+        el.innerHTML = `<div class="home-empty"><div style="font-size:3rem;margin-bottom:12px;">🎬</div><h2>${feedMode==='following'?'Following Feed':'For You Feed'}</h2><p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">${feedMode==='following'?'No posts from accounts you follow yet.':'Tap the + button to upload Video/Photo!'}</p><button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button></div>`;
         return;
       }
       el.innerHTML = visible.map(p => {
@@ -638,6 +674,7 @@
             <div class="feed-overlay-actions">
               <button class="act-btn" onclick="togglePostLike(${p.id})">${p.liked ? '❤️' : '🤍'}<span>${p.likes}</span></button>
               <button class="act-btn" onclick="openComments(${p.id})">💬<span>${p.comments.length}</span></button>
+              <button class="act-btn" onclick="openDM('${p.user}')">✉️<span>Chat</span></button>
               <button class="act-btn" onclick="togglePostFav(${p.id})">${p.fav ? '⭐' : '🔖'}<span>${p.fav ? 'Saved' : 'Fav'}</span></button>
               <button class="act-btn" onclick="shareApp('${p.caption}')">↗️<span>Share</span></button>
             </div>
@@ -650,7 +687,7 @@
       const list = profTab === "posts" ? posts.filter(p => p.user === currentUser?.name)
         : profTab === "fav" ? posts.filter(p => p.fav)
         : posts.filter(p => p.liked);
-      if (!list.length) { el.innerHTML = `<div style="grid-column:1/4;padding:32px;text-align:center;color:#888;">Homaan hin jiru.</div>`; return; }
+      if (!list.length) { el.innerHTML = `<div style="grid-column:1/4;padding:32px;text-align:center;color:#888;">Nothing here yet.</div>`; return; }
       el.innerHTML = list.map(p => `
         <div class="mini-tile">
           ${p.type === "video" ? `<video src="${p.url}"></video>` : p.type === "image" ? `<img src="${p.url}" />` : `<div>${p.caption.slice(0,30)}</div>`}
@@ -661,8 +698,8 @@
     function openComments(id) {
       activePostId = id; const p = posts.find(x => x.id === id); if (!p) return;
       document.getElementById("comment-list").innerHTML = p.comments.length
-        ? p.comments.map(c => `<div class="comment-item"><b>${c.user}:</b> ${c.text}</div>`).join("")
-        : `<div style="color:#888;font-size:0.85rem;">Comment jalqabaa barreessi!</div>`;
+        ? p.comments.map(c => `<div class="comment-item"><div><b>${c.user}:</b> <span>${c.text}</span></div></div>`).join("")
+        : `<div style="color:#888;font-size:0.85rem;">Be the first to comment!</div>`;
       document.getElementById("comment-modal").classList.add("open");
     }
     function submitComment() {
@@ -676,7 +713,7 @@
           <div><b>${posts.length}</b> Posts</div><div><b>${friends.length}</b> Friends</div><div><b>${blocked.length}</b> Blocked</div>
         </div>
         <div style="font-weight:700;">Pending Payments (${pendingPayments.length})</div>
-        ${pendingPayments.length ? pendingPayments.map((pay, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div><b>${pay.method}</b> • ${pay.tx}</div><button class="btn-sm btn-follow" onclick="approvePayment(${i})">Approve +500</button></div>`).join("") : '<div style="color:#888;">Gaaffiin kaffaltii hin jiru.</div>'}
+        ${pendingPayments.length ? pendingPayments.map((pay, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div><b>${pay.method}</b> • ${pay.tx}</div><button class="btn-sm btn-follow" onclick="approvePayment(${i})">Approve +500</button></div>`).join("") : '<div style="color:#888;">No pending payments.</div>'}
         <div style="font-weight:700;">Posts (${posts.length})</div>
         ${posts.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div>@${p.user}: ${p.caption.slice(0,20)}</div><button class="btn-sm btn-block" onclick="deletePost(${p.id})">Delete</button></div>`).join("")}`;
       document.getElementById("admin-modal").classList.add("open");
@@ -687,7 +724,7 @@
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function playYouTube() {
       const m = document.getElementById("yt-url").value.trim().match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
-      if (!m) return alert("Linkii YouTube sirrii galchi!");
+      if (!m) return alert("Enter a valid YouTube link!");
       document.getElementById("yt-player-wrap").innerHTML = `<iframe width="100%" height="200" src="https://www.youtube.com/embed/${m[1]}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen style="border-radius:12px;"></iframe>`;
     }
     function toggleFilters() { document.getElementById("filter-strip").classList.toggle("open"); }
@@ -695,15 +732,15 @@
       currentFilter = name; document.querySelectorAll(".flt-chip").forEach(c => c.classList.remove("active"));
       btn.classList.add("active"); document.querySelectorAll("#video-grid video").forEach(v => { v.className = "filter-" + name; });
     }
-    function copyText(txt) { navigator.clipboard?.writeText(txt); alert("Copy ta'eera: " + txt); }
+    function copyText(txt) { navigator.clipboard?.writeText(txt); alert("Copied: " + txt); }
     function submitPayment() {
       const method = document.getElementById("pay-method").value; const tx = document.getElementById("pay-tx").value.trim();
-      const s = document.getElementById("pay-status"); if (!tx) { s.style.color="#ff6961"; s.textContent="Transaction ID galchi."; return; }
+      const s = document.getElementById("pay-status"); if (!tx) { s.style.color="#ff6961"; s.textContent="Enter Transaction ID."; return; }
       pendingPayments.push({ method, tx, user: currentUser.name }); saveState();
-      s.style.color="#34c759"; s.textContent=`Gaaffiin ${method} (${tx}) Adminitti ergameera!`; document.getElementById("pay-tx").value="";
+      s.style.color="#34c759"; s.textContent=`Request ${method} (${tx}) sent to Admin!`; document.getElementById("pay-tx").value="";
     }
     function editProfile() {
-      const n = prompt("Maqaa haaraa:", currentUser.name);
+      const n = prompt("New name:", currentUser.name);
       if (n && n.trim()) { currentUser.name = n.trim(); localStorage.setItem("mchat_user", JSON.stringify(currentUser)); enterApp(); }
     }
     function shareApp(text) {
@@ -713,11 +750,11 @@
 
     async function joinRoom() {
       const roomInput = document.getElementById("roomname").value.trim() || "mchat-room-1";
-      const status = document.getElementById("status"); status.textContent = "Token serveriin wal qunnamsiisaa jira...";
+      const status = document.getElementById("status"); status.textContent = "Connecting to token server...";
       try {
         const res = await fetch(`${TOKEN_SERVER}?room=${encodeURIComponent(roomInput)}&identity=${encodeURIComponent(currentUser.name)}`);
         if (!res.ok) throw new Error("Server error: " + res.status);
-        const data = await res.json(); if (!data.token) throw new Error("Token hin argamne");
+        const data = await res.json(); if (!data.token) throw new Error("Token missing");
         room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
         room.on(LivekitClient.RoomEvent.TrackSubscribed, renderParticipants);
         room.on(LivekitClient.RoomEvent.TrackUnsubscribed, renderParticipants);
@@ -726,7 +763,7 @@
         room.on(LivekitClient.RoomEvent.DataReceived, (payload) => {
           const msg = JSON.parse(new TextDecoder().decode(payload));
           if (msg.type === "chat") addChat(msg.name, msg.text);
-          if (msg.type === "gift") addChat(msg.name, `🎁 ${msg.gift} erge!`, true);
+          if (msg.type === "gift") addChat(msg.name, `🎁 Sent ${msg.gift}!`, true);
           if (msg.type === "heart") { liveLikes++; document.getElementById("live-like-count").textContent = "❤️ " + liveLikes; spawnHeart("❤️"); }
         });
         await room.connect(LIVEKIT_URL, data.token);
@@ -736,8 +773,8 @@
         document.getElementById("room-title").innerHTML = `${roomInput} <span class="live-badge">LIVE</span>`;
         document.getElementById("host-avatar").textContent = currentUser.name[0].toUpperCase();
         status.textContent = ""; updateCount(); renderParticipants();
-        addChat("System", "Hello! Baga gara LIVE dhuftan!");
-      } catch (err) { status.textContent = "Dogoggora: " + err.message; }
+        addChat("System", "Hello! Welcome to LIVE!");
+      } catch (err) { status.textContent = "Error: " + err.message; }
     }
     function updateCount() { if (room) document.getElementById("viewer-count").textContent = `👁 ${room.remoteParticipants.size + 1}/6`; }
     function liveTapTap(e) { handleDoubleTap(e); sendHeart(); }
@@ -754,7 +791,7 @@
         const audioPub = Array.from(p.audioTrackPublications.values()).find(pub => pub.track);
         if (audioPub?.track && p !== room.localParticipant) tile.appendChild(audioPub.track.attach());
         const label = document.createElement("div"); label.className = "tile-label";
-        label.textContent = p === room.localParticipant ? `${p.identity} (Ati)` : p.identity;
+        label.textContent = p === room.localParticipant ? `${p.identity} (You)` : p.identity;
         tile.appendChild(label); grid.appendChild(tile);
       });
       for (let i = all.length; i < 6; i++) {
@@ -774,7 +811,7 @@
       const input = document.getElementById("chat-text"); const text = input.value.trim(); if (!text) return;
       addChat(currentUser.name, text); broadcast({ type: "chat", name: currentUser.name, text }); input.value = "";
     }
-    function sendGift() { addChat(currentUser.name, "🎁 Rose erge!", true); broadcast({ type: "gift", name: currentUser.name, gift: "Rose" }); spawnHeart("🎁"); }
+    function sendGift() { addChat(currentUser.name, "🎁 Sent Rose!", true); broadcast({ type: "gift", name: currentUser.name, gift: "Rose" }); spawnHeart("🎁"); }
     function sendHeart() { liveLikes++; document.getElementById("live-like-count").textContent = "❤️ " + liveLikes; spawnHeart("❤️"); broadcast({ type: "heart" }); }
     function spawnHeart(symbol = "❤️") {
       const h = document.createElement("div"); h.className = "floating-heart"; h.textContent = symbol;
