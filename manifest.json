@@ -1,8 +1,2 @@
-{
-  "name": "M•Chat",
-  "short_name": "M•Chat",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#fe2c55"
-}
+self.addEventListener("fetch", e => {});
+
