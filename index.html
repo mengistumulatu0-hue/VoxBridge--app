@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social, Admin, DJ & Multi-Guest</title>
+  <title>M•Chat LIVE — Full Screen Social, Profile, Favourite & Streaming</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -21,7 +21,7 @@
     .filter-funny { filter: hue-rotate(150deg) saturate(2.5) contrast(1.35); }
     .filter-ai { filter: invert(0.12) contrast(1.4) saturate(2.0) hue-rotate(280deg); }
 
-    /* AUTH SCREEN */
+    /* AUTH */
     #auth-screen {
       position: fixed; inset: 0; z-index: 300;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -60,12 +60,9 @@
       border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08);
       color: #fff; font-weight: 700; cursor: pointer;
     }
-    .btn-sm {
-      padding: 6px 12px; border-radius: 999px; border: none;
-      font-size: 0.76rem; font-weight: 700; cursor: pointer;
-    }
+    .btn-sm { padding: 6px 12px; border-radius: 999px; border: none; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
     .btn-follow { background: #ff2d55; color: #fff; }
-    .btn-follow.following { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); }
+    .btn-unfollow { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); color: #fff; }
     .btn-block { background: rgba(255,59,48,0.2); border: 1px solid #ff3b30; color: #ff6961; }
     .err-msg { color: #ff6961; font-size: 0.82rem; margin-top: 8px; min-height: 18px; text-align: center; }
 
@@ -78,7 +75,7 @@
     .home-topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 25;
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 12px; background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      padding: 12px; background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
       pointer-events: none;
     }
     .home-topbar > * { pointer-events: auto; }
@@ -94,142 +91,65 @@
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .top-right-group { display: flex; align-items: center; gap: 6px; }
-    .lang-btn {
-      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25);
-      color: #fff; padding: 4px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
-    }
-    .coin-pill {
-      background: rgba(255,204,0,0.18); border: 1px solid rgba(255,204,0,0.5);
-      color: #ffd60a; padding: 4px 9px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
+    .lang-btn { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 4px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .coin-pill { background: rgba(255,204,0,0.18); border: 1px solid rgba(255,204,0,0.5); color: #ffd60a; padding: 4px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
     .feed-slide {
       position: relative; width: 100vw; height: 100dvh; flex-shrink: 0;
-      scroll-snap-align: start; background: #000;
+      scroll-snap-align: start; background: radial-gradient(circle at center, #1b0d2e 0%, #000 75%);
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .feed-slide video, .feed-slide img { width: 100%; height: 100%; object-fit: cover; }
-    .feed-overlay-info {
-      position: absolute; bottom: 76px; left: 14px; right: 76px; z-index: 15;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-    }
-    .feed-overlay-actions {
-      position: absolute; bottom: 84px; right: 12px; z-index: 15;
-      display: flex; flex-direction: column; align-items: center; gap: 14px;
-    }
-    .act-btn {
-      background: none; border: none; color: #fff; font-size: 1.65rem;
-      display: flex; flex-direction: column; align-items: center; cursor: pointer;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
-    }
-    .act-btn span { font-size: 0.72rem; margin-top: 2px; font-weight: 600; }
-    .home-empty {
-      width: 100%; height: 100dvh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 32px; text-align: center;
-      background: radial-gradient(circle at center, #1b0d2e 0%, #000 75%);
-    }
+    .feed-overlay-info { position: absolute; bottom: 76px; left: 14px; right: 78px; z-index: 15; text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
+    .feed-overlay-actions { position: absolute; bottom: 82px; right: 12px; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .act-btn { background: none; border: none; color: #fff; font-size: 1.55rem; display: flex; flex-direction: column; align-items: center; cursor: pointer; text-shadow: 0 2px 6px rgba(0,0,0,0.75); }
+    .act-btn span { font-size: 0.7rem; margin-top: 2px; font-weight: 600; }
+    .home-empty { width: 100%; height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; background: radial-gradient(circle at center, #1b0d2e 0%, #000 75%); }
 
-    /* HEADER & LIST ROWS */
-    .app-header {
-      position: sticky; top: 0; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px; background: rgba(12,12,18,0.96);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .list-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.07);
-    }
-    .list-left { display: flex; align-items: center; gap: 10px; }
-    .avatar-md {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, #ff2d55, #5856d6);
-      display: flex; align-items: center; justify-content: center; font-weight: 800;
-    }
+    /* HEADER & LIST */
+    .app-header { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: rgba(12,12,18,0.96); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .list-left { display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1; }
+    .avatar-md { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ff2d55, #5856d6); display: flex; align-items: center; justify-content: center; font-weight: 800; }
 
-    /* CREATE (+) */
+    /* PROFILE & SUB-TABS */
+    .profile-hero { text-align: center; padding: 20px 16px 8px; }
+    .profile-avatar { width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 10px; background: linear-gradient(135deg, #ff2d55, #5856d6); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; }
+    .stats-row { display: flex; justify-content: space-around; margin: 12px 16px; padding: 12px; background: rgba(255,255,255,0.06); border-radius: 16px; }
+    .stat-num { font-size: 1.1rem; font-weight: 800; text-align: center; }
+    .stat-label { font-size: 0.72rem; color: #a0a0b2; }
+    .sub-tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.1); margin-top: 14px; }
+    .sub-tab { flex: 1; padding: 10px; background: none; border: none; color: #8e8e93; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+    .sub-tab.active { color: #fff; border-bottom: 2px solid #ff2d55; }
+    .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; }
+    .mini-tile { position: relative; aspect-ratio: 3/4; background: #1a1a24; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; text-align: center; padding: 6px; }
+    .mini-tile video, .mini-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .mini-views { position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,0.65); padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; }
+
+    /* CREATE (+) & WALLET */
     .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .create-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      padding: 14px 10px; border-radius: 14px; text-align: center;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
-      color: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 700;
-    }
+    .create-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 10px; border-radius: 14px; text-align: center; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 700; }
     .create-btn .ico-lg { font-size: 1.7rem; }
-    .create-option {
-      display: flex; align-items: center; gap: 14px;
-      padding: 14px; margin-bottom: 10px; border-radius: 16px;
-      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
-      color: #fff; cursor: pointer; text-align: left; width: 100%;
-    }
-    .create-option .ico-lg { font-size: 1.7rem; }
-    .create-option h3 { font-size: 0.96rem; margin-bottom: 2px; }
-    .create-option p { font-size: 0.76rem; color: #a0a0b2; }
-
-    /* WALLET */
-    .wallet-card {
-      margin: 14px 16px; padding: 18px; border-radius: 18px;
-      background: linear-gradient(135deg, #2d1b4e, #12121b);
-      border: 1px solid rgba(255,204,0,0.3);
-    }
-    .pay-box {
-      margin: 10px 16px; padding: 14px; border-radius: 14px;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-    }
+    .create-option { display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 10px; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #fff; cursor: pointer; text-align: left; width: 100%; }
+    .wallet-card { margin: 14px 16px; padding: 18px; border-radius: 18px; background: linear-gradient(135deg, #2d1b4e, #12121b); border: 1px solid rgba(255,204,0,0.3); }
+    .pay-box { margin: 10px 16px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
     .pay-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
     .pay-num { font-family: monospace; font-size: 1.05rem; font-weight: 700; color: #5ac8fa; }
-    .btn-copy {
-      background: rgba(90,200,250,0.2); border: 1px solid #5ac8fa;
-      color: #5ac8fa; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
+    .btn-copy { background: rgba(90,200,250,0.2); border: 1px solid #5ac8fa; color: #5ac8fa; padding: 5px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-    /* PROFILE */
-    .profile-hero { text-align: center; padding: 24px 16px 10px; }
-    .profile-avatar {
-      width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 10px;
-      background: linear-gradient(135deg, #ff2d55, #5856d6);
-      display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800;
-    }
-    .stats-row {
-      display: flex; justify-content: space-around; margin: 12px 16px; padding: 14px;
-      background: rgba(255,255,255,0.06); border-radius: 16px;
-    }
-    .stat-num { font-size: 1.15rem; font-weight: 800; text-align: center; }
-    .stat-label { font-size: 0.72rem; color: #a0a0b2; }
-
-    /* MODAL */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 280;
-      background: rgba(0,0,0,0.75); align-items: flex-end; justify-content: center;
-    }
+    /* MODALS */
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 280; background: rgba(0,0,0,0.78); align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      width: 100%; max-width: 480px; max-height: 78dvh;
-      background: #14141c; border-radius: 20px 20px 0 0; padding: 16px;
-      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
-    }
+    .modal-sheet { width: 100%; max-width: 480px; max-height: 82dvh; background: #14141c; border-radius: 20px 20px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
     .comment-item { padding: 8px 10px; background: rgba(255,255,255,0.06); border-radius: 10px; font-size: 0.86rem; }
 
-    /* FULL SCREEN MULTI-GUEST LIVE ROOM */
-    #room {
-      display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh;
-      z-index: 250; background: #000; flex-direction: column;
-    }
-    #video-grid {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr);
-      gap: 3px; padding: 58px 3px 68px; background: #0b0b0f;
-    }
-    .video-tile {
-      position: relative; width: 100%; height: 100%; overflow: hidden;
-      background: #161620; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-    }
+    /* LIVE ROOM */
+    #room { display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 250; background: #000; flex-direction: column; }
+    #video-grid { position: absolute; inset: 0; width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 3px; padding: 58px 3px 68px; background: #0b0b0f; }
+    .video-tile { position: relative; width: 100%; height: 100%; overflow: hidden; background: #161620; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
     .video-tile video { width: 100%; height: 100%; object-fit: cover; transition: filter 0.25s; }
-    .empty-seat {
-      border: 1px dashed rgba(255,255,255,0.22); color: rgba(255,255,255,0.5);
-      flex-direction: column; gap: 4px; font-size: 0.8rem;
-    }
+    .empty-seat { border: 1px dashed rgba(255,255,255,0.22); color: rgba(255,255,255,0.5); flex-direction: column; gap: 4px; font-size: 0.8rem; }
     .tile-label { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; }
     .top-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: linear-gradient(to bottom, rgba(0,0,0,0.82), transparent); }
     .host-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.55); padding: 4px 12px 4px 4px; border-radius: 999px; }
@@ -240,15 +160,9 @@
     .fab-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 1.15rem; cursor: pointer; }
     .fab-btn.gift { background: linear-gradient(135deg, #ffcc00, #ff9500); color: #000; }
     .fab-btn.heart { background: rgba(255,45,85,0.88); }
-    #filter-strip {
-      display: none; position: absolute; bottom: 68px; left: 10px; right: 62px; z-index: 25;
-      gap: 6px; overflow-x: auto; padding: 6px; background: rgba(0,0,0,0.72); border-radius: 14px;
-    }
+    #filter-strip { display: none; position: absolute; bottom: 68px; left: 10px; right: 62px; z-index: 25; gap: 6px; overflow-x: auto; padding: 6px; background: rgba(0,0,0,0.72); border-radius: 14px; }
     #filter-strip.open { display: flex; }
-    .flt-chip {
-      white-space: nowrap; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.1); color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
+    .flt-chip { white-space: nowrap; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .flt-chip.active { background: #ff2d55; border-color: #ff2d55; }
     #chat-overlay { position: absolute; bottom: 72px; left: 10px; right: 68px; max-height: 150px; overflow-y: auto; z-index: 15; display: flex; flex-direction: column; gap: 5px; }
     .chat-msg { background: rgba(0,0,0,0.52); padding: 5px 10px; border-radius: 10px; font-size: 0.82rem; width: fit-content; }
@@ -262,31 +176,19 @@
     @keyframes popHeart { 0% { transform: translate(-50%,-50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%,-90%) scale(1.6); opacity: 0; } }
 
     /* BOTTOM NAV */
-    .nav-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 50;
-      background: rgba(10,10,14,0.96); border-top: 1px solid rgba(255,255,255,0.1);
-      display: flex; justify-content: space-around; align-items: center;
-    }
-    .nav-item {
-      background: none; border: none; color: #8e8e93;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.68rem; cursor: pointer; width: 20%;
-    }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 50; background: rgba(10,10,14,0.96); border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; }
+    .nav-item { background: none; border: none; color: #8e8e93; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; cursor: pointer; width: 20%; }
     .nav-item .ico { font-size: 1.25rem; }
     .nav-item.active { color: #fff; font-weight: 700; }
-    .go-live-nav {
-      background: linear-gradient(90deg, #ff2d55, #ff9500); color: #fff;
-      width: 46px; height: 34px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 800;
-    }
+    .go-live-nav { background: linear-gradient(90deg, #ff2d55, #ff9500); color: #fff; width: 46px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 800; }
   </style>
 </head>
 <body>
 
-  <!-- AUTH WITH GUEST -->
+  <!-- AUTH -->
   <div id="auth-screen">
     <div class="brand-lg">M•Chat LIVE</div>
-    <div class="auth-sub">For You • Following • LIVE Multi-Guest • Admin</div>
+    <div class="auth-sub">For You • Following • Profile • Favourites • LIVE</div>
     <div class="card">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Login</button>
@@ -296,7 +198,7 @@
       <input id="auth-email" class="field" type="email" placeholder="Email Address" />
       <input id="auth-pass" class="field" type="password" placeholder="Password" />
       <button class="btn-primary" id="auth-submit-btn" onclick="handleAuth()">Login</button>
-      <button class="btn-sec" style="margin-top:10px;" onclick="loginAsGuest()">👤 Continue as Guest (Keessummaa)</button>
+      <button class="btn-sec" style="margin-top:10px;" onclick="loginAsGuest()">👤 Continue as Guest</button>
       <div class="err-msg" id="auth-err"></div>
     </div>
   </div>
@@ -316,7 +218,7 @@
     <div id="home-feed"></div>
   </div>
 
-  <!-- FRIENDS: ADD FRIEND, FOLLOW/FOLLOWING, BLOCK -->
+  <!-- FRIENDS -->
   <div id="tab-friends" class="screen">
     <div class="app-header"><div class="brand">Friends</div></div>
     <div style="padding:12px 16px;display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,0.08);">
@@ -326,7 +228,7 @@
     <div id="friends-list"></div>
   </div>
 
-  <!-- CREATE (+) HUB -->
+  <!-- CREATE (+) -->
   <div id="tab-create" class="screen">
     <div class="app-header"><div class="brand">Create (+)</div></div>
     <div style="padding:16px;">
@@ -342,15 +244,12 @@
         <button class="create-btn" onclick="document.getElementById('video-cam').click()"><span class="ico-lg">📹</span><span>Video Waraabi</span></button>
         <button class="create-btn" onclick="document.getElementById('photo-cam').click()"><span class="ico-lg">📸</span><span>Photo Kaasi</span></button>
       </div>
-
       <button class="create-option" onclick="openDJModal()">
         <span class="ico-lg">🎧</span>
         <div><h3>Online DJ & YouTube</h3><p>Linkii YouTube / muuziqaa galchii taphachiisi</p></div>
       </button>
-
       <div class="card" style="margin-top:12px;text-align:center;max-width:100%;">
         <h3 style="margin-bottom:6px;">🔴 Go LIVE (1–6 Guests)</h3>
-        <p style="color:#a0a0b2;font-size:0.8rem;margin-bottom:12px;">Share • Like • Tap-Tap • Views • AI Effects</p>
         <input id="roomname" class="field" type="text" value="mchat-room-1" placeholder="Room Name" />
         <button class="btn-primary" onclick="joinRoom()">🔴 LIVE Seeni / Join Room</button>
         <div id="status" class="err-msg" style="color:#ffcf5c;"></div>
@@ -367,20 +266,20 @@
     </div>
     <div class="pay-box"><div style="font-weight:700;">🇪🇹 Telebirr</div><div class="pay-row"><span class="pay-num">0930787179</span><button class="btn-copy" onclick="copyText('0930787179')">Copy</button></div></div>
     <div class="pay-box"><div style="font-weight:700;">🏦 CBE</div><div class="pay-row"><span class="pay-num">1000492772503</span><button class="btn-copy" onclick="copyText('1000492772503')">Copy</button></div></div>
-    <div class="pay-box"><div style="font-weight:700;">🌍 International</div><p style="font-size:0.8rem;color:#a0a0b2;margin-top:4px;">Visa / Mastercard / PayPal / USDT TRC20</p></div>
+    <div class="pay-box"><div style="font-weight:700;">🌍 International</div><p style="font-size:0.8rem;color:#a0a0b2;margin-top:4px;">Visa / Mastercard / PayPal / Crypto (USDT TRC20)</p></div>
     <div style="padding:14px 16px;">
       <select id="pay-method" class="field">
         <option value="Telebirr">Telebirr (0930787179)</option>
         <option value="CBE">CBE (1000492772503)</option>
-        <option value="International">International (Card / USDT)</option>
+        <option value="International">International</option>
       </select>
       <input id="pay-tx" class="field" type="text" placeholder="Transaction ID galchi" />
-      <button class="btn-primary" onclick="submitPayment()">Kaffaltii Ergi (Request Coins)</button>
+      <button class="btn-primary" onclick="submitPayment()">Kaffaltii Ergi</button>
       <div id="pay-status" class="err-msg" style="color:#34c759;"></div>
     </div>
   </div>
 
-  <!-- PROFILE & ADMIN CONTROL -->
+  <!-- PROFILE WITH POSTS / FAVOURITES / LIKED -->
   <div id="tab-profile" class="screen">
     <div class="app-header">
       <div class="brand">Profile</div>
@@ -396,15 +295,27 @@
       <div><div class="stat-num" id="stat-following">0</div><div class="stat-label">Following</div></div>
       <div><div class="stat-num" id="stat-likes">0</div><div class="stat-label">Likes</div></div>
     </div>
-    <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px;">
-      <button class="btn-primary" onclick="openAdminPanel()">🛡️ Admin Control Panel</button>
-      <button class="btn-sec" onclick="cycleLang()">🌐 Afaan Jijjiiri (OM / AM / EN)</button>
-      <button class="btn-sec" onclick="editProfile()">Edit Profile Name</button>
-      <button class="btn-sec" onclick="shareApp('Join me on M•Chat LIVE!')">Share Profile ↗️</button>
+    <div style="padding:0 16px;display:flex;gap:8px;">
+      <button class="btn-primary" style="flex:1;padding:10px;" onclick="openAdminPanel()">🛡️ Admin</button>
+      <button class="btn-sec" style="flex:1;padding:10px;" onclick="editProfile()">Edit Name</button>
+    </div>
+    <div class="sub-tabs">
+      <button class="sub-tab active" id="ptab-posts" onclick="setProfTab('posts')">🎬 Posts</button>
+      <button class="sub-tab" id="ptab-fav" onclick="setProfTab('fav')">🔖 Favs</button>
+      <button class="sub-tab" id="ptab-liked" onclick="setProfTab('liked')">❤️ Liked</button>
+    </div>
+    <div class="mini-grid" id="profile-grid"></div>
+  </div>
+
+  <!-- FRIEND PROFILE MODAL -->
+  <div class="modal-backdrop" id="friend-prof-modal" onclick="if(event.target===this) closeModal('friend-prof-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header"><span>👤 Profile Hiriyaa</span><button class="btn-copy" onclick="closeModal('friend-prof-modal')">X</button></div>
+      <div id="friend-prof-body"></div>
     </div>
   </div>
 
-  <!-- FULL SCREEN LIVE ROOM: SHARE, LIKE, TAP-TAP, VIEWS -->
+  <!-- LIVE ROOM -->
   <div id="room" ondblclick="liveTapTap(event)">
     <div id="video-grid"></div>
     <div class="top-bar">
@@ -412,26 +323,22 @@
         <div class="avatar-sm" id="host-avatar">M</div>
         <div>
           <div style="font-size:0.8rem;font-weight:700;" id="room-title">mchat-room-1 <span class="live-badge">LIVE</span></div>
-          <div style="font-size:0.68rem;color:#ddd;">
-            <span id="viewer-count">👁 1</span> • <span id="live-like-count">❤️ 0</span>
-          </div>
+          <div style="font-size:0.68rem;color:#ddd;"><span id="viewer-count">👁 1</span> • <span id="live-like-count">❤️ 0</span></div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="fab-btn" style="width:36px;height:36px;font-size:1rem;" onclick="shareApp('Watch LIVE: ' + window.location.href)" title="Share">↗</button>
+        <button class="fab-btn" style="width:36px;height:36px;font-size:1rem;" onclick="shareApp('Watch LIVE: ' + window.location.href)">↗</button>
         <button class="btn-exit" onclick="leaveRoom()">Exit</button>
       </div>
     </div>
-
     <div class="live-right-actions">
-      <button class="fab-btn" onclick="toggleFilters()" title="Filters">✨</button>
-      <button class="fab-btn" onclick="openDJModal()" title="DJ">🎧</button>
-      <button class="fab-btn" onclick="toggleMic()" id="mic-btn" title="Mic">🎤</button>
-      <button class="fab-btn" onclick="toggleCam()" id="cam-btn" title="Cam">📷</button>
-      <button class="fab-btn gift" onclick="sendGift()" title="Gift">🎁</button>
-      <button class="fab-btn heart" onclick="sendHeart()" title="Like">❤️</button>
+      <button class="fab-btn" onclick="toggleFilters()">✨</button>
+      <button class="fab-btn" onclick="openDJModal()">🎧</button>
+      <button class="fab-btn" onclick="toggleMic()" id="mic-btn">🎤</button>
+      <button class="fab-btn" onclick="toggleCam()" id="cam-btn">📷</button>
+      <button class="fab-btn gift" onclick="sendGift()">🎁</button>
+      <button class="fab-btn heart" onclick="sendHeart()">❤️</button>
     </div>
-
     <div id="filter-strip">
       <button class="flt-chip active" onclick="applyFilter('none', this)">Normal</button>
       <button class="flt-chip" onclick="applyFilter('beauty', this)">🎨 Beauty</button>
@@ -440,14 +347,11 @@
       <button class="flt-chip" onclick="applyFilter('funny', this)">😎 Funny</button>
       <button class="flt-chip" onclick="applyFilter('ai', this)">✨ AI Effects</button>
     </div>
-
     <div id="chat-overlay"></div>
-    <div class="bottom-bar">
-      <input id="chat-text" class="chat-input" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter') sendChat()" />
-    </div>
+    <div class="bottom-bar"><input id="chat-text" class="chat-input" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter') sendChat()" /></div>
   </div>
 
-  <!-- ADMIN CONTROL MODAL -->
+  <!-- ADMIN MODAL -->
   <div class="modal-backdrop" id="admin-modal" onclick="if(event.target===this) closeModal('admin-modal')">
     <div class="modal-sheet">
       <div class="modal-header"><span>🛡️ Admin Control Panel</span><button class="btn-copy" onclick="closeModal('admin-modal')">X</button></div>
@@ -467,7 +371,7 @@
     </div>
   </div>
 
-  <!-- DJ & YOUTUBE MODAL -->
+  <!-- DJ MODAL -->
   <div class="modal-backdrop" id="dj-modal" onclick="if(event.target===this) closeModal('dj-modal')">
     <div class="modal-sheet">
       <div class="modal-header"><span>🎧 Online DJ & YouTube</span><button class="btn-copy" onclick="closeModal('dj-modal')">X</button></div>
@@ -499,13 +403,15 @@
 
     let authMode = "login";
     let currentUser = JSON.parse(localStorage.getItem("mchat_user") || "null");
-    let feedMode = "foryou";
-    let posts = [];
-    let friends = JSON.parse(localStorage.getItem("mchat_friends") || "[]");
+    let feedMode = "foryou", profTab = "posts";
+    let posts = JSON.parse(localStorage.getItem("mchat_posts_v2") || "null") || [
+      { id: 101, user: "MChat_Official", type: "text", url: "", caption: "Baga gara M•Chat LIVE dhuftan! Mallattoo + tuqiitii Video/Photo fe'aa.", likes: 12, liked: false, fav: false, views: 45, comments: [] }
+    ];
+    let friends = JSON.parse(localStorage.getItem("mchat_friends") || '["MChat_Official"]');
     let following = JSON.parse(localStorage.getItem("mchat_following") || "[]");
     let blocked = JSON.parse(localStorage.getItem("mchat_blocked") || "[]");
     let pendingPayments = JSON.parse(localStorage.getItem("mchat_payments") || "[]");
-    let activePostId = null, totalLikes = 0, liveLikes = 0, currentFilter = "none";
+    let activePostId = null, liveLikes = 0, currentFilter = "none";
     let coins = Number(localStorage.getItem("mchat_coins") || 0);
     let room = null, micEnabled = true, camEnabled = true;
 
@@ -523,16 +429,12 @@
       document.getElementById("tab-btn-reg").classList.toggle("active", mode === "register");
       document.getElementById("reg-name-wrap").style.display = mode === "register" ? "block" : "none";
       document.getElementById("auth-submit-btn").textContent = mode === "register" ? "Create Account" : "Login";
-      document.getElementById("auth-err").textContent = "";
     }
-
     function loginAsGuest() {
       const rand = Math.floor(100 + Math.random() * 900);
       currentUser = { name: "Guest_" + rand, email: "guest@mchat.live", isGuest: true };
-      localStorage.setItem("mchat_user", JSON.stringify(currentUser));
-      enterApp();
+      localStorage.setItem("mchat_user", JSON.stringify(currentUser)); enterApp();
     }
-
     function handleAuth() {
       const email = document.getElementById("auth-email").value.trim().toLowerCase();
       const pass = document.getElementById("auth-pass").value;
@@ -542,17 +444,14 @@
       if (authMode === "register") {
         const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
         if (users[email]) return (err.textContent = "Account kun duraan jira.");
-        users[email] = { name, email, pass };
-        localStorage.setItem("mchat_users", JSON.stringify(users));
+        users[email] = { name, email, pass }; localStorage.setItem("mchat_users", JSON.stringify(users));
         currentUser = { name, email };
       } else {
         if (!users[email] || users[email].pass !== pass) return (err.textContent = "Email ykn Password sirrii miti.");
         currentUser = { name: users[email].name, email };
       }
-      localStorage.setItem("mchat_user", JSON.stringify(currentUser));
-      enterApp();
+      localStorage.setItem("mchat_user", JSON.stringify(currentUser)); enterApp();
     }
-
     function enterApp() {
       document.getElementById("auth-screen").style.display = "none";
       document.getElementById("prof-name").textContent = currentUser.name;
@@ -560,23 +459,23 @@
       document.getElementById("prof-avatar").textContent = currentUser.name[0].toUpperCase();
       updateUI();
     }
-
-    function updateUI() {
-      document.querySelectorAll(".coin-val").forEach(el => el.textContent = coins);
-      document.getElementById("stat-posts").textContent = posts.length;
-      document.getElementById("stat-following").textContent = following.length;
-      document.getElementById("stat-likes").textContent = Math.max(0, totalLikes);
-      renderFeed();
-      renderFriends();
-    }
-
     function logout() { localStorage.removeItem("mchat_user"); currentUser = null; document.getElementById("auth-screen").style.display = "flex"; }
-
     function switchTab(tab) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
       document.getElementById("nav-" + tab).classList.add("active");
+      if (tab === "profile") renderProfileGrid();
+    }
+
+    function updateUI() {
+      document.querySelectorAll(".coin-val").forEach(el => el.textContent = coins);
+      const myPosts = posts.filter(p => p.user === currentUser?.name);
+      const totalLikes = posts.filter(p => p.liked).length;
+      document.getElementById("stat-posts").textContent = myPosts.length;
+      document.getElementById("stat-following").textContent = following.length;
+      document.getElementById("stat-likes").textContent = totalLikes;
+      renderFeed(); renderFriends(); renderProfileGrid();
     }
 
     function setFeedMode(mode) {
@@ -584,6 +483,12 @@
       document.getElementById("ftab-foryou").classList.toggle("active", mode === "foryou");
       document.getElementById("ftab-following").classList.toggle("active", mode === "following");
       renderFeed();
+    }
+    function setProfTab(t) {
+      profTab = t;
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+      document.getElementById("ptab-" + t).classList.add("active");
+      renderProfileGrid();
     }
 
     function addFriend() {
@@ -593,39 +498,53 @@
       document.getElementById("add-friend-name").value = "";
       saveState(); renderFriends();
     }
-
     function toggleFollow(name) {
       if (following.includes(name)) following = following.filter(x => x !== name);
       else following.push(name);
       saveState(); updateUI();
     }
-
     function toggleBlock(name) {
       if (blocked.includes(name)) blocked = blocked.filter(x => x !== name);
       else { blocked.push(name); following = following.filter(x => x !== name); }
       saveState(); updateUI();
     }
 
+    function openFriendProfile(name) {
+      const isF = following.includes(name);
+      const isB = blocked.includes(name);
+      const userPosts = posts.filter(p => p.user === name);
+      document.getElementById("friend-prof-body").innerHTML = `
+        <div class="profile-hero" style="padding:10px 0;">
+          <div class="profile-avatar">${name[0].toUpperCase()}</div>
+          <h2>@${name}</h2>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+            ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}');openFriendProfile('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
+            <button class="btn-sm btn-block" onclick="toggleBlock('${name}');openFriendProfile('${name}')">${isB ? 'Unblock' : 'Block'}</button>
+          </div>
+        </div>
+        <div style="font-weight:700;margin-top:8px;">Posts (${userPosts.length})</div>
+        <div class="mini-grid">
+          ${userPosts.length ? userPosts.map(p => `<div class="mini-tile">${p.type==='video'?`<video src="${p.url}"></video>`:p.type==='image'?`<img src="${p.url}">`:`<div>${p.caption}</div>`}<div class="mini-views">👁 ${p.views}</div></div>`).join("") : '<div style="grid-column:1/4;color:#888;padding:16px;text-align:center;">Postiin hin jiru.</div>'}
+        </div>`;
+      document.getElementById("friend-prof-modal").classList.add("open");
+    }
+
     function renderFriends() {
       const el = document.getElementById("friends-list");
-      if (friends.length === 0) {
-        el.innerHTML = `<div style="padding:40px 24px;text-align:center;color:#8e8e93;">Maqaa hiriyaa gubbaatti galchiitii <b>+ Add</b> tuqi!</div>`;
-        return;
-      }
+      if (!friends.length) { el.innerHTML = `<div style="padding:40px 24px;text-align:center;color:#8e8e93;">Maqaa hiriyaa galchiitii <b>+ Add</b> tuqi!</div>`; return; }
       el.innerHTML = friends.map(name => {
-        const isF = following.includes(name);
-        const isB = blocked.includes(name);
+        const isF = following.includes(name); const isB = blocked.includes(name);
         return `
           <div class="list-row">
-            <div class="list-left">
+            <div class="list-left" onclick="openFriendProfile('${name}')">
               <div class="avatar-md">${name[0].toUpperCase()}</div>
               <div>
                 <div style="font-weight:700;">${name}</div>
-                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : (isF ? 'Following' : 'Friend')}</div>
+                <div style="font-size:0.74rem;color:#a0a0b2;">${isB ? 'Blocked 🚫' : (isF ? 'Following • Tuqiitii Profile ilaali' : 'Tuqiitii Profile ilaali')}</div>
               </div>
             </div>
             <div style="display:flex;gap:6px;">
-              ${!isB ? `<button class="btn-sm btn-follow ${isF ? 'following' : ''}" onclick="toggleFollow('${name}')">${isF ? 'Following' : 'Follow'}</button>` : ''}
+              ${!isB ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${name}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
               <button class="btn-sm btn-block" onclick="toggleBlock('${name}')">${isB ? 'Unblock' : 'Block'}</button>
             </div>
           </div>`;
@@ -633,27 +552,24 @@
     }
 
     function handleMediaPost(event, type) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
+      const file = event.target.files && event.target.files[0]; if (!file) return;
       const url = URL.createObjectURL(file);
-      const caption = document.getElementById("post-caption").value.trim() || (type === "video" ? "New Video on M•Chat!" : "New Photo on M•Chat!");
-      posts.unshift({ id: Date.now(), user: currentUser.name, type, url, caption, likes: 0, liked: false, views: 1, comments: [] });
-      document.getElementById("post-caption").value = "";
-      event.target.value = "";
+      const caption = document.getElementById("post-caption").value.trim() || (type === "video" ? "New Video!" : "New Photo!");
+      posts.unshift({ id: Date.now(), user: currentUser.name, type, url, caption, likes: 0, liked: false, fav: false, views: 1, comments: [] });
+      document.getElementById("post-caption").value = ""; event.target.value = "";
       updateUI(); switchTab("home");
     }
 
     function togglePostLike(id) {
-      const p = posts.find(x => x.id === id);
-      if (!p) return;
-      p.liked = !p.liked; p.likes += p.liked ? 1 : -1;
-      totalLikes += p.liked ? 1 : -1;
-      updateUI();
+      const p = posts.find(x => x.id === id); if (!p) return;
+      p.liked = !p.liked; p.likes += p.liked ? 1 : -1; updateUI();
     }
-
+    function togglePostFav(id) {
+      const p = posts.find(x => x.id === id); if (!p) return;
+      p.fav = !p.fav; updateUI();
+    }
     function handleDoubleTap(e) {
-      const h = document.createElement("div");
-      h.className = "tap-heart"; h.textContent = "❤️";
+      const h = document.createElement("div"); h.className = "tap-heart"; h.textContent = "❤️";
       h.style.left = e.clientX + "px"; h.style.top = e.clientY + "px";
       document.body.appendChild(h); setTimeout(() => h.remove(), 700);
     }
@@ -661,36 +577,46 @@
     function renderFeed() {
       const el = document.getElementById("home-feed");
       const visible = posts.filter(p => !blocked.includes(p.user) && (feedMode === "foryou" || following.includes(p.user)));
-      if (visible.length === 0) {
-        el.innerHTML = `
-          <div class="home-empty">
-            <div style="font-size:3rem;margin-bottom:12px;">🎬</div>
-            <h2>${feedMode === 'following' ? 'Following Feed' : 'For You Feed'}</h2>
-            <p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">${feedMode === 'following' ? 'Namoota ati Follow goote postii hin qaban.' : 'Mallattoo <b>+</b> gidduu tuqiitii <b>Video/Photo</b> upload godhi ykn <b>LIVE</b> seeni!'}</p>
-            <button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button>
-          </div>`;
+      if (!visible.length) {
+        el.innerHTML = `<div class="home-empty"><div style="font-size:3rem;margin-bottom:12px;">🎬</div><h2>${feedMode==='following'?'Following Feed':'For You Feed'}</h2><p style="color:#a0a0b2;font-size:0.9rem;margin:8px 0 20px;max-width:280px;">${feedMode==='following'?'Namoota ati Follow goote postii hin qaban.':'Mallattoo <b>+</b> tuqiitii Video/Photo upload godhi!'}</p><button class="btn-primary" style="max-width:240px;" onclick="switchTab('create')">+ Upload / Go LIVE</button></div>`;
         return;
       }
       el.innerHTML = visible.map(p => {
         const isF = following.includes(p.user);
         return `
           <div class="feed-slide">
-            ${p.type === "video" ? `<video src="${p.url}" autoplay loop playsinline controls></video>` : `<img src="${p.url}" alt="Post" />`}
+            ${p.type === "video" ? `<video src="${p.url}" autoplay loop playsinline controls></video>`
+              : p.type === "image" ? `<img src="${p.url}" alt="Post" />`
+              : `<div style="padding:32px;text-align:center;font-size:1.35rem;font-weight:700;line-height:1.5;">${p.caption}</div>`}
             <div class="feed-overlay-info">
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                <span style="font-weight:800;font-size:1rem;">@${p.user}</span>
-                <button class="btn-sm btn-follow ${isF ? 'following' : ''}" onclick="toggleFollow('${p.user}')">${isF ? 'Following' : 'Follow'}</button>
+                <span style="font-weight:800;font-size:1rem;cursor:pointer;" onclick="openFriendProfile('${p.user}')">@${p.user}</span>
+                ${p.user !== currentUser?.name ? `<button class="btn-sm ${isF ? 'btn-unfollow' : 'btn-follow'}" onclick="toggleFollow('${p.user}')">${isF ? 'Unfollow' : 'Follow'}</button>` : ''}
               </div>
-              <div style="font-size:0.92rem;">${p.caption}</div>
+              ${p.type !== "text" ? `<div style="font-size:0.92rem;">${p.caption}</div>` : ''}
               <div style="font-size:0.74rem;color:#ddd;margin-top:4px;">👁 ${p.views} views</div>
             </div>
             <div class="feed-overlay-actions">
               <button class="act-btn" onclick="togglePostLike(${p.id})">${p.liked ? '❤️' : '🤍'}<span>${p.likes}</span></button>
               <button class="act-btn" onclick="openComments(${p.id})">💬<span>${p.comments.length}</span></button>
+              <button class="act-btn" onclick="togglePostFav(${p.id})">${p.fav ? '⭐' : '🔖'}<span>${p.fav ? 'Saved' : 'Fav'}</span></button>
               <button class="act-btn" onclick="shareApp('${p.caption}')">↗️<span>Share</span></button>
             </div>
           </div>`;
       }).join("");
+    }
+
+    function renderProfileGrid() {
+      const el = document.getElementById("profile-grid");
+      const list = profTab === "posts" ? posts.filter(p => p.user === currentUser?.name)
+        : profTab === "fav" ? posts.filter(p => p.fav)
+        : posts.filter(p => p.liked);
+      if (!list.length) { el.innerHTML = `<div style="grid-column:1/4;padding:32px;text-align:center;color:#888;">Homaan hin jiru.</div>`; return; }
+      el.innerHTML = list.map(p => `
+        <div class="mini-tile">
+          ${p.type === "video" ? `<video src="${p.url}"></video>` : p.type === "image" ? `<img src="${p.url}" />` : `<div>${p.caption.slice(0,30)}</div>`}
+          <div class="mini-views">👁 ${p.views}</div>
+        </div>`).join("");
     }
 
     function openComments(id) {
@@ -705,43 +631,25 @@
       const p = posts.find(x => x.id === activePostId); if (p) p.comments.push({ user: currentUser.name, text: txt });
       document.getElementById("comment-input").value = ""; openComments(activePostId); renderFeed();
     }
-
     function openAdminPanel() {
-      const body = document.getElementById("admin-body");
-      body.innerHTML = `
+      document.getElementById("admin-body").innerHTML = `
         <div style="display:flex;justify-content:space-around;padding:10px;background:rgba(255,255,255,0.06);border-radius:12px;">
           <div><b>${posts.length}</b> Posts</div><div><b>${friends.length}</b> Friends</div><div><b>${blocked.length}</b> Blocked</div>
         </div>
-        <div style="font-weight:700;margin-top:6px;">Pending Coin Payments (${pendingPayments.length})</div>
-        ${pendingPayments.length ? pendingPayments.map((pay, i) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;">
-            <div><b>${pay.method}</b> • ${pay.tx}</div>
-            <button class="btn-sm btn-follow" onclick="approvePayment(${i})">Approve +500</button>
-          </div>`).join("") : '<div style="color:#888;">Gaaffiin kaffaltii hin jiru.</div>'}
-        <div style="font-weight:700;margin-top:6px;">Manage Posts (${posts.length})</div>
-        ${posts.length ? posts.map(p => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;">
-            <div>@${p.user}: ${p.caption.slice(0,22)}</div>
-            <button class="btn-sm btn-block" onclick="deletePost(${p.id})">Delete</button>
-          </div>`).join("") : '<div style="color:#888;">Postiin hin jiru.</div>'}
-      `;
+        <div style="font-weight:700;">Pending Payments (${pendingPayments.length})</div>
+        ${pendingPayments.length ? pendingPayments.map((pay, i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div><b>${pay.method}</b> • ${pay.tx}</div><button class="btn-sm btn-follow" onclick="approvePayment(${i})">Approve +500</button></div>`).join("") : '<div style="color:#888;">Gaaffiin kaffaltii hin jiru.</div>'}
+        <div style="font-weight:700;">Posts (${posts.length})</div>
+        ${posts.map(p => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:rgba(255,255,255,0.06);border-radius:10px;"><div>@${p.user}: ${p.caption.slice(0,20)}</div><button class="btn-sm btn-block" onclick="deletePost(${p.id})">Delete</button></div>`).join("")}`;
       document.getElementById("admin-modal").classList.add("open");
     }
-
-    function approvePayment(idx) {
-      coins += 500; pendingPayments.splice(idx, 1); saveState(); updateUI(); openAdminPanel();
-    }
-    function deletePost(id) {
-      posts = posts.filter(p => p.id !== id); updateUI(); openAdminPanel();
-    }
-
+    function approvePayment(i) { coins += 500; pendingPayments.splice(i, 1); saveState(); updateUI(); openAdminPanel(); }
+    function deletePost(id) { posts = posts.filter(p => p.id !== id); updateUI(); openAdminPanel(); }
     function openDJModal() { document.getElementById("dj-modal").classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
     function playYouTube() {
-      const url = document.getElementById("yt-url").value.trim();
-      const match = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
-      if (!match) return alert("Linkii YouTube sirrii galchi!");
-      document.getElementById("yt-player-wrap").innerHTML = `<iframe width="100%" height="200" src="https://www.youtube.com/embed/${match[1]}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen style="border-radius:12px;"></iframe>`;
+      const m = document.getElementById("yt-url").value.trim().match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      if (!m) return alert("Linkii YouTube sirrii galchi!");
+      document.getElementById("yt-player-wrap").innerHTML = `<iframe width="100%" height="200" src="https://www.youtube.com/embed/${m[1]}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen style="border-radius:12px;"></iframe>`;
     }
     function toggleFilters() { document.getElementById("filter-strip").classList.toggle("open"); }
     function applyFilter(name, btn) {
@@ -750,13 +658,10 @@
     }
     function copyText(txt) { navigator.clipboard?.writeText(txt); alert("Copy ta'eera: " + txt); }
     function submitPayment() {
-      const method = document.getElementById("pay-method").value;
-      const tx = document.getElementById("pay-tx").value.trim();
-      const status = document.getElementById("pay-status");
-      if (!tx) { status.style.color = "#ff6961"; status.textContent = "Transaction ID galchi."; return; }
+      const method = document.getElementById("pay-method").value; const tx = document.getElementById("pay-tx").value.trim();
+      const s = document.getElementById("pay-status"); if (!tx) { s.style.color="#ff6961"; s.textContent="Transaction ID galchi."; return; }
       pendingPayments.push({ method, tx, user: currentUser.name }); saveState();
-      status.style.color = "#34c759"; status.textContent = `Gaaffiin ${method} (${tx}) Adminitti ergameera!`;
-      document.getElementById("pay-tx").value = "";
+      s.style.color="#34c759"; s.textContent=`Gaaffiin ${method} (${tx}) Adminitti ergameera!`; document.getElementById("pay-tx").value="";
     }
     function editProfile() {
       const n = prompt("Maqaa haaraa:", currentUser.name);
@@ -769,15 +674,11 @@
 
     async function joinRoom() {
       const roomInput = document.getElementById("roomname").value.trim() || "mchat-room-1";
-      const status = document.getElementById("status");
-      status.textContent = "Token serveriin wal qunnamsiisaa jira (sekondii 30 eegi)...";
+      const status = document.getElementById("status"); status.textContent = "Token serveriin wal qunnamsiisaa jira...";
       try {
         const res = await fetch(`${TOKEN_SERVER}?room=${encodeURIComponent(roomInput)}&identity=${encodeURIComponent(currentUser.name)}`);
         if (!res.ok) throw new Error("Server error: " + res.status);
-        const data = await res.json();
-        if (!data.token) throw new Error("Token hin argamne");
-
-        status.textContent = "Kutaa LIVEtti seenaa jira...";
+        const data = await res.json(); if (!data.token) throw new Error("Token hin argamne");
         room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
         room.on(LivekitClient.RoomEvent.TrackSubscribed, renderParticipants);
         room.on(LivekitClient.RoomEvent.TrackUnsubscribed, renderParticipants);
@@ -789,23 +690,17 @@
           if (msg.type === "gift") addChat(msg.name, `🎁 ${msg.gift} erge!`, true);
           if (msg.type === "heart") { liveLikes++; document.getElementById("live-like-count").textContent = "❤️ " + liveLikes; spawnHeart("❤️"); }
         });
-
         await room.connect(LIVEKIT_URL, data.token);
-        try { await room.localParticipant.enableCameraAndMicrophone(); }
-        catch (e) { addChat("System", "Kameraan/Maayikroofooniin hin hayyamamne."); }
-
+        try { await room.localParticipant.enableCameraAndMicrophone(); } catch (e) {}
         liveLikes = 0; document.getElementById("live-like-count").textContent = "❤️ 0";
         document.getElementById("room").style.display = "flex";
         document.getElementById("room-title").innerHTML = `${roomInput} <span class="live-badge">LIVE</span>`;
         document.getElementById("host-avatar").textContent = currentUser.name[0].toUpperCase();
         status.textContent = ""; updateCount(); renderParticipants();
-        addChat("System", `Baga gara ${roomInput} dhufte, ${currentUser.name}!`);
       } catch (err) { status.textContent = "Dogoggora: " + err.message; }
     }
-
     function updateCount() { if (room) document.getElementById("viewer-count").textContent = `👁 ${room.remoteParticipants.size + 1}/6`; }
     function liveTapTap(e) { handleDoubleTap(e); sendHeart(); }
-
     function renderParticipants() {
       const grid = document.getElementById("video-grid"); grid.innerHTML = "";
       const all = [room.localParticipant, ...Array.from(room.remoteParticipants.values())].slice(0, 6);
@@ -824,11 +719,9 @@
       });
       for (let i = all.length; i < 6; i++) {
         const empty = document.createElement("div"); empty.className = "video-tile empty-seat";
-        empty.innerHTML = `<div style="font-size:1.5rem;">+</div><div>Guest Seat ${i + 1}</div>`;
-        grid.appendChild(empty);
+        empty.innerHTML = `<div style="font-size:1.5rem;">+</div><div>Guest Seat ${i + 1}</div>`; grid.appendChild(empty);
       }
     }
-
     function addChat(name, text, isGift = false) {
       const box = document.getElementById("chat-overlay"); const div = document.createElement("div");
       div.className = "chat-msg" + (isGift ? " gift-msg" : ""); div.innerHTML = `<b>${name}:</b> ${text}`;
@@ -840,10 +733,7 @@
       addChat(currentUser.name, text); broadcast({ type: "chat", name: currentUser.name, text }); input.value = "";
     }
     function sendGift() { addChat(currentUser.name, "🎁 Rose erge!", true); broadcast({ type: "gift", name: currentUser.name, gift: "Rose" }); spawnHeart("🎁"); }
-    function sendHeart() {
-      liveLikes++; document.getElementById("live-like-count").textContent = "❤️ " + liveLikes;
-      spawnHeart("❤️"); broadcast({ type: "heart" });
-    }
+    function sendHeart() { liveLikes++; document.getElementById("live-like-count").textContent = "❤️ " + liveLikes; spawnHeart("❤️"); broadcast({ type: "heart" }); }
     function spawnHeart(symbol = "❤️") {
       const h = document.createElement("div"); h.className = "floating-heart"; h.textContent = symbol;
       h.style.right = (14 + Math.random() * 40) + "px"; document.getElementById("room").appendChild(h);
