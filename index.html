@@ -96,7 +96,7 @@ body{background:#000;color:#fff;height:100vh;overflow:hidden}
 <div id="auth">
   <div class="box">
     <h2 style="color:#fbbf24;font-weight:900;margin-bottom:4px">M•Chat</h2>
-    <p style="color:#10b981;font-size:12px;margin-bottom:14px;font-weight:700">v24 Global LIVE + Upload Fix ✅</p>
+    <p style="color:#10b981;font-size:12px;margin-bottom:14px;font-weight:700">v24 Global LIVE + YouTube Full Song ✅</p>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="bL" onclick="setM('login')">Login</button>
       <button type="button" class="btn" id="bR" onclick="setM('reg')" style="background:#18181b;border:1px solid var(--border)">Register</button>
@@ -249,6 +249,7 @@ body{background:#000;color:#fff;height:100vh;overflow:hidden}
     </div>
   </div>
   <audio id="lvDjAudio" loop class="hidden"></audio>
+  <div id="lvYtBox" style="position:fixed;left:-9999px;width:1px;height:1px"></div>
 </div>
 
 <div class="modal" id="fxM"><div class="sheet">
@@ -272,6 +273,11 @@ body{background:#000;color:#fff;height:100vh;overflow:hidden}
   </label>
   <div style="display:flex;gap:6px;margin-bottom:8px"><input id="stQ" class="inp" style="margin:0" placeholder="Search online song..."><button type="button" class="btn" style="width:auto;padding:0 16px" onclick="findStSnd()">Find</button></div>
   <div id="stRes"></div>
+  <div style="display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+    <input id="ytInp" class="inp" style="margin:0" placeholder="Paste YouTube link (Full Song)...">
+    <button type="button" class="btn" style="width:auto;padding:0 16px;background:var(--red)" onclick="playYT()">▶️ YT</button>
+  </div>
+  <div id="ytBox" class="hidden" style="margin-top:10px"></div>
 </div></div>
 <div class="modal" id="commM"><div class="sheet">
   <div style="display:flex;justify-content:space-between"><h3>💬 Comments</h3><span onclick="clsM('commM')" style="font-size:20px;cursor:pointer">✕</span></div>
@@ -451,7 +457,29 @@ function drawProf(){if(!me)return;document.getElementById("c1").innerText=me.coi
 function openSndPicker(tgt){sndTarget=tgt;openM("sndM");}
 function pickLocalAudio(inp){const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f);useSnd(f.name.replace(/\.[^/.]+$/,""),url);}
 async function findStSnd(){const q=document.getElementById("stQ").value.trim();if(!q)return;const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=6");const d=await r.json();document.getElementById("stRes").innerHTML=(d.results||[]).map(t=>{const cn=t.trackName.replace(/['"]/g,"");return '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>🎵 '+cn+'</span><button type="button" class="pill" style="background:var(--red);border:none" onclick="useSnd(\''+cn+'\',\''+t.previewUrl+'\')">Use</button></div>';}).join("");}
-function useSnd(n,u){clsM("sndM");if(sndTarget==="live"){const a=document.getElementById("lvDjAudio");a.src=u;a.loop=true;a.play().catch(()=>{});msg("🎵 LIVE Music: "+n);return;}selSnd={name:n,url:u};document.getElementById("sndTag").innerText="🎵 "+n;msg("🎵 Music added!");}
+function useSnd(n,u){clsM("sndM");if(sndTarget==="live"){document.getElementById("lvYtBox").innerHTML="";const a=document.getElementById("lvDjAudio");a.src=u;a.loop=true;a.play().catch(()=>{});msg("🎵 LIVE Music: "+n);return;}selSnd={name:n,url:u};document.getElementById("sndTag").innerText="🎵 "+n;msg("🎵 Music added!");}
+
+function getYTId(url){
+  const m=(url||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:"";
+}
+function playYT(){
+  const inp=document.getElementById("ytInp");
+  const id=getYTId(inp.value.trim());
+  if(!id){msg("⚠️ Linkii YouTube sirrii galchi!");return;}
+  const emb="https://www.youtube.com/embed/"+id+"?autoplay=1&loop=1&playlist="+id;
+  if(sndTarget==="live"){
+    document.getElementById("lvDjAudio").pause();
+    document.getElementById("lvYtBox").innerHTML='<iframe width="10" height="10" src="'+emb+'" allow="autoplay; encrypted-media" frameborder="0"></iframe>';
+    clsM("sndM");
+    msg("▶️ YouTube Full Song LIVE irratti jalqabeera!");
+  }else{
+    const box=document.getElementById("ytBox");
+    box.classList.remove("hidden");
+    box.innerHTML='<iframe width="100%" height="200" style="border-radius:12px;border:none" src="'+emb+'" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+    msg("▶️ YouTube Full Song taphachaa jira!");
+  }
+}
 
 async function openStd(){isOverlayOpen=true;pauseAllFeed();document.getElementById("stdFull").classList.add("open");selF=null;selSnd=null;document.getElementById("galVid").classList.add("hidden");document.getElementById("sndTag").innerText="🎵 Add Sound";document.getElementById("stTxt").innerText="";try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});const v=document.getElementById("camV");v.srcObject=camS;await v.play();startARLoop(v,document.getElementById("arCvs"),false);}catch(e){}}
 function closeStd(){isOverlayOpen=false;if(arLoop)cancelAnimationFrame(arLoop);if(camS)camS.getTracks().forEach(t=>t.stop());document.getElementById("galVid").pause();document.getElementById("stdFull").classList.remove("open");setupObs();}
@@ -523,7 +551,7 @@ async function startOnAir(){
   msg("🔴 LIVE is visible to everyone!");
 }
 function sendLvMsg(){const inp=document.getElementById("lvInp"),txt=inp.value.trim();if(!txt)return;inp.value="";if(curLiveHost)pDB("live_now/"+curLiveHost+"/chat",{user:me.username,text:txt});}
-function stopLive(){isOverlayOpen=false;isMultiGuest=false;isOnAir=false;if(me&&curLiveHost===me.key)wDB("live_now/"+me.key,null);curLiveHost=null;if(arLoop)cancelAnimationFrame(arLoop);if(lvS)lvS.getTracks().forEach(t=>t.stop());document.getElementById("lvDjAudio").pause();document.getElementById("lvStage").classList.remove("multi");document.getElementById("liveFull").classList.remove("open");setupObs();}
+function stopLive(){isOverlayOpen=false;isMultiGuest=false;isOnAir=false;if(me&&curLiveHost===me.key)wDB("live_now/"+me.key,null);curLiveHost=null;if(arLoop)cancelAnimationFrame(arLoop);if(lvS)lvS.getTracks().forEach(t=>t.stop());document.getElementById("lvDjAudio").pause();document.getElementById("lvYtBox").innerHTML="";document.getElementById("lvStage").classList.remove("multi");document.getElementById("liveFull").classList.remove("open");setupObs();}
 
 function show(n){[1,2,3,4].forEach(i=>{document.getElementById("v"+i).classList.toggle("hidden",i!==n);document.getElementById("nb"+i).classList.toggle("active",i===n);});if(n===1){isOverlayOpen=false;setupObs();}else{pauseAllFeed();if(n===3)loadC();}}
 function openM(id){document.getElementById(id).classList.add("open");}
@@ -531,4 +559,5 @@ function clsM(id){document.getElementById(id).classList.remove("open");}
 </script>
 </body>
 </html>
+
 
