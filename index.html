@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE — Full Screen Social, Chat & Streaming</title>
+  <title>M•Chat LIVE — Full Screen Social, Real Chat Translate & Streaming</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -168,7 +169,7 @@
     .chat-msg { background: rgba(0,0,0,0.58); padding: 5px 10px; border-radius: 10px; font-size: 0.82rem; width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .chat-msg b { color: #5ac8fa; }
     .gift-msg { background: rgba(255,45,85,0.45); border: 1px solid rgba(255,45,85,0.7); }
-    .tr-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 6px; padding: 2px 6px; font-size: 0.72rem; cursor: pointer; }
+    .tr-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 0.74rem; cursor: pointer; flex-shrink: 0; }
     .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px 16px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); }
     .chat-input { flex: 1; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.58); color: #fff; outline: none; }
     .floating-heart { position: absolute; bottom: 80px; right: 20px; font-size: 2rem; animation: floatUp 2.2s ease-out forwards; pointer-events: none; z-index: 30; }
@@ -189,7 +190,7 @@
   <!-- AUTH -->
   <div id="auth-screen">
     <div class="brand-lg">M•Chat LIVE</div>
-    <div class="auth-sub">Following • Follow • For You • Chat Translate</div>
+    <div class="auth-sub">Following • Follow • For You • Real Chat Translate</div>
     <div class="card">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-btn-login" onclick="setAuthMode('login')">Login</button>
@@ -419,23 +420,55 @@
       renderFeed();
     }
 
-    const chatDict = {
-      hello: { OM: "Akkam / Nagaan", AM: "ሰላም", EN: "Hello" },
-      hi: { OM: "Akkam", AM: "ሰላም", EN: "Hi" },
-      akkam: { OM: "Akkam", AM: "እንደምን ነህ", EN: "How are you?" },
-      selam: { OM: "Nagaan", AM: "ሰላም", EN: "Peace / Hello" },
-      thanks: { OM: "Galatoomi", AM: "አመሰግናለሁ", EN: "Thanks" },
-      galatoomi: { OM: "Galatoomi", AM: "አመሰግናለሁ", EN: "Thank you" },
-      love: { OM: "Jaalala ❤️", AM: "ፍቅር ❤️", EN: "Love ❤️" },
-      nice: { OM: "Baay'ee bareeda!", AM: "በጣም ቆንጆ!", EN: "Very nice!" },
-      good: { OM: "Gaarii dha", AM: "ጥሩ ነው", EN: "Good" }
+    // PAUSE ALL FEED VIDEOS WHEN LEAVING FOR YOU / HOME
+    function pauseAllFeedVideos() {
+      document.querySelectorAll("#home-feed video").forEach(v => {
+        try { v.pause(); } catch (e) {}
+      });
+    }
+
+    // REAL TRANSLATOR (Dictionary + MyMemory Free API)
+    const phraseDict = {
+      "selam new": { EN: "Hello / How are you?", OM: "Nagaan jira / Akkam", AM: "ሰላም ነው" },
+      "selam": { EN: "Hello / Peace", OM: "Nagaan", AM: "ሰላም" },
+      "hello": { EN: "Hello", OM: "Akkam / Nagaan", AM: "ሰላም" },
+      "hi": { EN: "Hi", OM: "Akkam", AM: "ሰላም" },
+      "akkam": { EN: "How are you?", OM: "Akkam", AM: "እንደምን ነህ?" },
+      "endemin neh": { EN: "How are you?", OM: "Akkam jirta?", AM: "እንደምን ነህ?" },
+      "galatoomi": { EN: "Thank you", OM: "Galatoomi", AM: "አመሰግናለሁ" },
+      "thanks": { EN: "Thanks", OM: "Galatoomi", AM: "አመሰግናለሁ" },
+      "love": { EN: "Love", OM: "Jaalala", AM: "ፍቅር" },
+      "good": { EN: "Good", OM: "Gaarii dha", AM: "ጥሩ ነው" },
+      "nice": { EN: "Very nice!", OM: "Baay'ee bareeda!", AM: "በጣም ቆንጆ!" }
     };
-    function translateMsg(text, btn) {
-      const key = text.toLowerCase().trim().replace(/[^a-z]/g, "");
-      let tr = chatDict[key]?.[curLang];
-      if (!tr) tr = `[${curLang}] ${text}`;
+
+    async function translateMsg(text, btn) {
       const span = btn.previousElementSibling;
-      if (span) span.textContent = tr;
+      if (!span) return;
+      const clean = text.toLowerCase().trim().replace(/[^\w\s]/g, "");
+      const targetCode = curLang === "OM" ? "om" : curLang === "AM" ? "am" : "en";
+
+      // 1. Check fast local phrase dictionary first
+      if (phraseDict[clean]?.[curLang]) {
+        span.textContent = phraseDict[clean][curLang];
+        return;
+      }
+
+      // 2. Call MyMemory Free Translation API
+      const prev = span.textContent;
+      span.textContent = "Translating...";
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=autodetect|${targetCode}`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText;
+        if (translated && translated.toLowerCase() !== text.toLowerCase()) {
+          span.textContent = translated;
+        } else {
+          span.textContent = prev;
+        }
+      } catch (e) {
+        span.textContent = prev;
+      }
     }
 
     let authMode = "login";
@@ -499,8 +532,10 @@
       document.getElementById("prof-avatar").textContent = currentUser.name[0].toUpperCase();
       updateUI();
     }
-    function logout() { localStorage.removeItem("mchat_user"); currentUser = null; document.getElementById("auth-screen").style.display = "flex"; }
+    function logout() { pauseAllFeedVideos(); localStorage.removeItem("mchat_user"); currentUser = null; document.getElementById("auth-screen").style.display = "flex"; }
+
     function switchTab(tab) {
+      if (tab !== "home") pauseAllFeedVideos();
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
@@ -517,6 +552,7 @@
     }
 
     function setFeedMode(mode) {
+      if (mode !== "foryou") pauseAllFeedVideos();
       feedMode = mode;
       document.getElementById("ftab-foryou").classList.toggle("active", mode === "foryou");
       document.getElementById("ftab-follow").classList.toggle("active", mode === "follow");
@@ -531,6 +567,7 @@
     }
 
     function openDM(name) {
+      pauseAllFeedVideos();
       activeChatUser = name || "MChat_Official";
       document.getElementById("dm-title").textContent = "💬 Chat with @" + activeChatUser;
       const list = dmMessages[activeChatUser] || [];
@@ -567,6 +604,7 @@
     }
 
     function openFriendProfile(name) {
+      pauseAllFeedVideos();
       const isF = following.includes(name), isB = blocked.includes(name);
       const userPosts = posts.filter(p => p.user === name);
       document.getElementById("friend-prof-body").innerHTML = `
@@ -749,6 +787,7 @@
     }
 
     async function joinRoom() {
+      pauseAllFeedVideos();
       const roomInput = document.getElementById("roomname").value.trim() || "mchat-room-1";
       const status = document.getElementById("status"); status.textContent = "Connecting to token server...";
       try {
@@ -826,4 +865,3 @@
   </script>
 </body>
 </html>
-
