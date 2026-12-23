@@ -84,8 +84,8 @@ body{background:#000;color:#fff;height:100vh;overflow:hidden}
 .g-slot.filled{border:2px solid var(--gold);background:linear-gradient(135deg,#18181b,#27272a);color:#fff}
 .lv-card{background:rgba(35,35,40,0.92);border:1px solid var(--border);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:8px;margin:8px 0}
 .lv-go{width:100%;padding:14px;border-radius:28px;border:none;background:#fe2c55;color:#fff;font-size:17px;font-weight:900;cursor:pointer}
-.lv-chat{position:fixed;left:12px;bottom:68px;z-index:30;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-height:110px;overflow-y:auto;width:calc(100vw - 24px)}
-.lv-msg{background:rgba(0,0,0,0.72);color:#fff;padding:5px 10px;border-radius:10px;font-size:12px;width:fit-content;max-width:90%}
+.lv-chat{position:fixed;left:12px;bottom:68px;z-index:30;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-height:110px;overflow-y:auto;width:calc(100vw - 148px)}
+.lv-msg{background:rgba(0,0,0,0.72);color:#fff;padding:5px 10px;border-radius:10px;font-size:12px;width:fit-content;max-width:100%}
 .lv-bar{position:fixed;left:12px;right:12px;bottom:12px;display:flex;gap:8px;z-index:40}
 .tap-heart{position:fixed;font-size:34px;pointer-events:none;z-index:9999;animation:floatUp 1.1s ease-out forwards}
 @keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(0.7)}50%{opacity:0.9;transform:translate(-50%,-140px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-240px) scale(0.9)}}
@@ -96,7 +96,7 @@ body{background:#000;color:#fff;height:100vh;overflow:hidden}
 <div id="auth">
   <div class="box">
     <h2 style="color:#fbbf24;font-weight:900;margin-bottom:4px">M•Chat</h2>
-    <p style="color:#10b981;font-size:12px;margin-bottom:14px;font-weight:700">v24 Global LIVE + YouTube Full Song ✅</p>
+    <p style="color:#10b981;font-size:12px;margin-bottom:14px;font-weight:700">v25 Global LIVE + Non-Stop YouTube DJ ✅</p>
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <button type="button" class="btn" id="bL" onclick="setM('login')">Login</button>
       <button type="button" class="btn" id="bR" onclick="setM('reg')" style="background:#18181b;border:1px solid var(--border)">Register</button>
@@ -249,7 +249,7 @@ body{background:#000;color:#fff;height:100vh;overflow:hidden}
     </div>
   </div>
   <audio id="lvDjAudio" loop class="hidden"></audio>
-  <div id="lvYtBox" style="position:fixed;left:-9999px;width:1px;height:1px"></div>
+  <div id="lvYtBox" style="position:fixed;bottom:76px;right:10px;width:120px;height:68px;z-index:25;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.25);background:transparent;pointer-events:auto"></div>
 </div>
 
 <div class="modal" id="fxM"><div class="sheet">
@@ -390,15 +390,15 @@ async function fillSlot(n,uname,ukey){guestSlots[n]=uname;clsM("guestM");renderG
 function removeSlot(n){guestSlots[n]=null;renderGuestSlots();if(curLiveHost)wDB("live_now/"+curLiveHost+"/slots/"+n,null);}
 function createPoll(){const q=prompt("Poll Question:");if(q){startOnAir();pDB("live_now/"+curLiveHost+"/chat",{user:"POLL",text:q+" (Vote Yes/No!)"});}}
 
-function enter(u){me=u;me.following=me.following||[];localStorage.setItem("mc_v24",JSON.stringify(me));document.getElementById("auth").style.display="none";drawProf();sync();setInterval(sync,5000);}
+function enter(u){me=u;me.following=me.following||[];localStorage.setItem("mc_v25",JSON.stringify(me));document.getElementById("auth").style.display="none";drawProf();sync();setInterval(sync,5000);}
 async function auth(){const u=document.getElementById("un").value.trim().replace(/[^a-zA-Z0-9_]/g,""),p=document.getElementById("pw").value.trim(),er=document.getElementById("er");if(u.length<3||p.length<4){er.innerText="Username min 3, Pass min 4!";return;}const k=u.toLowerCase();if(m==="reg"){const ex=await rDB("users/"+k);if(ex&&ex.username){er.innerText="Username taken!";return;}const nu={username:u,key:k,fullName:document.getElementById("fn").value||u,pass:p,coins:100,diamonds:10,avatar:"",following:[]};await wDB("users/"+k,nu);enter(nu);}else{const fu=await rDB("users/"+k);if(!fu){er.innerText="Not found! Tap Register.";return;}if(fu.pass&&fu.pass!==p){er.innerText="Wrong password!";return;}enter(fu);}}
-try{const c=JSON.parse(localStorage.getItem("mc_v24"));if(c&&c.key)enter(c);}catch(e){}
-function logout(){localStorage.removeItem("mc_v24");location.reload();}
+try{const c=JSON.parse(localStorage.getItem("mc_v25"));if(c&&c.key)enter(c);}catch(e){}
+function logout(){localStorage.removeItem("mc_v25");location.reload();}
 
 async function sync(){
   if(!me)return;
   const [uD,pD,nD,oD,rev,lvD]=await Promise.all([rDB("users"),rDB("posts"),rDB("notifs/"+me.key),rDB("orders"),rDB("platform_rev"),rDB("live_now")]);
-  if(uD){users=uD;if(users[me.key]){me=users[me.key];me.following=me.following||[];localStorage.setItem("mc_v24",JSON.stringify(me));}drawProf();drawCreators();document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>'<option value="'+x.key+'">💬 @'+x.username+'</option>').join("");}
+  if(uD){users=uD;if(users[me.key]){me=users[me.key];me.following=me.following||[];localStorage.setItem("mc_v25",JSON.stringify(me));}drawProf();drawCreators();document.getElementById("rSel").innerHTML='<option value="global">🌍 Global Chat</option>'+Object.values(users).filter(x=>x.key!==me.key).map(x=>'<option value="'+x.key+'">💬 @'+x.username+'</option>').join("");}
   if(lvD){
     const act=Object.entries(lvD).filter(([k,x])=>x&&x.title);
     document.getElementById("liveStrip").innerHTML=act.map(([k,x])=>'<div class="live-pill" onclick="joinLive(\''+k+'\')">🔴 @'+x.user+': '+x.title+'</div>').join("");
@@ -441,7 +441,7 @@ function drawFeed(force){
 }
 
 function togLike(id,ak){const p=posts.find(x=>x.id===id);if(!p)return;p.likedBy=p.likedBy||{};if(p.likedBy[me.key]){delete p.likedBy[me.key];wDB("posts/"+id+"/likedBy/"+me.key,null);}else{p.likedBy[me.key]=true;wDB("posts/"+id+"/likedBy/"+me.key,true);pushNotif(ak,"❤️ liked your video!");}document.getElementById("lk_"+id).innerText=Object.keys(p.likedBy).length;document.getElementById("ic_"+id).innerText=p.likedBy[me.key]?"❤️":"🤍";}
-function togFol(k){let f=me.following||[];if(f.indexOf(k)!==-1)f=f.filter(x=>x!==k);else{f=f.concat([k]);pushNotif(k,"👤 followed you!");}me.following=f;localStorage.setItem("mc_v24",JSON.stringify(me));wDB("users/"+me.key+"/following",f);drawFeed(true);drawCreators();drawProf();}
+function togFol(k){let f=me.following||[];if(f.indexOf(k)!==-1)f=f.filter(x=>x!==k);else{f=f.concat([k]);pushNotif(k,"👤 followed you!");}me.following=f;localStorage.setItem("mc_v25",JSON.stringify(me));wDB("users/"+me.key+"/following",f);drawFeed(true);drawCreators();drawProf();}
 function drawCreators(){document.getElementById("uList").innerHTML=Object.values(users).filter(u=>u.key!==me.key).map(u=>{const isF=(me.following||[]).indexOf(u.key)!==-1;return '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>@'+u.username+'</b><button class="pill" style="background:'+(isF?"#27272a":"var(--red)")+';border:none" onclick="togFol(\''+u.key+'\')">'+(isF?"Following":"+ Follow")+'</button></div>';}).join("");}
 async function addRev(c){const cur=(await rDB("platform_rev"))||0;wDB("platform_rev",cur+c);}
 async function reqCash(){const mth=document.getElementById("cwMethod").value.trim(),amt=Number(document.getElementById("cwAmt").value);if(!mth||amt<100||(me.diamonds||0)<amt){msg("Min 100 Diamonds!");return;}me.diamonds-=amt;wDB("users/"+me.key+"/diamonds",me.diamonds);await pDB("orders",{user:me.username,userKey:me.key,coins:amt,tx:"CASHOUT: "+mth,status:"pending"});clsM("cashM");drawProf();msg("✅ Payout requested!");}
@@ -470,7 +470,7 @@ function playYT(){
   const emb="https://www.youtube.com/embed/"+id+"?autoplay=1&loop=1&playlist="+id;
   if(sndTarget==="live"){
     document.getElementById("lvDjAudio").pause();
-    document.getElementById("lvYtBox").innerHTML='<iframe width="10" height="10" src="'+emb+'" allow="autoplay; encrypted-media" frameborder="0"></iframe>';
+    document.getElementById("lvYtBox").innerHTML='<iframe width="120" height="68" src="'+emb+'" allow="autoplay; encrypted-media" frameborder="0" allowfullscreen></iframe>';
     clsM("sndM");
     msg("▶️ YouTube Full Song LIVE irratti jalqabeera!");
   }else{
@@ -559,5 +559,5 @@ function clsM(id){document.getElementById(id).classList.remove("open");}
 </script>
 </body>
 </html>
-
+  
 
