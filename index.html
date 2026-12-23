@@ -3,672 +3,480 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE</title>
-  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+  <title>M•Chat LIVE — Global Multi-Guest Streaming</title>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.4/dist/livekit-client.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #000;
+      background: #0b0b0f;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* VIDEO GRID (1-6 GUESTS) */
-    .video-grid {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      gap: 2px;
-      background: #0b0b0b;
-      grid-template-columns: 1fr;
-    }
-    .video-grid.count-2 { grid-template-columns: 1fr 1fr; }
-    .video-grid.count-3, .video-grid.count-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-    .video-grid.count-5, .video-grid.count-6 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; }
-
-    .tile {
-      position: relative;
-      background: #161616;
+      height: 100dvh;
       overflow: hidden;
       display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .tile video { width: 100%; height: 100%; object-fit: cover; }
-    .tile .label {
-      position: absolute;
-      bottom: 8px; left: 8px;
-      background: rgba(0,0,0,0.55);
-      padding: 3px 9px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    /* TOP BAR */
-    .top-bar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      padding: 12px 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 20;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);
-    }
-    .host-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(8px);
-      padding: 4px 10px 4px 4px;
-      border-radius: 999px;
-    }
-    .avatar {
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #fe2c55, #25f4ee);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 14px;
-    }
-    .host-meta { line-height: 1.2; }
-    .host-name { font-size: 13px; font-weight: 700; }
-    .live-sub { font-size: 10px; color: #ddd; }
-    .follow-btn {
-      background: #fe2c55;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-left: 4px;
-      cursor: pointer;
-    }
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .viewer-pill {
-      background: rgba(0,0,0,0.45);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .close-btn {
-      width: 32px; height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(0,0,0,0.5);
-      color: #fff;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    /* GIFT BANNER */
-    .gift-banner {
-      position: fixed;
-      top: 76px; left: 12px;
-      background: linear-gradient(90deg, rgba(254,44,85,0.9), rgba(255,140,0,0.85));
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 25;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-      animation: slideIn 0.3s ease;
-    }
-    @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-
-    /* RIGHT ACTIONS */
-    .side-actions {
-      position: fixed;
-      right: 12px;
-      bottom: 84px;
-      display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      z-index: 20;
     }
-    .action-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      background: none;
-      border: none;
-      color: #fff;
-      cursor: pointer;
-    }
-    .action-icon {
-      width: 44px; height: 44px;
-      border-radius: 50%;
-      background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
-    }
-    .action-label { font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
 
-    /* CHAT FEED */
-    .chat-box {
-      position: fixed;
-      left: 12px;
-      bottom: 78px;
-      width: 72%;
-      max-height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 20;
-      pointer-events: none;
-      mask-image: linear-gradient(to bottom, transparent, black 25%);
-    }
-    .chat-msg {
-      background: rgba(0,0,0,0.38);
-      backdrop-filter: blur(4px);
-      padding: 5px 10px;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.3;
-      width: fit-content;
-      max-width: 100%;
-      word-break: break-word;
-    }
-    .chat-msg .u { color: #25f4ee; font-weight: 700; margin-right: 4px; }
-    .chat-msg.sys { background: rgba(254,44,85,0.28); color: #ffd6de; }
-
-    /* BOTTOM BAR */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      padding: 10px 12px 18px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 20;
-      background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
-    }
-    .comment-input {
+    /* Setup / Lobby Screen */
+    #lobby {
       flex: 1;
-      background: rgba(255,255,255,0.16);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 999px;
-      padding: 10px 14px;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-    }
-    .comment-input::placeholder { color: #ddd; }
-    .send-btn {
-      background: #fe2c55;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .gift-trigger {
-      width: 42px; height: 42px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #ffcc00, #ff5e00);
-      font-size: 20px;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    /* FLOATING HEARTS */
-    .heart {
-      position: fixed;
-      bottom: 90px;
-      right: 26px;
-      font-size: 26px;
-      z-index: 19;
-      pointer-events: none;
-      animation: floatUp 1.8s ease-out forwards;
-    }
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.8); opacity: 1; }
-      100% { transform: translateY(-280px) translateX(-25px) scale(1.4); opacity: 0; }
-    }
-
-    /* MODALS (GIFT & WALLET) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: none;
-      align-items: flex-end;
-      z-index: 40;
-    }
-    .sheet {
-      width: 100%;
-      background: #141414;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      padding: 16px;
-      max-height: 60vh;
-      overflow-y: auto;
-    }
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .coin-badge {
-      background: rgba(255,204,0,0.18);
-      color: #ffcc00;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .gift-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .gift-item {
-      background: #222;
-      border: 1px solid #333;
-      border-radius: 14px;
-      padding: 12px 6px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .gift-item:active { transform: scale(0.95); border-color: #fe2c55; }
-    .gift-emoji { font-size: 30px; margin-bottom: 4px; }
-    .gift-name { font-size: 12px; font-weight: 600; }
-    .gift-cost { font-size: 11px; color: #ffcc00; margin-top: 2px; }
-
-    /* SETUP SCREEN */
-    .setup {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at top, #1f0a14, #000 70%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      gap: 14px;
-      z-index: 50;
+      background: radial-gradient(circle at top, #1f1035 0%, #0b0b0f 70%);
+      text-align: center;
     }
     .logo {
-      font-size: 30px;
-      font-weight: 900;
+      font-size: 2.2rem;
+      font-weight: 800;
       letter-spacing: -0.5px;
-      margin-bottom: 4px;
+      background: linear-gradient(90deg, #ff2d55, #ff9500, #5ac8fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
     }
-    .logo span { color: #fe2c55; }
-    .setup p { color: #aaa; font-size: 13px; text-align: center; margin-bottom: 6px; }
-    .setup input {
+    .subtitle { color: #a0a0b2; font-size: 0.95rem; margin-bottom: 28px; }
+    .card {
       width: 100%;
-      max-width: 320px;
-      padding: 13px 16px;
+      max-width: 360px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 12px;
       border-radius: 12px;
-      border: 1px solid #333;
-      background: #141414;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.45);
       color: #fff;
-      font-size: 15px;
+      font-size: 1rem;
       outline: none;
     }
-    .btn-primary {
+    input:focus { border-color: #ff2d55; }
+    .btn-live {
       width: 100%;
-      max-width: 320px;
-      padding: 14px;
-      border-radius: 999px;
+      padding: 15px;
       border: none;
-      background: #fe2c55;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ff2d55, #ff5e3a);
       color: #fff;
-      font-size: 15px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,45,85,0.35);
+    }
+    .btn-live:active { transform: scale(0.98); }
+    #status { margin-top: 12px; font-size: 0.85rem; color: #ffcf5c; min-height: 20px; }
+
+    /* Live Room Screen */
+    #room {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      position: relative;
+      height: 100dvh;
+      background: #000;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);
+    }
+    .host-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,0,0,0.5);
+      padding: 5px 12px 5px 5px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2d55, #5856d6);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.95rem;
+    }
+    .live-badge {
+      background: #ff2d55;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .coin-pill {
+      background: rgba(255,204,0,0.18);
+      border: 1px solid rgba(255,204,0,0.45);
+      color: #ffd60a;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-wallet {
-      background: #222;
-      color: #ffcc00;
-      border: 1px solid #333;
+    .btn-leave {
+      background: rgba(255,59,48,0.85);
+      border: none;
+      color: #fff;
+      padding: 7px 12px;
       border-radius: 999px;
-      padding: 10px 18px;
-      font-size: 13px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 6px;
+    }
+
+    /* Multi-Guest 1–6 Video Grid */
+    #video-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 4px;
+      padding: 62px 4px 160px;
+      background: #111;
+    }
+    .video-tile {
+      position: relative;
+      background: #1c1c24;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .tile-label {
+      position: absolute;
+      bottom: 8px; left: 8px;
+      background: rgba(0,0,0,0.6);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .empty-seat {
+      border: 1px dashed rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.4);
+      font-size: 0.85rem;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Chat Overlay */
+    #chat-overlay {
+      position: absolute;
+      bottom: 72px; left: 10px; right: 70px;
+      max-height: 180px;
+      overflow-y: auto;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      mask-image: linear-gradient(to bottom, transparent, black 20%);
+    }
+    .chat-msg {
+      background: rgba(0,0,0,0.48);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      width: fit-content;
+      max-width: 100%;
+      backdrop-filter: blur(4px);
+    }
+    .chat-msg b { color: #5ac8fa; margin-right: 4px; }
+    .gift-msg { background: rgba(255,45,85,0.35); border: 1px solid rgba(255,45,85,0.6); }
+
+    /* Bottom Controls */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 16px;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    }
+    .chat-input {
+      flex: 1;
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+    .icon-btn {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn.gift { background: linear-gradient(135deg, #ffcc00, #ff9500); color: #000; }
+    .icon-btn.heart { background: rgba(255,45,85,0.85); }
+
+    /* Floating Hearts */
+    .floating-heart {
+      position: absolute;
+      bottom: 70px;
+      right: 22px;
+      font-size: 1.8rem;
+      animation: floatUp 2.2s ease-out forwards;
+      pointer-events: none;
+      z-index: 30;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-260px) scale(1.4); opacity: 0; }
     }
   </style>
 </head>
 <body>
 
-  <!-- VIDEO GRID -->
-  <div class="video-grid" id="videoGrid"></div>
-
-  <!-- TOP BAR -->
-  <div class="top-bar" id="topBar" style="display:none;">
-    <div class="host-pill">
-      <div class="avatar" id="hostAvatar">M</div>
-      <div class="host-meta">
-        <div class="host-name" id="hostName">M•Chat Host</div>
-        <div class="live-sub" id="statusSub">LIVE • 1/6 Guests</div>
-      </div>
-      <button class="follow-btn" id="followBtn" onclick="toggleFollow()">Follow</button>
-    </div>
-    <div class="top-right">
-      <div class="viewer-pill" id="viewerCount">👁 1</div>
-      <button class="close-btn" onclick="leaveRoom()">✕</button>
+  <!-- LOBBY -->
+  <div id="lobby">
+    <div class="logo">M•Chat LIVE</div>
+    <div class="subtitle">Multi-Guest Video • Gifts • Global Coins</div>
+    <div class="card">
+      <input id="username" type="text" placeholder="Your Name (e.g. Mengistu)" />
+      <input id="roomname" type="text" value="mchat-room-1" placeholder="Room Name" />
+      <button class="btn-live" onclick="joinRoom()">🔴 Go LIVE / Join Room</button>
+      <div id="status"></div>
     </div>
   </div>
 
-  <!-- GIFT BANNER -->
-  <div class="gift-banner" id="giftBanner"></div>
-
-  <!-- SIDE ACTIONS -->
-  <div class="side-actions" id="sideActions" style="display:none;">
-    <button class="action-btn" onclick="sendHeart()">
-      <div class="action-icon">❤️</div>
-      <span class="action-label" id="likeCount">0</span>
-    </button>
-    <button class="action-btn" onclick="openWallet()">
-      <div class="action-icon">💰</div>
-      <span class="action-label" id="coinSide">500</span>
-    </button>
-    <button class="action-btn" onclick="toggleMic()">
-      <div class="action-icon" id="micIcon">🎤</div>
-      <span class="action-label" id="micLabel">Mic</span>
-    </button>
-    <button class="action-btn" onclick="toggleCam()">
-      <div class="action-icon" id="camIcon">📷</div>
-      <span class="action-label" id="camLabel">Cam</span>
-    </button>
-    <button class="action-btn" onclick="shareRoom()">
-      <div class="action-icon">↗️</div>
-      <span class="action-label">Share</span>
-    </button>
-  </div>
-
-  <!-- LIVE CHAT -->
-  <div class="chat-box" id="chatBox" style="display:none;"></div>
-
-  <!-- BOTTOM BAR -->
-  <div class="bottom-bar" id="bottomBar" style="display:none;">
-    <input class="comment-input" id="commentInput" placeholder="Add comment..." onkeypress="if(event.key==='Enter') sendComment()" />
-    <button class="send-btn" onclick="sendComment()">Send</button>
-    <button class="gift-trigger" onclick="openGifts()">🎁</button>
-  </div>
-
-  <!-- GIFT SHEET -->
-  <div class="modal-backdrop" id="giftModal" onclick="if(event.target===this) closeGifts()">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h3>Send Gift</h3>
-        <div class="coin-badge" id="giftCoinBalance">🪙 500</div>
+  <!-- LIVE ROOM -->
+  <div id="room">
+    <div class="top-bar">
+      <div class="host-pill">
+        <div class="avatar" id="host-avatar">M</div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:700;" id="room-title">mchat-room-1 <span class="live-badge">LIVE</span></div>
+          <div style="font-size:0.7rem;color:#ccc;" id="viewer-count">1 online</div>
+        </div>
       </div>
-      <div class="gift-grid">
-        <div class="gift-item" onclick="sendGift('Rose','🌹',10)">
-          <div class="gift-emoji">🌹</div><div class="gift-name">Rose</div><div class="gift-cost">10 Coins</div>
-        </div>
-        <div class="gift-item" onclick="sendGift('Heart','💖',25)">
-          <div class="gift-emoji">💖</div><div class="gift-name">Heart</div><div class="gift-cost">25 Coins</div>
-        </div>
-        <div class="gift-item" onclick="sendGift('Fire','🔥',50)">
-          <div class="gift-emoji">🔥</div><div class="gift-name">Fire</div><div class="gift-cost">50 Coins</div>
-        </div>
-        <div class="gift-item" onclick="sendGift('Diamond','💎',100)">
-          <div class="gift-emoji">💎</div><div class="gift-name">Diamond</div><div class="gift-cost">100 Coins</div>
-        </div>
-        <div class="gift-item" onclick="sendGift('Crown','👑',250)">
-          <div class="gift-emoji">👑</div><div class="gift-name">Crown</div><div class="gift-cost">250 Coins</div>
-        </div>
-        <div class="gift-item" onclick="sendGift('Lion','🦁',500)">
-          <div class="gift-emoji">🦁</div><div class="gift-name">Lion</div><div class="gift-cost">500 Coins</div>
-        </div>
+      <div class="top-actions">
+        <div class="coin-pill" onclick="buyCoins()">🪙 <span id="coin-balance">500</span></div>
+        <button class="btn-leave" onclick="leaveRoom()">Exit</button>
       </div>
     </div>
-  </div>
 
-  <!-- WALLET SHEET -->
-  <div class="modal-backdrop" id="walletModal" onclick="if(event.target===this) closeWallet()">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h3>M•Chat Wallet</h3>
-        <div class="coin-badge" id="walletBalance">🪙 500</div>
-      </div>
-      <p style="font-size:13px;color:#aaa;margin-bottom:14px;">Top up coins to send gifts or withdraw your earnings.</p>
-      <div style="display:flex;gap:10px;margin-bottom:12px;">
-        <button class="btn-primary" style="flex:1;padding:12px;font-size:13px;" onclick="topUp(500)">+500 Coins</button>
-        <button class="btn-primary" style="flex:1;padding:12px;font-size:13px;background:#25f4ee;color:#000;" onclick="topUp(2000)">+2000 Coins</button>
-      </div>
-      <button class="btn-wallet" style="width:100%;" onclick="withdrawCoins()">Withdraw Earnings</button>
+    <div id="video-grid"></div>
+
+    <div id="chat-overlay"></div>
+
+    <div class="bottom-bar">
+      <input id="chat-text" class="chat-input" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter') sendChat()" />
+      <button class="icon-btn" onclick="toggleMic()" id="mic-btn" title="Mic">🎤</button>
+      <button class="icon-btn" onclick="toggleCam()" id="cam-btn" title="Camera">📷</button>
+      <button class="icon-btn gift" onclick="sendGift()" title="Send Gift">🎁</button>
+      <button class="icon-btn heart" onclick="sendHeart()" title="Like">❤️</button>
     </div>
-  </div>
-
-  <!-- SETUP / JOIN SCREEN -->
-  <div class="setup" id="setupBox">
-    <div class="logo">M•<span>Chat</span> LIVE</div>
-    <p>Multi-Guest LIVE Video (1–6 Guests) • Gifts • Coins</p>
-    <input id="roomInput" placeholder="Room name (e.g. mchat-room-1)" value="mchat-room-1" />
-    <input id="userInput" placeholder="Your name (e.g. Mengistu)" />
-    <button class="btn-primary" onclick="joinRoom()">Go LIVE / Join Room</button>
-    <button class="btn-wallet" onclick="openWallet()">🪙 Wallet: <span id="setupCoins">500</span> Coins</button>
   </div>
 
   <script>
-    const TOKEN_SERVER = "https://mchat-token-server.onrender.com";
-    let room = null;
-    let micOn = true;
-    let camOn = true;
-    let likes = 0;
-    let coins = 500;
-    let currentUser = "Guest";
-    let currentRoom = "mchat-room-1";
-    let followed = false;
+    const LIVEKIT_URL = "wss://project-m-chat-qjnoubnd.livekit.cloud";
+    const TOKEN_SERVER = "https://mchat-token-server.onrender.com/token";
 
-    function updateCoinsUI() {
-      document.getElementById("coinSide").textContent = coins;
-      document.getElementById("giftCoinBalance").textContent = "🪙 " + coins;
-      document.getElementById("walletBalance").textContent = "🪙 " + coins;
-      document.getElementById("setupCoins").textContent = coins;
+    let room = null;
+    let coins = 500;
+    let micEnabled = true;
+    let camEnabled = true;
+    let myName = "Guest";
+
+    async function joinRoom() {
+      const nameInput = document.getElementById("username").value.trim();
+      const roomInput = document.getElementById("roomname").value.trim() || "mchat-room-1";
+      myName = nameInput || "User_" + Math.floor(Math.random() * 999);
+      const status = document.getElementById("status");
+      status.textContent = "Connecting to token server...";
+
+      try {
+        const res = await fetch(`${TOKEN_SERVER}?room=${encodeURIComponent(roomInput)}&identity=${encodeURIComponent(myName)}`);
+        if (!res.ok) throw new Error("Token server error");
+        const data = await res.json();
+        const token = data.token;
+        if (!token) throw new Error("No token returned");
+
+        status.textContent = "Joining LIVE room...";
+        room = new LivekitClient.Room({
+          adaptiveStream: true,
+          dynacast: true
+        });
+
+        room.on(LivekitClient.RoomEvent.TrackSubscribed, renderParticipants);
+        room.on(LivekitClient.RoomEvent.TrackUnsubscribed, renderParticipants);
+        room.on(LivekitClient.RoomEvent.ParticipantConnected, () => {
+          updateCount();
+          renderParticipants();
+        });
+        room.on(LivekitClient.RoomEvent.ParticipantDisconnected, () => {
+          updateCount();
+          renderParticipants();
+        });
+        room.on(LivekitClient.RoomEvent.DataReceived, (payload, participant) => {
+          const msg = JSON.parse(new TextDecoder().decode(payload));
+          if (msg.type === "chat") addChat(msg.name, msg.text);
+          if (msg.type === "gift") addChat(msg.name, `sent a 🎁 ${msg.gift}!`, true);
+          if (msg.type === "heart") spawnHeart();
+        });
+
+        await room.connect(LIVEKIT_URL, token);
+        await room.localParticipant.enableCameraAndMicrophone();
+
+        document.getElementById("lobby").style.display = "none";
+        document.getElementById("room").style.display = "flex";
+        document.getElementById("room-title").innerHTML = `${roomInput} <span class="live-badge">LIVE</span>`;
+        document.getElementById("host-avatar").textContent = myName.charAt(0).toUpperCase();
+
+        updateCount();
+        renderParticipants();
+        addChat("System", `Welcome to ${roomInput}, ${myName}!`);
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
     }
 
-    function addChat(user, text, isSys = false) {
-      const box = document.getElementById("chatBox");
+    function updateCount() {
+      if (!room) return;
+      const total = room.remoteParticipants.size + 1;
+      document.getElementById("viewer-count").textContent = `${total} online`;
+    }
+
+    function renderParticipants() {
+      const grid = document.getElementById("video-grid");
+      grid.innerHTML = "";
+      const all = [room.localParticipant, ...Array.from(room.remoteParticipants.values())].slice(0, 6);
+
+      all.forEach((p) => {
+        const tile = document.createElement("div");
+        tile.className = "video-tile";
+        const videoPub = Array.from(p.videoTrackPublications.values()).find(pub => pub.track);
+        if (videoPub && videoPub.track) {
+          const el = videoPub.track.attach();
+          el.autoplay = true;
+          el.playsInline = true;
+          if (p === room.localParticipant) el.muted = true;
+          tile.appendChild(el);
+        } else {
+          tile.innerHTML = `<div style="font-size:2rem;">👤</div>`;
+        }
+        const audioPub = Array.from(p.audioTrackPublications.values()).find(pub => pub.track);
+        if (audioPub && audioPub.track && p !== room.localParticipant) {
+          tile.appendChild(audioPub.track.attach());
+        }
+        const label = document.createElement("div");
+        label.className = "tile-label";
+        label.textContent = p === room.localParticipant ? `${p.identity} (You)` : p.identity;
+        tile.appendChild(label);
+        grid.appendChild(tile);
+      });
+
+      for (let i = all.length; i < 6; i++) {
+        const empty = document.createElement("div");
+        empty.className = "video-tile empty-seat";
+        empty.innerHTML = `<div>+</div><div>Seat ${i + 1}</div>`;
+        grid.appendChild(empty);
+      }
+    }
+
+    function addChat(name, text, isGift = false) {
+      const box = document.getElementById("chat-overlay");
       const div = document.createElement("div");
-      div.className = "chat-msg" + (isSys ? " sys" : "");
-      div.innerHTML = isSys ? text : `<span class="u">${user}</span>${text}`;
+      div.className = "chat-msg" + (isGift ? " gift-msg" : "");
+      div.innerHTML = `<b>${name}:</b> ${text}`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    function updateGridLayout() {
-      const grid = document.getElementById("videoGrid");
-      const count = grid.children.length;
-      grid.className = "video-grid" + (count > 1 ? ` count-${Math.min(count, 6)}` : "");
-      document.getElementById("statusSub").textContent = `LIVE • ${count}/6 Guests`;
-      document.getElementById("viewerCount").textContent = `👁 ${Math.max(1, count)}`;
+    function broadcast(data) {
+      if (!room) return;
+      const bytes = new TextEncoder().encode(JSON.stringify(data));
+      room.localParticipant.publishData(bytes, { reliable: true });
     }
 
-    function addOrGetTile(identity) {
-      let tile = document.getElementById(`tile-${identity}`);
-      if (!tile) {
-        tile = document.createElement("div");
-        tile.className = "tile";
-        tile.id = `tile-${identity}`;
-        const label = document.createElement("div");
-        label.className = "label";
-        label.textContent = identity;
-        tile.appendChild(label);
-        document.getElementById("videoGrid").appendChild(tile);
-        updateGridLayout();
-      }
-      return tile;
+    function sendChat() {
+      const input = document.getElementById("chat-text");
+      const text = input.value.trim();
+      if (!text) return;
+      addChat(myName, text);
+      broadcast({ type: "chat", name: myName, text });
+      input.value = "";
     }
 
-    async function joinRoom() {
-      currentRoom = document.getElementById("roomInput").value.trim() || "mchat-room-1";
-      currentUser = document.getElementById("userInput").value.trim() || ("user_" + Math.floor(Math.random() * 999));
-
-      document.getElementById("setupBox").style.display = "none";
-      document.getElementById("topBar").style.display = "flex";
-      document.getElementById("sideActions").style.display = "flex";
-      document.getElementById("chatBox").style.display = "flex";
-      document.getElementById("bottomBar").style.display = "flex";
-      document.getElementById("hostName").textContent = currentUser;
-      document.getElementById("hostAvatar").textContent = currentUser.charAt(0).toUpperCase();
-
-      addChat("", `Connecting to ${currentRoom}...`, true);
-
-      try {
-        const res = await fetch(`${TOKEN_SERVER}/token?room=${encodeURIComponent(currentRoom)}&user=${encodeURIComponent(currentUser)}`);
-        const { url, token } = await res.json();
-
-        room = new LivekitClient.Room();
-
-        room.on(LivekitClient.RoomEvent.TrackSubscribed, (track, pub, participant) => {
-          const tile = addOrGetTile(participant.identity);
-          tile.insertBefore(track.attach(), tile.firstChild);
-        });
-
-        room.on(LivekitClient.RoomEvent.ParticipantConnected, (participant) => {
-          addChat("", `${participant.identity} joined LIVE 👋`, true);
-        });
-
-        room.on(LivekitClient.RoomEvent.ParticipantDisconnected, (participant) => {
-          const tile = document.getElementById(`tile-${participant.identity}`);
-          if (tile) tile.remove();
-          updateGridLayout();
-          addChat("", `${participant.identity} left`, true);
-        });
-
-        await room.connect(url, token);
-        await room.localParticipant.enableCameraAndMicrophone();
-
-        const myTile = addOrGetTile(currentUser + " (You)");
-        const camPub = room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);
-        if (camPub && camPub.track) {
-          myTile.insertBefore(camPub.track.attach(), myTile.firstChild);
-        }
-
-        addChat("", `You are LIVE in ${currentRoom} 🔥`, true);
-      } catch (err) {
-        alert("Connection error: " + err.message);
-        leaveRoom();
-      }
+    function sendGift() {
+      if (coins < 50) return alert("Not enough coins! Tap the coin pill to top up.");
+      coins -= 50;
+      document.getElementById("coin-balance").textContent = coins;
+      addChat(myName, "sent a 🎁 Rose (50 coins)!", true);
+      broadcast({ type: "gift", name: myName, gift: "Rose (50 coins)" });
+      spawnHeart("🎁");
     }
 
-    async function leaveRoom() {
-      if (room) {
-        await room.disconnect();
-        room = null;
-      }
-      document.getElementById("videoGrid").innerHTML = "";
-      document.getElementById("chatBox").innerHTML = "";
-      document.getElementById("topBar").style.display = "none";
-      document.getElementById("sideActions").style.display = "none";
-      document.getElementById("chatBox").style.display = "none";
-      document.getElementById("bottomBar").style.display = "none";
-      document.getElementById("setupBox").style.display = "flex";
+    function buyCoins() {
+      coins += 500;
+      document.getElementById("coin-balance").textContent = coins;
+      addChat("Wallet", "+500 coins added!", true);
+    }
+
+    function sendHeart() {
+      spawnHeart("❤️");
+      broadcast({ type: "heart" });
+    }
+
+    function spawnHeart(symbol = "❤️") {
+      const h = document.createElement("div");
+      h.className = "floating-heart";
+      h.textContent = symbol;
+      h.style.right = (14 + Math.random() * 40) + "px";
+      document.getElementById("room").appendChild(h);
+      setTimeout(() => h.remove(), 2200);
     }
 
     async function toggleMic() {
       if (!room) return;
-      micOn = !micOn;
-      await room.localParticipant.setMicrophoneEnabled(micOn);
-      document.getElementById("micIcon").textContent = micOn ? "🎤" : "🔇";
-      document.getElementById("micLabel").textContent = micOn ? "Mic" : "Muted";
+      micEnabled = !micEnabled;
+      await room.localParticipant.setMicrophoneEnabled(micEnabled);
+      document.getElementById("mic-btn").textContent = micEnabled ? "🎤" : "🔇";
     }
 
     async function toggleCam() {
       if (!room) return;
-      camOn = !camOn;
-      await room.localParticipant.setCameraEnabled(camOn);
-      document.getElementById("camIcon").textContent = camOn ? "📷" : "🚫";
-      document.getElementById("camLabel").textContent = camOn ? "Cam" : "Off";
+      camEnabled = !camEnabled;
+      await room.localParticipant.setCameraEnabled(camEnabled);
+      document.getElementById("cam-btn").textContent = camEnabled ? "📷" : "🚫";
+      renderParticipants();
     }
 
-    function sendHeart() {
-      likes++;
-      document.getElementById("likeCount").textContent = likes;
-      const h = document.createElement("div");
-      h.className = "heart";
-      h.textContent = ["❤️","💖","🔥","✨","💜"][Math.floor(Math.random() * 5)];
-      h.style.right = (20 + Math.random() * 35) + "px";
-      document.body.appendChild(h);
-      setTimeout(() => h.remove(), 1800);
+    async function leaveRoom() {
+      if (room) await room.disconnect();
+      room = null;
+      document.getElementById("room").style.display = "none";
+      document.getElementById("lobby").style.display = "flex";
     }
-
-    function sendComment() {
-      const inp = document.getElementById("commentInput");
-      const val = inp.value.trim();
-      if (!val) return;
-      addChat(currentUser, val);
-      inp.value = "";
-    }
-
-    function toggleFollow() {
-      followed = !followed;
-      const btn = document.getElementById("followBtn");
-      btn.textContent = followed ? "Following" : "Follow";
-      btn.style.background = followed ? "#333" : "#fe2c55";
-    }
-
-    function shareRoom() {
-      const link = `${location.origin}${location.pathname}?room=${encodeURIComponent(currentRoom)}`;
-      if (navigator.share) {
-        navigator.share({ title: "Join my M•Chat LIVE!", url: link }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(link);
-        alert("Room link copied: " + link);
-      }
-    }
-
-    function openGifts() { document.getElementById("giftModal").style.display = "flex"; }
-    function closeGifts() { document.getElementById("giftModal").style.display = "none"; }
-    function openWallet() { document.getElementById("walletModal").style.display = "flex"; }
-    function closeWallet() { document.getElementById("walletModal").style.display = "none"; }
-
-    function sendGift(name, emoji, cost) {
-      if (coins < cost) {
-        alert("Not enough coins! Please top up.");
-        return;
-      }
-      coins -= cost;
-      updateCoinsUI();
-      closeGifts();
-      addChat("", `${currentUser} sent ${emoji} ${name} (${cost} Coins)`, true);
-      const b = document.getElementById("giftBanner");
-      b.innerHTML = `${emoji} <span>${currentUser} sent ${name}!</span>`;
-      b.style.display = "flex";
-      setTimeout(() => { b.style.display = "none"; }, 2800);
-      for (let i = 0; i < 4; i++) setTimeout(sendHeart, i * 120);
-    }
-
-    function topUp(amount) {
-      coins += amount;
-      updateCoinsUI();
-      alert(`+${amount} Coins added!`);
-    }
-
-    function withdrawCoins() {
-      if (coins <= 0) { alert("No balance to withdraw."); return; }
-      alert(`Withdrawal request submitted for ${coins} Coins ($${(coins * 0.01).toFixed(2)}).`);
-    }
-
-    // Auto-fill room from shared URL
-    const params = new URLSearchParams(location.search);
-    if (params.get("room")) document.getElementById("roomInput").value = params.get("room");
   </script>
 </body>
 </html>
