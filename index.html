@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#071b14">
 <title>M•Chat</title>
 <style>
-:root{--bg:#071b14;--panel:#10291f;--line:#28513d;--green:#20c878;--text:#f3fff8;--muted:#a9c2b5}
+:root{--bg:#071b14;--panel:#10291f;--line:#28513d;--green:#20c878;--red:#fe2c55;--text:#f3fff8;--muted:#a9c2b5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px Arial,sans-serif}
 header{position:sticky;top:0;z-index:5;background:#0b2419;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
 .logo{font-size:25px;font-weight:800;color:var(--green)}
-main{max-width:680px;margin:auto;padding:14px 14px 90px}
+main{max-width:680px;margin:auto;padding:14px 14px 96px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 h2{margin:0 0 12px}
 p{line-height:1.45}
@@ -20,441 +20,317 @@ input,select,button{font:inherit;border-radius:10px;padding:12px;border:1px soli
 input,select{background:#071b14;color:white}
 button{background:var(--green);color:#062014;font-weight:700;border:0;cursor:pointer}
 button.alt{background:#294b39;color:white}
+button.red{background:var(--red);color:white}
 button:disabled{opacity:.5}
-.row{display:flex;gap:8px}
+.row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1;min-width:0}
 .hidden{display:none!important}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;gap:6px;background:#0b2419;padding:9px max(8px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-nav button{font-size:13px;padding:11px 3px;margin:0}
-#video,#preview{width:100%;max-height:55vh;background:#000;border-radius:12px;object-fit:cover}
-#messages{height:38vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+nav button{font-size:12px;padding:10px 3px;margin:0}
+#preview{width:100%;max-height:52vh;background:#000;border-radius:12px;object-fit:cover}
+#messages{height:42vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .msg{background:#1b3d2b;padding:10px;border-radius:12px;overflow-wrap:anywhere}
-.msg small{display:block;color:var(--muted);margin-top:4px}
-#notice{color:#ffd37a;font-size:13px;white-space:pre-wrap}
-.pill{display:inline-block;background:#1d4732;padding:5px 9px;border-radius:30px;font-size:12px;color:#baffd5}
+.msg small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+#notice{color:#ffd37a;font-size:13px;white-space:pre-wrap;text-align:center;margin-top:8px}
+.pill{display:inline-block;background:#1d4732;padding:5px 10px;border-radius:30px;font-size:12px;color:#baffd5}
+.yt-wrap{position:relative;width:100%;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin-top:10px;background:#000}
+.yt-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.file-btn{display:block;text-align:center;background:#294b39;color:#fff;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;margin:6px 0;border:1px solid var(--line)}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">M•Chat</div>
-<span id="who" class="muted">Guest</span>
+  <div class="logo">M•Chat</div>
+  <span id="who" class="muted">Guest</span>
 </header>
 
 <main>
+  <section id="auth" class="card">
+    <h2>M•Chat — Galmaa'i / Seeni</h2>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password (qubee 6 ol)" autocomplete="current-password">
+    <div class="row">
+      <button id="register">Register</button>
+      <button id="login" class="alt">Login</button>
+    </div>
+    <div id="authNote" class="muted">Firebase config kee jalqaba galchi (gadi ilaali).</div>
+  </section>
 
-<section id="auth" class="card">
-<h2>M•Chat — Galmaa'i / Seeni</h2>
-<input id="email" type="email" placeholder="Email" autocomplete="email">
-<input id="password" type="password" placeholder="Password (qubee 6 ol)" autocomplete="current-password">
-<div class="row">
-<button id="register">Register</button>
-<button id="login" class="alt">Login</button>
-</div>
-<div id="authNote" class="muted">Firebase config kee jalqaba galchi (gadi ilaali).</div>
-</section>
+  <div id="app" class="hidden">
+    <section id="home" class="card page">
+      <span class="pill">M•Chat Full v2</span>
+      <h2>Baga nagaan dhuftan!</h2>
+      <p>Chat waliigalaa, Camera & Filter, akkasumas <b>YouTube Full Song / MP3 Player</b> amma sirriitti hojjetu.</p>
+      <button id="logout" class="alt">Logout</button>
+    </section>
 
-<div id="app" class="hidden">
+    <section id="chat" class="card page hidden">
+      <h2>💬 Chat waliigalaa</h2>
+      <div id="messages"></div>
+      <div class="row">
+        <input id="message" maxlength="500" placeholder="Ergaa barreessi...">
+        <button id="send" style="flex:0 0 90px">Ergi</button>
+      </div>
+      <p class="muted">Ergaan kun users seenuu danda'an hundaaf mul'ata.</p>
+    </section>
 
-<section id="home" class="card page">
-<span class="pill">M•Chat</span>
-<h2>Baga nagaan dhuftan!</h2>
-<p>Chat, kaameraa fi LIVE hubannoo jalqabaa. Tajaajiloota server barbaadan sirriitti qindeessuun booda ni hojjetu.</p>
-<button id="logout" class="alt">Logout</button>
-</section>
+    <section id="music" class="card page hidden">
+      <h2>🎵 Music & YouTube DJ</h2>
+      <p class="muted">Linkii YouTube (Share ➔ Copy link) asitti Paste godhii sirba guutuu osoo hin kutin taphachiisi.</p>
+      <div class="row">
+        <input id="ytUrl" placeholder="https://youtu.be/... ykn youtube.com/watch?v=...">
+        <button id="playYtBtn" class="red" style="flex:0 0 90px">▶️ YT</button>
+      </div>
+      <div id="ytContainer" class="hidden">
+        <div class="yt-wrap" id="ytFrame"></div>
+        <button id="stopYtBtn" class="alt">⏹ Dhaabi (Stop YouTube)</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <label class="file-btn">
+        📁 Sirba MP3 Bilbila Keessaa Taphachiisi
+        <input type="file" id="mp3File" accept="audio/*" class="hidden">
+      </label>
+      <audio id="mp3Player" controls class="hidden" style="width:100%;margin-top:8px"></audio>
+      <div id="mp3Name" class="muted"></div>
+    </section>
 
-<section id="chat" class="card page hidden">
-<h2>Chat waliigalaa</h2>
-<div id="messages"></div>
-<div class="row">
-<input id="message" maxlength="500" placeholder="Ergaa barreessi">
-<button id="send">Ergi</button>
-</div>
-<p class="muted">Ergaan kun users seenuu danda'an hundaaf mul'ata.</p>
-</section>
+    <section id="camera" class="card page hidden">
+      <h2>📷 Camera & Filter</h2>
+      <video id="preview" autoplay muted playsinline></video>
+      <select id="filter">
+        <option value="none">Filter: Original</option>
+        <option value="brightness(1.15) saturate(1.25)">Beauty Light</option>
+        <option value="sepia(.55) saturate(1.3)">Warm</option>
+        <option value="grayscale(1)">Black & White</option>
+        <option value="contrast(1.35) saturate(1.5)">Vivid</option>
+        <option value="hue-rotate(45deg) saturate(1.5)">Color Shift</option>
+        <option value="blur(1px) brightness(1.1)">Soft</option>
+      </select>
+      <div class="row">
+        <button id="startCam">Camera bani</button>
+        <button id="stopCam" class="alt">Cufi</button>
+      </div>
+      <div class="row">
+        <button id="record">Record</button>
+        <button id="stopRecord" class="alt">Stop & Save</button>
+      </div>
+      <a id="downloadVideo" class="hidden file-btn" style="background:var(--green);color:#062014" download="mchat-video.webm">⬇️ Video buufadhu</a>
+    </section>
 
-<section id="camera" class="card page hidden">
-<h2>Camera & Filter</h2>
-<video id="preview" autoplay muted playsinline></video>
-<select id="filter">
-<option value="none">Filter: Original</option>
-<option value="brightness(1.15) saturate(1.25)">Beauty Light</option>
-<option value="sepia(.55) saturate(1.3)">Warm</option>
-<option value="grayscale(1)">Black & White</option>
-<option value="contrast(1.35) saturate(1.5)">Vivid</option>
-<option value="hue-rotate(45deg) saturate(1.5)">Color Shift</option>
-<option value="blur(1px) brightness(1.1)">Soft</option>
-</select>
-<div class="row">
-<button id="startCam">Camera bani</button>
-<button id="stopCam" class="alt">Cufi</button>
-</div>
-<div class="row">
-<button id="record">Record</button>
-<button id="stopRecord" class="alt">Stop & Save</button>
-</div>
-<a id="downloadVideo" class="hidden" download="mchat-video.webm">Video buufadhu</a>
-<p class="muted">Filter kun CSS camera preview irratti hojjeta; AI face/background replacement miti.</p>
-</section>
+    <section id="live" class="card page hidden">
+      <h2>🔴 LIVE Studio</h2>
+      <span class="pill">LIVE Info & Setup</span>
+      <p>LIVE dhugaa (viidiyoo fi sagalee namoota biraatti live dabarsuu) hojjechuuf LiveKit/WebRTC server, room token fi signaling barbaachisa.</p>
+      <button id="liveInfo">LIVE setup odeeffannoo</button>
+      <p id="liveText" class="muted"></p>
+      <button id="goMusicFromLive" class="red">🎵 Music / YouTube DJ Bani</button>
+    </section>
 
-<section id="live" class="card page hidden">
-<h2>LIVE</h2>
-<p class="pill">Live feature — server setup barbaada</p>
-<p>LIVE dhugaa keessatti viidiyoo fi sagalee namoota biraatti dabarsuuf LiveKit/WebRTC server, room token fi signaling barbaachisa. HTML qofti kana guutuu hin danda'u.</p>
-<button id="liveInfo">LIVE setup odeeffannoo</button>
-<p id="liveText" class="muted"></p>
-</section>
+    <section id="profile" class="card page hidden">
+      <h2>👤 Profile</h2>
+      <p id="profileEmail" style="font-weight:700"></p>
+      <p class="muted">Maqaa fi suuraa profile itti aanu keessatti server storage waliin dabalama.</p>
+    </section>
+  </div>
 
-<section id="profile" class="card page hidden">
-<h2>Profile</h2>
-<p id="profileEmail"></p>
-<p class="muted">Maqaa fi suuraa profile itti aanu keessatti server storage waliin dabalama.</p>
-</section>
-</div>
+  <section class="card" id="cfgCard">
+    <h2>⚙️ Firebase qindeessi</h2>
+    <p class="muted">Firebase Console → Project settings → Your apps → Web app → Config. Gatiiwwan armaan gadii guuti; booda “Config save” tuqi.</p>
+    <input id="apiKey" placeholder="apiKey">
+    <input id="authDomain" placeholder="authDomain">
+    <input id="databaseURL" placeholder="databaseURL">
+    <input id="projectId" placeholder="projectId">
+    <input id="storageBucket" placeholder="storageBucket">
+    <input id="messagingSenderId" placeholder="messagingSenderId">
+    <input id="appId" placeholder="appId">
+    <button id="saveConfig">Config save</button>
+    <p class="muted">Config web app public identifier dha; private key ykn password hin galchin.</p>
+  </section>
 
-<section class="card">
-<h2>Firebase qindeessi</h2>
-<p class="muted">Firebase Console → Project settings → Your apps → Web app → Config. Gatiiwwan armaan gadii guuti; booda “Config save” tuqi.</p>
-<input id="apiKey" placeholder="apiKey">
-<input id="authDomain" placeholder="authDomain">
-<input id="databaseURL" placeholder="databaseURL">
-<input id="projectId" placeholder="projectId">
-<input id="storageBucket" placeholder="storageBucket">
-<input id="messagingSenderId" placeholder="messagingSenderId">
-<input id="appId" placeholder="appId">
-<button id="saveConfig">Config save</button>
-<p class="muted">Config web app public identifier dha; private key ykn password hin galchin.</p>
-</section>
-
-<p id="notice"></p>
+  <p id="notice"></p>
 </main>
 
 <nav id="nav" class="hidden">
-<button data-page="home">Home</button>
-<button data-page="chat">Chat</button>
-<button data-page="camera">Camera</button>
-<button data-page="live">LIVE</button>
-<button data-page="profile">Profile</button>
-</nav><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <button data-page="home">🏠<br>Home</button>
+  <button data-page="chat">💬<br>Chat</button>
+  <button data-page="music">🎵<br>Music</button>
+  <button data-page="camera">📷<br>Cam</button>
+  <button data-page="live">🔴<br>LIVE</button>
+  <button data-page="profile">👤<br>Me</button>
+</nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
 (()=> {
 const $=id=>document.getElementById(id);
 
-let auth=null;
-let db=null;
-let stream=null;
-let recorder=null;
-let chunks=[];
-let chatRef=null;
-let chatCb=null;
+let auth=null, db=null, stream=null, recorder=null, chunks=[], chatRef=null, chatCb=null;
+const fields=["apiKey","authDomain","databaseURL","projectId","storageBucket","messagingSenderId","appId"];
 
-const fields=[
-"apiKey",
-"authDomain",
-"databaseURL",
-"projectId",
-"storageBucket",
-"messagingSenderId",
-"appId"
-];
-
-function say(t){
-$("notice").textContent=t;
-}
-
+function say(t){$("notice").textContent=t;}
 function showPage(id){
-document.querySelectorAll(".page").forEach(x=>
-x.classList.toggle("hidden",x.id!==id)
-);
+  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==id));
 }
-
 function showUser(user){
-$("auth").classList.add("hidden");
-$("app").classList.remove("hidden");
-$("nav").classList.remove("hidden");
-
-$("who").textContent=user.email||"M•Chat";
-$("profileEmail").textContent=user.email||"";
-
-showPage("home");
-listenChat();
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("nav").classList.remove("hidden");
+  $("who").textContent=user.email||"M•Chat";
+  $("profileEmail").textContent=user.email||"";
+  showPage("home");
+  listenChat();
 }
-
 function showLogin(msg){
-$("auth").classList.remove("hidden");
-$("app").classList.add("hidden");
-$("nav").classList.add("hidden");
-
-if(msg){
-$("authNote").textContent=msg;
-}
+  $("auth").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  $("nav").classList.add("hidden");
+  if(msg)$("authNote").textContent=msg;
 }
 
 function getConfig(){
-let c={};
-
-fields.forEach(k=>{
-c[k]=localStorage.getItem("mchat_"+k)||"";
-});
-
-return c;
+  let c={};
+  fields.forEach(k=>{c[k]=localStorage.getItem("mchat_"+k)||"";});
+  return c;
 }
-
 function loadConfig(){
-const c=getConfig();
-
-fields.forEach(k=>{
-$(k).value=c[k]||"";
-});
+  const c=getConfig();
+  fields.forEach(k=>{$(k).value=c[k]||"";});
 }
-
 function initFirebase(){
-const c=getConfig();
-
-if(!c.apiKey||!c.projectId||!c.databaseURL){
-showLogin("Firebase config hin guutamne. Gadi guuti.");
-return;
-}
-
-try{
-if(firebase.apps.length){
-firebase.app().delete();
-}
-
-firebase.initializeApp(c);
-
-auth=firebase.auth();
-db=firebase.database();
-
-auth.onAuthStateChanged(u=>{
-u?showUser(u):showLogin("Email fi password galchi.");
-});
-
-}catch(e){
-showLogin("Firebase error: "+e.message);
-}
+  const c=getConfig();
+  if(!c.apiKey||!c.projectId||!c.databaseURL){
+    showLogin("Firebase config hin guutamne. Gadi guuti.");
+    return;
+  }
+  try{
+    if(firebase.apps.length){firebase.app().delete();}
+    firebase.initializeApp(c);
+    auth=firebase.auth();
+    db=firebase.database();
+    auth.onAuthStateChanged(u=>{u?showUser(u):showLogin("Email fi password galchi.");});
+  }catch(e){
+    showLogin("Firebase error: "+e.message);
+  }
 }
 
 $("saveConfig").onclick=()=>{
-fields.forEach(k=>{
-localStorage.setItem("mchat_"+k,$(k).value.trim());
-});
-
-initFirebase();
-
-say("Firebase config bilbila kana keessatti save ta'e.");
+  fields.forEach(k=>{localStorage.setItem("mchat_"+k,$(k).value.trim());});
+  initFirebase();
+  say("Firebase config bilbila kana keessatti save ta'e.");
 };
-
 $("register").onclick=async()=>{
-try{
-if(!auth) throw Error("Firebase config guuti.");
-
-await auth.createUserWithEmailAndPassword(
-$("email").value.trim(),
-$("password").value
-);
-
-}catch(e){
-$("authNote").textContent=e.message;
-}
+  try{
+    if(!auth)throw Error("Firebase config guuti.");
+    await auth.createUserWithEmailAndPassword($("email").value.trim(),$("password").value);
+  }catch(e){$("authNote").textContent=e.message;}
 };
-
 $("login").onclick=async()=>{
-try{
-if(!auth) throw Error("Firebase config guuti.");
-
-await auth.signInWithEmailAndPassword(
-$("email").value.trim(),
-$("password").value
-);
-
-}catch(e){
-$("authNote").textContent=e.message;
-}
+  try{
+    if(!auth)throw Error("Firebase config guuti.");
+    await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+  }catch(e){$("authNote").textContent=e.message;}
 };
+$("logout").onclick=()=>{if(auth)auth.signOut();};
 
-$("logout").onclick=()=>{
-if(auth) auth.signOut();
-};
-
-document.querySelectorAll("nav button").forEach(b=>{
-b.onclick=()=>showPage(b.dataset.page);
-});
+document.querySelectorAll("nav button").forEach(b=>{b.onclick=()=>showPage(b.dataset.page);});
+$("goMusicFromLive").onclick=()=>showPage("music");
 
 function listenChat(){
-
-if(!db||!auth?.currentUser) return;
-
-if(chatRef&&chatCb){
-chatRef.off("child_added",chatCb);
-}
-
-$("messages").innerHTML="";
-
-chatRef=db.ref("public_chat").limitToLast(100);
-
-chatCb=s=>{
-const m=s.val();
-
-if(!m) return;
-
-const d=document.createElement("div");
-const sm=document.createElement("small");
-
-d.className="msg";
-
-d.append(document.createTextNode(m.text||""));
-
-sm.textContent=
-(m.email||"User")+" · "+
-new Date(m.createdAt||Date.now()).toLocaleString();
-
-d.append(sm);
-
-$("messages").append(d);
-
-$("messages").scrollTop=$("messages").scrollHeight;
-};
-
-chatRef.on("child_added",chatCb,e=>{
-say("Chat error: "+e.message);
-});
+  if(!db||!auth?.currentUser)return;
+  if(chatRef&&chatCb)chatRef.off("child_added",chatCb);
+  $("messages").innerHTML="";
+  chatRef=db.ref("public_chat").limitToLast(100);
+  chatCb=s=>{
+    const m=s.val();if(!m)return;
+    const d=document.createElement("div"),sm=document.createElement("small");
+    d.className="msg";
+    d.append(document.createTextNode(m.text||""));
+    sm.textContent=(m.email||"User")+" · "+new Date(m.createdAt||Date.now()).toLocaleString();
+    d.append(sm);
+    $("messages").append(d);
+    $("messages").scrollTop=$("messages").scrollHeight;
+  };
+  chatRef.on("child_added",chatCb,e=>say("Chat error: "+e.message));
 }
 
 async function send(){
-
-let t=$("message").value.trim();
-
-if(!t||!auth?.currentUser) return;
-
-try{
-
-await db.ref("public_chat").push({
-text:t,
-email:auth.currentUser.email||"User",
-uid:auth.currentUser.uid,
-createdAt:firebase.database.ServerValue.TIMESTAMP
-});
-
-$("message").value="";
-
-}catch(e){
-say(e.message);
+  let t=$("message").value.trim();
+  if(!t||!auth?.currentUser)return;
+  try{
+    await db.ref("public_chat").push({text:t,email:auth.currentUser.email||"User",uid:auth.currentUser.uid,createdAt:firebase.database.ServerValue.TIMESTAMP});
+    $("message").value="";
+  }catch(e){say(e.message);}
 }
-}
-
 $("send").onclick=send;
+$("message").addEventListener("keydown",e=>{if(e.key==="Enter")send();});
 
-$("message").addEventListener("keydown",e=>{
-if(e.key==="Enter") send();
-});$("startCam").onclick=async()=>{
-
-try{
-
-stream=await navigator.mediaDevices.getUserMedia({
-video:{facingMode:"user"},
-audio:true
-});
-
-$("preview").srcObject=stream;
-
-say("Camera banameera.");
-
-}catch(e){
-
-say("Camera hin banamne: "+e.message);
-
+// YouTube Full Song + MP3 Player
+function getYtId(url){
+  const m=(url||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:"";
 }
+$("playYtBtn").onclick=()=>{
+  const id=getYtId($("ytUrl").value.trim());
+  if(!id){say("⚠️ Linkii YouTube sirrii galchi!");return;}
+  $("mp3Player").pause();
+  $("ytFrame").innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  $("ytContainer").classList.remove("hidden");
+  say("▶️ YouTube Full Song taphachaa jira!");
+};
+$("stopYtBtn").onclick=()=>{
+  $("ytFrame").innerHTML="";
+  $("ytContainer").classList.add("hidden");
+  say("⏹ YouTube dhaabbateera.");
+};
+$("mp3File").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  $("ytFrame").innerHTML="";$("ytContainer").classList.add("hidden");
+  const p=$("mp3Player");
+  p.src=URL.createObjectURL(f);
+  p.classList.remove("hidden");
+  p.play().catch(()=>{});
+  $("mp3Name").textContent="🎵 "+f.name;
+  say("▶️ Sirbi MP3 jalqabeera!");
 };
 
+// Camera & Filter
+$("startCam").onclick=async()=>{
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});
+    $("preview").srcObject=stream;
+    say("Camera banameera.");
+  }catch(e){say("Camera hin banamne: "+e.message);}
+};
 $("stopCam").onclick=()=>{
-
-if(stream){
-stream.getTracks().forEach(t=>t.stop());
-}
-
-stream=null;
-
-$("preview").srcObject=null;
-
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;$("preview").srcObject=null;
 };
-
-$("filter").onchange=()=>{
-$("preview").style.filter=$("filter").value;
-};
-
+$("filter").onchange=()=>{$("preview").style.filter=$("filter").value;};
 $("record").onclick=()=>{
-
-if(!stream){
-say("Dura camera bani.");
-return;
-}
-
-try{
-
-chunks=[];
-
-recorder=new MediaRecorder(stream);
-
-recorder.ondataavailable=e=>{
-if(e.data.size){
-chunks.push(e.data);
-}
+  if(!stream){say("Dura camera bani.");return;}
+  try{
+    chunks=[];recorder=new MediaRecorder(stream);
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    recorder.onstop=()=>{
+      let blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+      $("downloadVideo").href=URL.createObjectURL(blob);
+      $("downloadVideo").classList.remove("hidden");
+      say("Video qophaa'e. Link buufadhu tuqi.");
+    };
+    recorder.start();say("Recording jalqabe.");
+  }catch(e){say("Record hin milkoofne: "+e.message);}
 };
-
-recorder.onstop=()=>{
-
-let blob=new Blob(chunks,{
-type:recorder.mimeType||"video/webm"
-});
-
-let url=URL.createObjectURL(blob);
-
-$("downloadVideo").href=url;
-
-$("downloadVideo").classList.remove("hidden");
-
-$("downloadVideo").textContent="Video buufadhu";
-
-say("Video qophaa'e. Link buufadhu tuqi.");
-
-};
-
-recorder.start();
-
-say("Recording jalqabe.");
-
-}catch(e){
-
-say("Record hin milkoofne: "+e.message);
-
-}
-
-};
-
-$("stopRecord").onclick=()=>{
-
-if(recorder&&recorder.state!=="inactive"){
-recorder.stop();
-}
-
-};
-
+$("stopRecord").onclick=()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();};
 $("liveInfo").onclick=()=>{
-
-$("liveText").textContent=
-"Tarkaanfiin LIVE itti aanu: LiveKit Cloud project uumuu, URL/API secret server-side eeguu, token backend irraa maddisiisuu. Secret browser HTML keessa hin kaa'in.";
-
+  $("liveText").textContent="Tarkaanfiin LIVE itti aanu: LiveKit Cloud project uumuu, URL/API secret server-side eeguu, token backend irraa maddisiisuu. Secret browser HTML keessa hin kaa'in.";
 };
 
 loadConfig();
 initFirebase();
-
 })();
 </script>
-
 </body>
 </html>
+
