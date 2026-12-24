@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,29 +63,31 @@
     .big-heart { position: absolute; font-size: 90px; color: #fe2c55; pointer-events: none; z-index: 30; animation: popHeart 0.7s ease-out forwards; }
     @keyframes popHeart { 0%{transform:scale(0.3);opacity:1;} 50%{transform:scale(1.2);opacity:1;} 100%{transform:scale(1.5) translateY(-40px);opacity:0;} }
 
-    /* EFFECTS & ANIMATIONS */
-    .fx-beauty { filter: brightness(1.08) contrast(1.06) saturate(1.18); }
-    .fx-smooth { filter: blur(0.5px) brightness(1.1) contrast(0.95); }
-    .fx-cartoon { filter: contrast(1.85) saturate(2.3) brightness(1.05); }
-    .fx-color { filter: hue-rotate(85deg) saturate(1.65); }
-    .fx-ar { filter: sepia(0.35) saturate(1.8) brightness(1.1); }
-    .fx-flower { filter: saturate(1.4) brightness(1.12) hue-rotate(-15deg); }
-    .fx-burma { filter: contrast(1.2) sepia(0.2) saturate(1.5); }
-    .fx-double { filter: contrast(1.3) brightness(1.05) drop-shadow(8px 0 0 rgba(254,44,85,0.45)); }
+    /* HD CAMERA & BRIGHT EFFECTS */
+    .fx-hd { filter: brightness(1.12) contrast(1.06) saturate(1.08); }
+    .fx-beauty { filter: brightness(1.18) contrast(1.05) saturate(1.18); }
+    .fx-smooth { filter: blur(0.4px) brightness(1.16) contrast(0.98); }
+    .fx-cartoon { filter: contrast(1.85) saturate(2.3) brightness(1.08); }
+    .fx-color { filter: hue-rotate(85deg) saturate(1.65) brightness(1.1); }
+    .fx-ar { filter: sepia(0.35) saturate(1.8) brightness(1.15); }
+    .fx-flower { filter: saturate(1.4) brightness(1.16) hue-rotate(-15deg); }
+    .fx-burma { filter: contrast(1.2) sepia(0.2) saturate(1.5) brightness(1.12); }
+    .fx-double { filter: contrast(1.3) brightness(1.1) drop-shadow(8px 0 0 rgba(254,44,85,0.45)); }
     @keyframes animShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
     @keyframes animZoom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-    @keyframes animFlash { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.8)} }
+    @keyframes animFlash { 0%,100%{filter:brightness(1.1)} 50%{filter:brightness(1.9)} }
     .an-shake { animation: animShake 0.4s infinite; }
     .an-zoom { animation: animZoom 2s infinite; }
     .an-flash { animation: animFlash 0.6s infinite; }
 
-    /* FULL-SCREEN TIKTOK CAMERA STUDIO (No Stretch / Mirror Fix) */
+    /* FULL-SCREEN TIKTOK HD CAMERA STUDIO */
     #upload-screen { position: fixed; inset: 0; height: 100dvh; width: 100vw; z-index: 150; background: #000; overflow: hidden; padding: 0; }
-    #cam-video, #cam-img-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+    #cam-video, #cam-img-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111; }
     #cam-video.mirror { transform: scaleX(-1); }
+    #cam-perm-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fe2c55; color: #fff; border: none; padding: 12px 20px; border-radius: 24px; font-weight: 800; font-size: 14px; z-index: 15; display: none; }
     .cam-top-bar { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
     .cam-close-btn { background: none; border: none; color: #fff; font-size: 26px; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
-    .add-sound-pill { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; backdrop-filter: blur(6px); }
+    .add-sound-pill { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; backdrop-filter: blur(6px); cursor: pointer; }
     .cam-right-tools { position: absolute; top: 68px; right: 12px; display: flex; flex-direction: column; gap: 16px; align-items: center; z-index: 20; }
     .cam-tool-btn { background: none; border: none; color: #fff; font-size: 22px; display: flex; flex-direction: column; align-items: center; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
     .cam-tool-btn span { font-size: 10px; font-weight: 600; margin-top: 2px; }
@@ -107,7 +110,17 @@
     .cam-mode-tabs span { cursor: pointer; padding-bottom: 2px; }
     .cam-mode-tabs span.active { color: #fff; border-bottom: 2px solid #fff; }
 
-    /* EFFECTS DRAWER (Akka Suuraa 1000083571.jpg - Ethiopia & Global) */
+    /* ONLINE MUSIC ALBUM DRAWER */
+    #music-drawer { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 270; display: none; align-items: flex-end; }
+    .music-sheet { background: #14141b; width: 100%; max-height: 68dvh; border-radius: 20px 20px 0 0; padding: 14px; overflow-y: auto; }
+    .music-track-row { display: flex; align-items: center; justify-content: space-between; background: #1e1e29; padding: 10px; border-radius: 12px; margin-bottom: 8px; gap: 10px; }
+    .music-track-info { flex: 1; }
+    .music-track-info b { font-size: 13px; display: block; color: #fff; }
+    .music-track-info span { font-size: 11px; color: #aaa; }
+    .m-btn { padding: 6px 12px; border-radius: 14px; border: none; font-size: 11px; font-weight: 700; background: #2c2c3c; color: #fff; }
+    .m-btn.use { background: #fe2c55; }
+
+    /* EFFECTS DRAWER */
     #effects-drawer { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 255; display: none; align-items: flex-end; }
     .fx-sheet { background: #141418; width: 100%; max-height: 62dvh; border-radius: 20px 20px 0 0; padding: 14px; overflow-y: auto; }
     .fx-search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -122,13 +135,16 @@
     .fx-card b { font-size: 13px; display: block; color: #fff; }
     .fx-card span { font-size: 11px; color: #aaa; }
 
-    /* COINS PAYMENT MODAL (Telebirr, CBE, International) */
+    /* COINS & REVENUE MODAL (Telebirr, CBE, International + Monetization) */
     #coin-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 280; display: none; align-items: flex-end; }
-    .coin-sheet { background: #16161e; width: 100%; border-radius: 20px 20px 0 0; padding: 18px; }
-    .pay-method-btn { width: 100%; padding: 12px; margin-top: 8px; border-radius: 12px; border: 1px solid #333; background: #22222f; color: #fff; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .coin-sheet { background: #16161e; width: 100%; max-height: 78dvh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px; }
+    .pay-method-btn { width: 100%; padding: 12px; margin-top: 8px; border-radius: 12px; border: 1px solid #333; background: #22222f; color: #fff; font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+    .pay-method-btn small { display: block; color: #25f4ee; font-weight: 400; font-size: 11px; }
     .pay-method-btn.tele { border-color: #00b0ff; }
     .pay-method-btn.cbe { border-color: #9c27b0; }
     .pay-method-btn.intl { border-color: #ffd700; }
+    .rev-box { background: #1e1e2c; border-radius: 12px; padding: 10px; margin-top: 12px; font-size: 12px; color: #ddd; border: 1px solid #333; }
+    .rev-box b { color: #ffd700; display: block; margin-bottom: 4px; }
 
     /* POST SHEET */
     #post-sheet { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 260; display: none; align-items: flex-end; }
@@ -177,8 +193,8 @@
     .prof-avatar-tik { width: 84px; height: 84px; border-radius: 50%; background: #fe2c55; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; position: relative; flex-shrink: 0; }
     .prof-plus-badge { position: absolute; bottom: 0; right: 0; background: #25f4ee; color: #000; width: 24px; height: 24px; border-radius: 50%; font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
     .prof-bio-tik { padding: 0 16px; font-size: 13px; color: #222; }
-    .prof-btn-row { display: flex; gap: 8px; padding: 10px 16px; }
-    .prof-pill-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid #ddd; background: #f8f8f8; color: #111; font-size: 12px; font-weight: 700; }
+    .prof-btn-row { display: flex; gap: 8px; padding: 10px 16px; flex-wrap: wrap; }
+    .prof-pill-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid #ddd; background: #f8f8f8; color: #111; font-size: 12px; font-weight: 700; }
     .prof-tabs { display: flex; justify-content: space-around; border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 10px 0; font-size: 18px; color: #777; }
     .prof-tabs .active { color: #111; border-bottom: 2px solid #111; padding-bottom: 4px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
@@ -278,19 +294,17 @@
       <div id="search-results"></div>
     </div>
 
-    <!-- FULL-SCREEN TIKTOK CAMERA STUDIO -->
+    <!-- FULL-SCREEN HD TIKTOK CAMERA STUDIO -->
     <div id="upload-screen" class="screen">
-      <video id="cam-video" class="mirror" autoplay muted playsinline></video>
+      <video id="cam-video" class="mirror fx-hd" autoplay muted playsinline></video>
+      <button id="cam-perm-btn" onclick="openCamera()">📹 HD Camera Bani</button>
       <img id="cam-img-preview" style="display:none;" />
       <div class="text-overlay-live" id="prev-text" style="top:45%; left:0; right:0;"></div>
       <div class="rec-badge" id="rec-badge">● REC 0s</div>
 
       <div class="cam-top-bar">
         <button class="cam-close-btn" onclick="closeCameraStudio()">✕</button>
-        <label class="add-sound-pill">
-          ♪ Add sound
-          <input type="file" accept="audio/*" onchange="pickStudioMusic(event)" />
-        </label>
+        <button class="add-sound-pill" onclick="openMusicDrawer()">♪ Add sound</button>
         <div style="width:26px;"></div>
       </div>
 
@@ -332,7 +346,23 @@
       </div>
     </div>
 
-    <!-- EFFECTS DRAWER (Ethiopia & Global) -->
+    <!-- ONLINE MUSIC ALBUM DRAWER -->
+    <div id="music-drawer" onclick="if(event.target===this)this.style.display='none'">
+      <div class="music-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b>🎵 Online Music Album</b>
+          <button onclick="document.getElementById('music-drawer').style.display='none'" style="background:none;border:none;color:#fff;font-size:18px;">✕</button>
+        </div>
+        <input class="input" id="music-search" placeholder="Barbaadi (Search songs/beats)..." oninput="renderMusicAlbum()" style="margin-bottom:10px;" />
+        <label class="btn btn-secondary" style="display:block;text-align:center;margin-bottom:12px;">
+          📁 Bilbila keessaa filadhu (Upload Audio)
+          <input type="file" accept="audio/*" onchange="pickStudioMusic(event)" />
+        </label>
+        <div id="music-album-list"></div>
+      </div>
+    </div>
+
+    <!-- EFFECTS DRAWER -->
     <div id="effects-drawer" onclick="if(event.target===this)this.style.display='none'">
       <div class="fx-sheet">
         <div class="fx-search-row">
@@ -347,17 +377,30 @@
       </div>
     </div>
 
-    <!-- COINS PAYMENT MODAL (Telebirr, CBE, International) -->
+    <!-- COINS & MONETIZATION MODAL -->
     <div id="coin-modal" onclick="if(event.target===this)this.style.display='none'">
       <div class="coin-sheet">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <b>🪙 Coins Biti (Buy Coins)</b>
           <button onclick="document.getElementById('coin-modal').style.display='none'" style="background:none;border:none;color:#fff;font-size:18px;">✕</button>
         </div>
         <input class="input" id="coin-amount" type="number" value="500" placeholder="Baay'ina Coins (e.g. 500)" />
-        <button class="pay-method-btn tele" onclick="payCoins('Telebirr')"><span>🇪🇹 Telebirr</span><span>Pay ›</span></button>
-        <button class="pay-method-btn cbe" onclick="payCoins('CBE / CBE Birr')"><span>🏦 CBE / CBE Birr</span><span>Pay ›</span></button>
-        <button class="pay-method-btn intl" onclick="payCoins('International (Visa/Mastercard/PayPal)')"><span>🌍 International Card / PayPal</span><span>Pay ›</span></button>
+        <button class="pay-method-btn tele" onclick="payCoins('Telebirr', ADMIN_TELEBIRR)">
+          <div>🇪🇹 Telebirr<small id="lbl-tele"></small></div><span>Pay ›</span>
+        </button>
+        <button class="pay-method-btn cbe" onclick="payCoins('CBE / CBE Birr', ADMIN_CBE)">
+          <div>🏦 CBE / CBE Birr<small id="lbl-cbe"></small></div><span>Pay ›</span>
+        </button>
+        <button class="pay-method-btn intl" onclick="payCoins('International Card / PayPal', ADMIN_INTL)">
+          <div>🌍 International (Visa / PayPal)<small id="lbl-intl"></small></div><span>Pay ›</span>
+        </button>
+        <div class="rev-box">
+          <b>💰 Karaalee Galii (Monetization):</b>
+          • 🎁 <b>LIVE Gifts:</b> Komishinii %30–%50 kennaa ergamu irraa.<br>
+          • ⭐ <b>VIP Badge:</b> Ji'aan kaffaltii Verified Badge.<br>
+          • 📢 <b>Boost Video:</b> Viidiyoo gubbaa For You irratti baasuuf.<br>
+          • 🤝 <b>Referral:</b> Nama affeeraniif Coins Bonus.
+        </div>
       </div>
     </div>
 
@@ -395,7 +438,7 @@
         <button class="l-btn red" id="btn-go-live" onclick="joinLive()">🔴 Go LIVE</button>
         <button class="l-btn" id="btn-leave-live" style="display:none;" onclick="leaveLive()">⬛ Leave</button>
         <button class="l-btn" onclick="openYT()">▶️ YT</button>
-        <button class="l-btn" onclick="openDJMenu()">🎧 DJ</button>
+        <button class="l-btn" onclick="openMusicDrawer()">🎧 DJ</button>
         <button class="l-btn gold" onclick="buyCoins()">🪙 Coins</button>
         <button class="l-btn" onclick="sendGift()">🎁 Gift</button>
         <button class="l-btn" onclick="inviteGuest()">➕ Invite</button>
@@ -472,6 +515,7 @@
       <div class="prof-bio-tik" id="prof-bio">God is good!</div>
       <div class="prof-btn-row">
         <button class="prof-pill-btn" onclick="buyCoins()">🪙 Coins (<span id="prof-coins">100</span>)</button>
+        <button class="prof-pill-btn" onclick="alert('⭐ VIP Verified Badge: Ji\'aan $2.99 / 150 ETB — Telebirr/CBE kaffali!')">⭐ VIP</button>
         <button class="prof-pill-btn" onclick="editBio()">Edit bio</button>
       </div>
       <div class="prof-tabs">
@@ -518,9 +562,14 @@
   </div>
 
   <audio id="dj-audio" loop></audio>
-  <input type="file" id="dj-file-input" accept="audio/*" style="display:none;" onchange="loadDJFile(event)" />
 
   <script>
+    // ======= PAYMENT ACCOUNTS (Lakkoofsa kee sirrii asitti galchi!) =======
+    const ADMIN_TELEBIRR = "09XX XXX XXX (Telebirr)";
+    const ADMIN_CBE      = "1000XXXXXXXXX (CBE)";
+    const ADMIN_INTL     = "paypal.me/yourname (Visa/PayPal)";
+    // ======================================================================
+
     const firebaseConfig = {
       apiKey: "AIzaSyBdEBW4L2xlBhhBaPqNDWtlhXz_cTe601c",
       authDomain: "mchat-live-5b921.firebaseapp.com",
@@ -542,21 +591,58 @@
     let currentUser = { uid: "guest", name: "Guest", email: "" };
     let isLoggedIn = false, allPosts = [], liveRoom = null, activeCommentPost = null;
     let myCoins = 100, myFollowing = [], myFriends = [], djPlaying = false, lastTap = 0;
-    let selectedFile = null, selectedType = null, currentFx = "", currentAnim = "", currentSpeed = 1, overlayTextVal = "";
+    let selectedFile = null, selectedType = null, currentFx = "fx-hd", currentAnim = "", currentSpeed = 1, overlayTextVal = "";
     let camStream = null, facingMode = "user", recorder = null, recChunks = [], recTimer = null, recSecs = 0;
     let fxRegion = "ethiopia";
 
+    document.getElementById("lbl-tele").textContent = ADMIN_TELEBIRR;
+    document.getElementById("lbl-cbe").textContent = ADMIN_CBE;
+    document.getElementById("lbl-intl").textContent = ADMIN_INTL;
+
+    // ONLINE MUSIC ALBUM TRACKS
+    const ONLINE_ALBUM = [
+      { title: "Oromo Beat Vibe", artist: "M•Chat Album", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+      { title: "Habesha Groove", artist: "M•Chat Album", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+      { title: "Afro Dance Mix", artist: "M•Chat Album", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+      { title: "Night Chill Beat", artist: "M•Chat Album", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+      { title: "Party Bass Drop", artist: "M•Chat Album", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" }
+    ];
+
+    function openMusicDrawer() { document.getElementById("music-drawer").style.display = "flex"; renderMusicAlbum(); }
+    function renderMusicAlbum() {
+      const q = (document.getElementById("music-search")?.value || "").toLowerCase();
+      const box = document.getElementById("music-album-list"); box.innerHTML = "";
+      ONLINE_ALBUM.filter(t => !q || (t.title + t.artist).toLowerCase().includes(q)).forEach((t, i) => {
+        box.innerHTML += `<div class="music-track-row">
+          <div class="music-track-info"><b>🎵 ${t.title}</b><span>${t.artist}</span></div>
+          <button class="m-btn" onclick="previewAlbumTrack('${t.url}')">▶</button>
+          <button class="m-btn use" onclick="useAlbumTrack('${t.title}','${t.url}')">Use</button>
+        </div>`;
+      });
+    }
+    function previewAlbumTrack(url) {
+      const a = document.getElementById("dj-audio");
+      if (a.src === url && !a.paused) { a.pause(); djPlaying = false; }
+      else { a.src = url; a.play(); djPlaying = true; }
+    }
+    function useAlbumTrack(title, url) {
+      const a = document.getElementById("dj-audio"); a.src = url; a.play(); djPlaying = true;
+      document.getElementById("selected-sound-name").textContent = "🎵 Sound: " + title;
+      document.getElementById("music-drawer").style.display = "none";
+      alert("🎵 Selected: " + title);
+    }
+
     const EFFECTS_DATA = {
       ethiopia: [
+        { name: "HD Bright", uses: "Default", icon: "☀️", cls: "fx-hd" },
         { name: "Photo Flower", uses: "119.1K", icon: "🌸", cls: "fx-flower" },
         { name: "REAL Beauty", uses: "1.1M", icon: "✨", cls: "fx-beauty" },
         { name: "double me", uses: "24.8K", icon: "🪞", cls: "fx-double" },
         { name: "Photo Burma", uses: "583.7K", icon: "🌹", cls: "fx-burma" },
-        { name: "Happy Year", uses: "239K", icon: "🎆", cls: "fx-color" },
         { name: "Cute Bear", uses: "94.2K", icon: "🧸", cls: "fx-smooth" }
       ],
       global: [
-        { name: "Normal", uses: "Original", icon: "⚪", cls: "" },
+        { name: "Normal HD", uses: "Original", icon: "⚪", cls: "fx-hd" },
         { name: "Cartoon FX", uses: "3.2M", icon: "🎨", cls: "fx-cartoon" },
         { name: "AR Lens", uses: "890K", icon: "🎭", cls: "fx-ar" },
         { name: "Color Pop", uses: "1.5M", icon: "🌈", cls: "fx-color" },
@@ -647,21 +733,25 @@
       btn.classList.add("active"); renderFeed();
     }
 
-    // FIXED CAMERA (No Stretching / Smooth Aspect Ratio / Mirror on Front Cam)
+    // HD BRIGHT CAMERA (1080p + Auto Brightness Fix)
     async function openCamera() {
+      const permBtn = document.getElementById("cam-perm-btn");
       try {
         if (camStream) camStream.getTracks().forEach(t => t.stop());
         const constraints = {
-          video: { facingMode, width: { ideal: 720 }, height: { ideal: 1280 } },
+          video: { facingMode, width: { ideal: 1080 }, height: { ideal: 1920 } },
           audio: true
         };
         camStream = await navigator.mediaDevices.getUserMedia(constraints);
         const v = document.getElementById("cam-video");
         v.srcObject = camStream;
         v.style.display = "block";
-        v.classList.toggle("mirror", facingMode === "user");
+        v.className = `${facingMode==='user'?'mirror':''} ${currentFx} ${currentAnim}`;
+        permBtn.style.display = "none";
         document.getElementById("cam-img-preview").style.display = "none";
-      } catch (e) { console.log("Cam err:", e); }
+      } catch (e) {
+        permBtn.style.display = "block";
+      }
     }
     function closeCameraStudio() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
@@ -682,7 +772,7 @@
       if (v) v.className = `${facingMode==='user'?'mirror':''} ${currentFx} ${currentAnim}`;
     }
     function applyFx(fx, el) {
-      currentFx = fx;
+      currentFx = fx || "fx-hd";
       if (el) {
         document.querySelectorAll(".filter-thumb").forEach(t => t.classList.remove("active"));
         el.classList.add("active");
@@ -698,6 +788,7 @@
       const f = e.target.files[0]; if (!f) return;
       document.getElementById("selected-sound-name").textContent = "🎵 Sound: " + f.name;
       const a = document.getElementById("dj-audio"); a.src = URL.createObjectURL(f); a.play(); djPlaying = true;
+      document.getElementById("music-drawer").style.display = "none";
     }
     function previewGalleryFile(e) {
       const f = e.target.files[0]; if (!f) return;
@@ -710,13 +801,13 @@
       const activeMode = document.querySelector(".dur-chip.active")?.textContent || "15s";
       if (activeMode === "PHOTO") {
         const v = document.getElementById("cam-video");
-        if (!camStream) return alert("Dura Camera bani!");
+        if (!camStream) return openCamera();
         const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
         c.getContext("2d").drawImage(v, 0, 0);
         c.toBlob(b => { selectedFile = b; selectedType = "image"; openPostSheet(); });
         return;
       }
-      if (!camStream) return alert("Camera hin banamne!");
+      if (!camStream) return openCamera();
       const inner = document.getElementById("shutter-inner"), badge = document.getElementById("rec-badge");
       if (recorder && recorder.state === "recording") {
         recorder.stop(); clearInterval(recTimer); badge.style.display = "none"; inner.classList.remove("recording"); return;
@@ -755,10 +846,10 @@
 
     // COINS PAYMENT (Telebirr, CBE, International)
     function buyCoins() { document.getElementById("coin-modal").style.display = "flex"; }
-    function payCoins(method) {
+    function payCoins(method, acct) {
       const amt = parseInt(document.getElementById("coin-amount").value || "500");
       if (amt <= 0) return alert("Baay'ina coins sirrii galchi!");
-      const ref = prompt(`${method} irraa kaffaltii raawwachuuf Lakkoofsa/Ref galchi:`);
+      const ref = prompt(`${method}\nAccount: ${acct}\n\nErga kaffaltii raawwattee Transaction ID / Ref galchi:`);
       if (!ref) return;
       myCoins += amt;
       document.getElementById("coin-bal").textContent = myCoins;
@@ -949,19 +1040,6 @@
     }
     function takeSeat(n) { const s = document.getElementById("seat-" + n); s.classList.add("taken"); s.innerHTML = `🎤<br>${currentUser.name}`; }
     function inviteGuest() { const u = prompt("Maqaa nama Guest gochuu barbaaddu barreessi:"); if (u) alert(`➕ Invite gara @${u} ergameera!`); }
-    function openDJMenu() {
-      if (confirm("OK = Bilbila keessaa Music filadhu\nCancel = DJ Audio Play/Pause")) { document.getElementById("dj-file-input").click(); }
-      else {
-        const a = document.getElementById("dj-audio");
-        if (!a.src) a.src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
-        if (djPlaying) { a.pause(); djPlaying = false; } else { a.play(); djPlaying = true; }
-      }
-    }
-    function loadDJFile(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const a = document.getElementById("dj-audio"); a.src = URL.createObjectURL(f); a.play(); djPlaying = true;
-      alert("🎧 DJ Playing: " + f.name);
-    }
     function openYT() {
       const f = document.getElementById("yt-frame");
       if (f.style.display === "block") { f.style.display = "none"; f.src = ""; return; }
@@ -1003,4 +1081,3 @@
   </script>
 </body>
 </html>
-
