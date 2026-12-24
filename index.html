@@ -63,25 +63,29 @@
     @keyframes popHeart { 0%{transform:scale(0.3);opacity:1;} 50%{transform:scale(1.2);opacity:1;} 100%{transform:scale(1.5) translateY(-40px);opacity:0;} }
 
     /* EFFECTS & ANIMATIONS */
-    .fx-beauty { filter: brightness(1.08) contrast(1.05) saturate(1.15); }
-    .fx-smooth { filter: blur(0.6px) brightness(1.1) contrast(0.95); }
+    .fx-beauty { filter: brightness(1.08) contrast(1.06) saturate(1.18); }
+    .fx-smooth { filter: blur(0.5px) brightness(1.1) contrast(0.95); }
     .fx-cartoon { filter: contrast(1.85) saturate(2.3) brightness(1.05); }
     .fx-color { filter: hue-rotate(85deg) saturate(1.65); }
     .fx-ar { filter: sepia(0.35) saturate(1.8) brightness(1.1); }
+    .fx-flower { filter: saturate(1.4) brightness(1.12) hue-rotate(-15deg); }
+    .fx-burma { filter: contrast(1.2) sepia(0.2) saturate(1.5); }
+    .fx-double { filter: contrast(1.3) brightness(1.05) drop-shadow(8px 0 0 rgba(254,44,85,0.45)); }
     @keyframes animShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-    @keyframes animZoom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
-    @keyframes animFlash { 0%,100%{filter:brightness(1)} 50%{filter:brightness(2)} }
+    @keyframes animZoom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+    @keyframes animFlash { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.8)} }
     .an-shake { animation: animShake 0.4s infinite; }
     .an-zoom { animation: animZoom 2s infinite; }
     .an-flash { animation: animFlash 0.6s infinite; }
 
-    /* FULL-SCREEN TIKTOK CAMERA STUDIO (+ CREATE - Suuraa 2ffaa 1000083569.jpg) */
+    /* FULL-SCREEN TIKTOK CAMERA STUDIO (No Stretch / Mirror Fix) */
     #upload-screen { position: fixed; inset: 0; height: 100dvh; width: 100vw; z-index: 150; background: #000; overflow: hidden; padding: 0; }
     #cam-video, #cam-img-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+    #cam-video.mirror { transform: scaleX(-1); }
     .cam-top-bar { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
     .cam-close-btn { background: none; border: none; color: #fff; font-size: 26px; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
     .add-sound-pill { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; backdrop-filter: blur(6px); }
-    .cam-right-tools { position: absolute; top: 68px; right: 12px; display: flex; flex-direction: column; gap: 18px; align-items: center; z-index: 20; }
+    .cam-right-tools { position: absolute; top: 68px; right: 12px; display: flex; flex-direction: column; gap: 16px; align-items: center; z-index: 20; }
     .cam-tool-btn { background: none; border: none; color: #fff; font-size: 22px; display: flex; flex-direction: column; align-items: center; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
     .cam-tool-btn span { font-size: 10px; font-weight: 600; margin-top: 2px; }
     .rec-badge { position: absolute; top: 56px; left: 14px; background: rgba(254,44,85,0.95); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; display: none; z-index: 25; }
@@ -103,7 +107,30 @@
     .cam-mode-tabs span { cursor: pointer; padding-bottom: 2px; }
     .cam-mode-tabs span.active { color: #fff; border-bottom: 2px solid #fff; }
 
-    /* POST SHEET (Slides up after recording/choosing media) */
+    /* EFFECTS DRAWER (Akka Suuraa 1000083571.jpg - Ethiopia & Global) */
+    #effects-drawer { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 255; display: none; align-items: flex-end; }
+    .fx-sheet { background: #141418; width: 100%; max-height: 62dvh; border-radius: 20px 20px 0 0; padding: 14px; overflow-y: auto; }
+    .fx-search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .fx-search-row input { flex: 1; padding: 9px 14px; border-radius: 20px; border: none; background: #26262e; color: #fff; font-size: 13px; }
+    .fx-region-tabs { display: flex; gap: 10px; margin-bottom: 12px; }
+    .fx-region-btn { padding: 6px 14px; border-radius: 16px; border: none; font-size: 12px; font-weight: 700; background: #26262e; color: #bbb; }
+    .fx-region-btn.active { background: #fff; color: #000; }
+    .fx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fx-card { display: flex; align-items: center; gap: 10px; background: #1e1e26; padding: 8px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; }
+    .fx-card.active { border-color: #fe2c55; }
+    .fx-icon-box { width: 46px; height: 46px; border-radius: 10px; background: linear-gradient(135deg, #fe2c55, #6c2bd9); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .fx-card b { font-size: 13px; display: block; color: #fff; }
+    .fx-card span { font-size: 11px; color: #aaa; }
+
+    /* COINS PAYMENT MODAL (Telebirr, CBE, International) */
+    #coin-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 280; display: none; align-items: flex-end; }
+    .coin-sheet { background: #16161e; width: 100%; border-radius: 20px 20px 0 0; padding: 18px; }
+    .pay-method-btn { width: 100%; padding: 12px; margin-top: 8px; border-radius: 12px; border: 1px solid #333; background: #22222f; color: #fff; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .pay-method-btn.tele { border-color: #00b0ff; }
+    .pay-method-btn.cbe { border-color: #9c27b0; }
+    .pay-method-btn.intl { border-color: #ffd700; }
+
+    /* POST SHEET */
     #post-sheet { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 260; display: none; align-items: flex-end; }
     .post-sheet-inner { background: #16161e; width: 100%; border-radius: 20px 20px 0 0; padding: 16px; }
     input[type="file"] { display: none; }
@@ -251,9 +278,9 @@
       <div id="search-results"></div>
     </div>
 
-    <!-- FULL-SCREEN TIKTOK CAMERA STUDIO (Akka Suuraa 1000083569.jpg) -->
+    <!-- FULL-SCREEN TIKTOK CAMERA STUDIO -->
     <div id="upload-screen" class="screen">
-      <video id="cam-video" autoplay muted playsinline></video>
+      <video id="cam-video" class="mirror" autoplay muted playsinline></video>
       <img id="cam-img-preview" style="display:none;" />
       <div class="text-overlay-live" id="prev-text" style="top:45%; left:0; right:0;"></div>
       <div class="rec-badge" id="rec-badge">● REC 0s</div>
@@ -271,7 +298,7 @@
         <button class="cam-tool-btn" onclick="flipCamera()">🔄<span>Flip</span></button>
         <button class="cam-tool-btn" onclick="toggleAnim('an-flash')">⚡<span>Flash</span></button>
         <button class="cam-tool-btn" onclick="cycleSpeed()">⏱<span id="spd-lbl">1x</span></button>
-        <button class="cam-tool-btn" onclick="toggleAnim('an-zoom')">⊞<span>Zoom</span></button>
+        <button class="cam-tool-btn" onclick="openEffectsDrawer()">✨<span>Effects</span></button>
         <button class="cam-tool-btn" onclick="promptOverlayText()">T<span>Text</span></button>
       </div>
 
@@ -285,12 +312,12 @@
         </div>
 
         <div class="cam-shutter-row">
-          <div class="filter-thumb active" onclick="applyFx('',this)">Norm</div>
+          <div class="filter-thumb active" onclick="openEffectsDrawer()">✨</div>
           <div class="filter-thumb" onclick="applyFx('fx-beauty',this)">Bty</div>
           <div class="shutter-outer" onclick="handleShutter()">
             <div class="shutter-inner" id="shutter-inner"></div>
           </div>
-          <div class="filter-thumb" onclick="applyFx('fx-cartoon',this)">Cart</div>
+          <div class="filter-thumb" onclick="applyFx('fx-flower',this)">Flwr</div>
           <label class="gallery-thumb" title="Upload Video/Photo">
             🖼️
             <input type="file" accept="video/*,image/*" onchange="previewGalleryFile(event)" />
@@ -302,6 +329,35 @@
           <span class="active">CAMERA</span>
           <span onclick="openPostSheet()">CREATE</span>
         </div>
+      </div>
+    </div>
+
+    <!-- EFFECTS DRAWER (Ethiopia & Global) -->
+    <div id="effects-drawer" onclick="if(event.target===this)this.style.display='none'">
+      <div class="fx-sheet">
+        <div class="fx-search-row">
+          <button onclick="document.getElementById('effects-drawer').style.display='none'" style="background:none;border:none;color:#fff;font-size:20px;">‹</button>
+          <input id="fx-search" placeholder="Effect names or styles" oninput="renderEffectsGrid()" />
+        </div>
+        <div class="fx-region-tabs">
+          <button class="fx-region-btn active" onclick="setFxRegion('ethiopia',this)">Ethiopia</button>
+          <button class="fx-region-btn" onclick="setFxRegion('global',this)">Global</button>
+        </div>
+        <div class="fx-grid" id="fx-grid"></div>
+      </div>
+    </div>
+
+    <!-- COINS PAYMENT MODAL (Telebirr, CBE, International) -->
+    <div id="coin-modal" onclick="if(event.target===this)this.style.display='none'">
+      <div class="coin-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <b>🪙 Coins Biti (Buy Coins)</b>
+          <button onclick="document.getElementById('coin-modal').style.display='none'" style="background:none;border:none;color:#fff;font-size:18px;">✕</button>
+        </div>
+        <input class="input" id="coin-amount" type="number" value="500" placeholder="Baay'ina Coins (e.g. 500)" />
+        <button class="pay-method-btn tele" onclick="payCoins('Telebirr')"><span>🇪🇹 Telebirr</span><span>Pay ›</span></button>
+        <button class="pay-method-btn cbe" onclick="payCoins('CBE / CBE Birr')"><span>🏦 CBE / CBE Birr</span><span>Pay ›</span></button>
+        <button class="pay-method-btn intl" onclick="payCoins('International (Visa/Mastercard/PayPal)')"><span>🌍 International Card / PayPal</span><span>Pay ›</span></button>
       </div>
     </div>
 
@@ -488,6 +544,43 @@
     let myCoins = 100, myFollowing = [], myFriends = [], djPlaying = false, lastTap = 0;
     let selectedFile = null, selectedType = null, currentFx = "", currentAnim = "", currentSpeed = 1, overlayTextVal = "";
     let camStream = null, facingMode = "user", recorder = null, recChunks = [], recTimer = null, recSecs = 0;
+    let fxRegion = "ethiopia";
+
+    const EFFECTS_DATA = {
+      ethiopia: [
+        { name: "Photo Flower", uses: "119.1K", icon: "🌸", cls: "fx-flower" },
+        { name: "REAL Beauty", uses: "1.1M", icon: "✨", cls: "fx-beauty" },
+        { name: "double me", uses: "24.8K", icon: "🪞", cls: "fx-double" },
+        { name: "Photo Burma", uses: "583.7K", icon: "🌹", cls: "fx-burma" },
+        { name: "Happy Year", uses: "239K", icon: "🎆", cls: "fx-color" },
+        { name: "Cute Bear", uses: "94.2K", icon: "🧸", cls: "fx-smooth" }
+      ],
+      global: [
+        { name: "Normal", uses: "Original", icon: "⚪", cls: "" },
+        { name: "Cartoon FX", uses: "3.2M", icon: "🎨", cls: "fx-cartoon" },
+        { name: "AR Lens", uses: "890K", icon: "🎭", cls: "fx-ar" },
+        { name: "Color Pop", uses: "1.5M", icon: "🌈", cls: "fx-color" },
+        { name: "Smooth Skin", uses: "2.1M", icon: "💫", cls: "fx-smooth" },
+        { name: "Glow", uses: "950K", icon: "🌟", cls: "fx-beauty" }
+      ]
+    };
+
+    function openEffectsDrawer() { document.getElementById("effects-drawer").style.display = "flex"; renderEffectsGrid(); }
+    function setFxRegion(r, btn) {
+      fxRegion = r;
+      document.querySelectorAll(".fx-region-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderEffectsGrid();
+    }
+    function renderEffectsGrid() {
+      const q = (document.getElementById("fx-search")?.value || "").toLowerCase();
+      const grid = document.getElementById("fx-grid"); grid.innerHTML = "";
+      (EFFECTS_DATA[fxRegion] || []).filter(e => !q || e.name.toLowerCase().includes(q)).forEach(e => {
+        const active = currentFx === e.cls ? "active" : "";
+        grid.innerHTML += `<div class="fx-card ${active}" onclick="applyFx('${e.cls}'); document.getElementById('effects-drawer').style.display='none';">
+          <div class="fx-icon-box">${e.icon}</div><div><b>${e.name}</b><span>${e.uses}</span></div></div>`;
+      });
+    }
 
     function setLang(l, btn) {
       document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
@@ -554,15 +647,21 @@
       btn.classList.add("active"); renderFeed();
     }
 
-    // TIKTOK CAMERA STUDIO FUNCTIONS
+    // FIXED CAMERA (No Stretching / Smooth Aspect Ratio / Mirror on Front Cam)
     async function openCamera() {
       try {
         if (camStream) camStream.getTracks().forEach(t => t.stop());
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
+        const constraints = {
+          video: { facingMode, width: { ideal: 720 }, height: { ideal: 1280 } },
+          audio: true
+        };
+        camStream = await navigator.mediaDevices.getUserMedia(constraints);
         const v = document.getElementById("cam-video");
-        v.srcObject = camStream; v.style.display = "block";
+        v.srcObject = camStream;
+        v.style.display = "block";
+        v.classList.toggle("mirror", facingMode === "user");
         document.getElementById("cam-img-preview").style.display = "none";
-      } catch (e) {}
+      } catch (e) { console.log("Cam err:", e); }
     }
     function closeCameraStudio() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
@@ -580,14 +679,16 @@
     function toggleAnim(an) {
       currentAnim = currentAnim === an ? "" : an;
       const v = document.getElementById("cam-video");
-      if (v) v.className = `${currentFx} ${currentAnim}`;
+      if (v) v.className = `${facingMode==='user'?'mirror':''} ${currentFx} ${currentAnim}`;
     }
     function applyFx(fx, el) {
       currentFx = fx;
-      document.querySelectorAll(".filter-thumb").forEach(t => t.classList.remove("active"));
-      if (el) el.classList.add("active");
+      if (el) {
+        document.querySelectorAll(".filter-thumb").forEach(t => t.classList.remove("active"));
+        el.classList.add("active");
+      }
       const v = document.getElementById("cam-video");
-      if (v) v.className = `${currentFx} ${currentAnim}`;
+      if (v) v.className = `${facingMode==='user'?'mirror':''} ${currentFx} ${currentAnim}`;
     }
     function promptOverlayText() {
       const t = prompt("Barreeffama viidiyoo irratti mul'atu galchi:", overlayTextVal);
@@ -621,12 +722,13 @@
         recorder.stop(); clearInterval(recTimer); badge.style.display = "none"; inner.classList.remove("recording"); return;
       }
       recChunks = []; recSecs = 0; badge.style.display = "block"; inner.classList.add("recording");
-      recorder = new MediaRecorder(camStream);
-      recorder.ondataavailable = e => recChunks.push(e.data);
+      const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8" : "video/webm";
+      recorder = new MediaRecorder(camStream, { mimeType: mime });
+      recorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
       recorder.onstop = () => {
         selectedFile = new Blob(recChunks, { type: "video/webm" }); selectedType = "video"; openPostSheet();
       };
-      recorder.start();
+      recorder.start(200);
       recTimer = setInterval(() => { recSecs++; badge.textContent = `● REC ${recSecs}s`; }, 1000);
     }
 
@@ -651,7 +753,20 @@
       } catch (e) { st.textContent = "Error: " + e.message; }
     }
 
-    // IN-APP TRANSLATION
+    // COINS PAYMENT (Telebirr, CBE, International)
+    function buyCoins() { document.getElementById("coin-modal").style.display = "flex"; }
+    function payCoins(method) {
+      const amt = parseInt(document.getElementById("coin-amount").value || "500");
+      if (amt <= 0) return alert("Baay'ina coins sirrii galchi!");
+      const ref = prompt(`${method} irraa kaffaltii raawwachuuf Lakkoofsa/Ref galchi:`);
+      if (!ref) return;
+      myCoins += amt;
+      document.getElementById("coin-bal").textContent = myCoins;
+      document.getElementById("prof-coins").textContent = myCoins;
+      document.getElementById("coin-modal").style.display = "none";
+      alert(`✅ ${method}: +${amt} Coins herrega keetti dabalameera!`);
+    }
+
     async function translateInApp(text, targetElId) {
       const lang = document.getElementById("chat-target-lang")?.value || "om";
       const el = document.getElementById(targetElId);
@@ -860,10 +975,6 @@
       document.getElementById("live-screen").appendChild(h);
       setTimeout(() => h.remove(), 1000);
       db.collection("live_state").doc("main").set({ likes: firebase.firestore.FieldValue.increment(1) }, { merge: true });
-    }
-    function buyCoins() {
-      const amt = parseInt(prompt("Koyinii meeqa bituu barbaadda? (100, 500, 1000):", "500") || "0");
-      if (amt > 0) { myCoins += amt; document.getElementById("coin-bal").textContent = myCoins; document.getElementById("prof-coins").textContent = myCoins; alert(`+${amt} Coins!`); }
     }
     function sendGift() {
       if (myCoins < 10) return alert("Coins biti!");
