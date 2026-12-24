@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M•Chat LIVE – Full TikTok Pro</title>
+  <title>M•Chat LIVE – Complete TikTok Pro</title>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -21,6 +21,9 @@
     .btn { width: 100%; padding: 11px; margin-top: 8px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; }
     .btn-primary { background: #fe2c55; color: #fff; }
     .btn-secondary { background: #2c2c38; color: #fff; }
+    .lang-row { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 8px 0; }
+    .lang-btn { padding: 4px 10px; border-radius: 16px; border: 1px solid #444; background: #222; color: #fff; font-size: 11px; }
+    .lang-btn.active { background: #fe2c55; border-color: #fe2c55; }
 
     /* APP */
     #app { display: none; height: 100dvh; width: 100vw; position: relative; }
@@ -36,10 +39,10 @@
     .live-badge-top.on { background: #fe2c55; border-color: #fe2c55; animation: pulseRed 1.2s infinite; }
     @keyframes pulseRed { 0%,100%{opacity:1;} 50%{opacity:0.75; box-shadow:0 0 10px 3px rgba(254,44,85,0.9);} }
 
-    /* FEED (9:16 - Clean, No Sound Button) */
+    /* FEED (9:16 - Clean Autoplay) */
     #home-screen { scroll-snap-type: y mandatory; overflow-y: scroll; background: #000; }
     .post-card { height: calc(100dvh - 58px); width: 100%; scroll-snap-align: start; position: relative; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .post-media { width: 100%; height: 100%; object-fit: cover; }
+    .post-media { width: 100%; height: 100%; object-fit: cover; transition: 0.25s; }
     .post-grad-bottom { position: absolute; bottom: 0; left: 0; right: 0; height: 180px; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); pointer-events: none; z-index: 5; }
     .post-overlay { position: absolute; bottom: 18px; left: 12px; right: 78px; text-shadow: 0 2px 6px rgba(0,0,0,0.95); z-index: 10; }
     .post-user { font-weight: 700; font-size: 16px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
@@ -51,10 +54,45 @@
     .action-icon { font-size: 25px; }
     .liked { color: #fe2c55; }
     .saved { color: #ffd700; }
+    .text-overlay-live { position: absolute; font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px #000; pointer-events: none; z-index: 8; padding: 0 12px; text-align: center; }
     .music-disc { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #fe2c55 25%, #111 65%); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; animation: spin 4s linear infinite; margin-top: 4px; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     .big-heart { position: absolute; font-size: 90px; color: #fe2c55; pointer-events: none; z-index: 30; animation: popHeart 0.7s ease-out forwards; }
     @keyframes popHeart { 0%{transform:scale(0.3);opacity:1;} 50%{transform:scale(1.2);opacity:1;} 100%{transform:scale(1.5) translateY(-40px);opacity:0;} }
+
+    /* EFFECTS & ANIMATIONS */
+    .fx-beauty { filter: brightness(1.08) contrast(1.05) saturate(1.15); }
+    .fx-smooth { filter: blur(0.6px) brightness(1.1) contrast(0.95); }
+    .fx-blur { filter: blur(1.4px) contrast(1.1); }
+    .fx-cartoon { filter: contrast(1.85) saturate(2.3) brightness(1.05); }
+    .fx-funny { transform: scaleX(1.15) scaleY(0.88); }
+    .fx-color { filter: hue-rotate(85deg) saturate(1.65); }
+    .fx-green { filter: hue-rotate(120deg) contrast(1.3); }
+    .fx-ar { filter: sepia(0.35) saturate(1.8) brightness(1.1); }
+    @keyframes animShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    @keyframes animZoom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+    @keyframes animFlash { 0%,100%{filter:brightness(1)} 50%{filter:brightness(2)} }
+    .an-shake { animation: animShake 0.4s infinite; }
+    .an-zoom { animation: animZoom 2s infinite; }
+    .an-flash { animation: animFlash 0.6s infinite; }
+
+    /* + CREATE / STUDIO (ALL CAMERA, EFFECTS & LIVE) */
+    #upload-screen { padding: 12px; background: #0d0d12; }
+    .studio-mode-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+    .mode-btn { flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; color: #fff; background: #252532; }
+    .mode-btn.live { background: #fe2c55; }
+    .studio-preview { width: 100%; height: 220px; background: #14141c; border-radius: 14px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; border: 1px solid #2a2a38; }
+    .studio-preview video, .studio-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .rec-badge { position: absolute; top: 8px; left: 8px; background: rgba(254,44,85,0.9); padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; display: none; }
+    .fx-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+    .chip { flex: 0 0 auto; padding: 6px 11px; background: #22222e; border: 1px solid #38384a; border-radius: 16px; color: #fff; font-size: 11px; }
+    .chip.active { background: #fe2c55; border-color: #fe2c55; }
+    .section-title { font-size: 11px; color: #aaa; margin-top: 6px; font-weight: 700; }
+    .row-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+    .row-btns button, .file-label { flex: 1; text-align: center; padding: 9px 6px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; background: #2c2c3a; color: #fff; }
+    .file-label { background: #fe2c55; cursor: pointer; }
+    .file-label.photo { background: #25f4ee; color: #000; }
+    input[type="file"] { display: none; }
 
     /* INBOX */
     #inbox-screen { background: #fff; color: #111; }
@@ -99,7 +137,6 @@
     .grid-item video, .grid-item img { width: 100%; height: 100%; object-fit: cover; }
     .grid-views { position: absolute; bottom: 4px; left: 4px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000; }
 
-    /* ADMIN CONTROL PANEL */
     .admin-box { margin: 14px; background: #14141d; color: #fff; border-radius: 14px; padding: 14px; border: 1px solid #2c2c3d; }
     .admin-box h3 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; color: #ffd700; }
     .admin-stats { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -109,15 +146,6 @@
     .admin-act-btn { padding: 10px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; color: #fff; background: #29293a; }
     .admin-act-btn.danger { background: #fe2c55; }
     .admin-act-btn.warn { background: #ff9800; color: #000; }
-
-    /* + CREATE / STUDIO & LIVE */
-    #upload-screen { padding: 14px; background: #0d0d12; }
-    .studio-mode-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-    .mode-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-weight: 800; font-size: 14px; color: #fff; background: #252532; }
-    .mode-btn.live { background: #fe2c55; }
-    .file-label { display: inline-block; width: 48%; text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; background: #fe2c55; color: #fff; margin: 4px 0; cursor: pointer; }
-    .file-label.photo { background: #25f4ee; color: #000; }
-    input[type="file"] { display: none; }
 
     /* LIVE SCREEN */
     #live-screen { background: #000; position: relative; overflow: hidden; }
@@ -134,7 +162,6 @@
     .tap-heart { position: absolute; font-size: 28px; pointer-events: none; z-index: 40; animation: floatUp 1s ease-out forwards; }
     @keyframes floatUp { 0%{transform:translateY(0) scale(1);opacity:1;} 100%{transform:translateY(-120px) scale(1.6);opacity:0;} }
 
-    /* FRIENDS */
     .pad { padding: 14px; }
     .card { background: #181822; padding: 12px; border-radius: 12px; margin-bottom: 10px; }
 
@@ -158,12 +185,21 @@
   <div id="auth-screen">
     <div class="auth-box">
       <h1>M•Chat LIVE</h1>
-      <p style="color:#aaa; font-size:12px; margin-bottom:10px;">Jalqaba Galmaa'i (Sign Up) tuqi!</p>
+      <div class="lang-row">
+        <button class="lang-btn active" onclick="setLang('om',this)">Oromoo</button>
+        <button class="lang-btn" onclick="setLang('am',this)">አማርኛ</button>
+        <button class="lang-btn" onclick="setLang('en',this)">English</button>
+        <button class="lang-btn" onclick="setLang('ar',this)">العربية</button>
+        <button class="lang-btn" onclick="setLang('fr',this)">Français</button>
+        <button class="lang-btn" onclick="setLang('sw',this)">Kiswahili</button>
+      </div>
+      <p id="auth-sub" style="color:#aaa; font-size:12px;">Jalqaba Galmaa'i (Sign Up) tuqi!</p>
       <input class="input" id="auth-name" placeholder="Maqaa (Username)" />
       <input class="input" id="auth-email" type="email" placeholder="Email (name@gmail.com)" />
       <input class="input" id="auth-pass" type="password" placeholder="Password (6+)" />
       <button class="btn btn-primary" onclick="handleAuth('login')">Seeni (Login)</button>
       <button class="btn btn-secondary" onclick="handleAuth('signup')">Galmaa'i (Sign Up)</button>
+      <button style="background:none;border:none;color:#25f4ee;font-size:12px;margin-top:8px;" onclick="resetPass()">Password irraanfatte? (Reset)</button>
       <p id="auth-error" style="color:#ff5555; font-size:12px; margin-top:6px;"></p>
     </div>
   </div>
@@ -189,19 +225,59 @@
       <div id="search-results"></div>
     </div>
 
-    <!-- + CREATE -->
+    <!-- + CREATE (LIVE + CAMERA + EFFECTS + UPLOAD) -->
     <div id="upload-screen" class="screen">
-      <h3 style="margin-bottom:10px;">+ Create (Video, Photo, LIVE)</h3>
       <div class="studio-mode-bar">
-        <button class="mode-btn live" onclick="switchTab('live'); joinLive();">🔴 Go LIVE Now</button>
+        <button class="mode-btn live" onclick="switchTab('live'); joinLive();">🔴 Go LIVE</button>
         <button class="mode-btn" onclick="switchTab('live')">👀 Watch LIVE</button>
       </div>
-      <textarea class="input" id="post-caption" rows="3" placeholder="Caption / #hashtag barreessi..."></textarea>
-      <div style="display:flex;justify-content:space-between;margin:8px 0;">
-        <label class="file-label">🎥 Video<input type="file" accept="video/*" onchange="handleMediaPost(event,'video')" /></label>
-        <label class="file-label photo">🖼️ Photo<input type="file" accept="image/*" onchange="handleMediaPost(event,'image')" /></label>
+
+      <div class="studio-preview" id="studio-preview">
+        <video id="cam-video" autoplay muted playsinline style="display:none;"></video>
+        <div class="rec-badge" id="rec-badge">● REC 0s</div>
+        <div class="text-overlay-live" id="prev-text"></div>
+        <span id="prev-placeholder" style="color:#888; font-size:12px;">Camera bani ykn Video/Suuraa filadhu</span>
       </div>
-      <p id="upload-status" style="color:#25f4ee; text-align:center; font-weight:700;"></p>
+
+      <div class="row-btns">
+        <button onclick="openCamera()">📷 Camera</button>
+        <button onclick="flipCamera()">🔄 Flip</button>
+        <button id="btn-rec" onclick="toggleRecord()" style="background:#fe2c55;">⏺️ Rec</button>
+        <button onclick="capturePhoto()">📸 Snap</button>
+      </div>
+      <div class="row-btns">
+        <label class="file-label">🎥 Video<input type="file" accept="video/*" onchange="previewFile(event,'video')" /></label>
+        <label class="file-label photo">🖼️ Photo<input type="file" accept="image/*" onchange="previewFile(event,'image')" /></label>
+      </div>
+
+      <div class="section-title">🎭 TikTok & Snapchat Effects</div>
+      <div class="fx-scroll">
+        <button class="chip active" onclick="applyFx('')">Normal</button>
+        <button class="chip" onclick="applyFx('fx-beauty')">Beauty</button>
+        <button class="chip" onclick="applyFx('fx-smooth')">Smooth</button>
+        <button class="chip" onclick="applyFx('fx-blur')">BG Blur</button>
+        <button class="chip" onclick="applyFx('fx-cartoon')">Cartoon</button>
+        <button class="chip" onclick="applyFx('fx-funny')">Funny</button>
+        <button class="chip" onclick="applyFx('fx-color')">Color FX</button>
+        <button class="chip" onclick="applyFx('fx-green')">Green Screen</button>
+        <button class="chip" onclick="applyFx('fx-ar')">AR Lens</button>
+      </div>
+
+      <div class="section-title">✨ Animation & Speed</div>
+      <div class="fx-scroll">
+        <button class="chip" onclick="applyAnim('')">No Anim</button>
+        <button class="chip" onclick="applyAnim('an-zoom')">Zoom</button>
+        <button class="chip" onclick="applyAnim('an-shake')">Shake</button>
+        <button class="chip" onclick="applyAnim('an-flash')">Flash</button>
+        <button class="chip" onclick="setSpeed(0.5)">0.5x</button>
+        <button class="chip" onclick="setSpeed(1)">1x</button>
+        <button class="chip" onclick="setSpeed(2)">2x</button>
+      </div>
+
+      <input class="input" id="overlay-text-input" placeholder="Text on Video..." oninput="updateOverlayText()" />
+      <input class="input" id="post-caption" placeholder="Caption, #hashtag..." />
+      <button class="btn btn-primary" onclick="uploadMedia()">🚀 Post to For You (Cloudinary)</button>
+      <p id="upload-status" style="margin-top:6px; color:#25f4ee; font-size:12px; text-align:center;"></p>
     </div>
 
     <!-- LIVE -->
@@ -224,7 +300,7 @@
       </div>
     </div>
 
-    <!-- INBOX (Direct Chat + Afaan Hiikuu) -->
+    <!-- INBOX -->
     <div id="inbox-screen" class="screen">
       <div class="inbox-header">
         <span>👥</span>
@@ -266,7 +342,7 @@
       </div>
     </div>
 
-    <!-- PROFILE (Clean + Admin Control Panel Jalaatti) -->
+    <!-- PROFILE + ADMIN CONTROL PANEL -->
     <div id="profile-screen" class="screen">
       <div class="prof-top-bar">
         <span onclick="editBio()" style="cursor:pointer;">✏️</span>
@@ -297,7 +373,6 @@
       </div>
       <div class="grid-3" id="my-posts-grid"></div>
 
-      <!-- ADMIN CONTROL PANEL -->
       <div class="admin-box">
         <h3>👑 Admin Control Panel</h3>
         <div class="admin-stats">
@@ -358,6 +433,15 @@
     const TOKEN_SERVER = "https://mchat-token-server.onrender.com/token";
 
     let currentUser = null, allPosts = [], liveRoom = null, activeCommentPost = null, myCoins = 100, myFollowing = [], djPlaying = false, lastTap = 0;
+    let selectedFile = null, selectedType = null, currentFx = "", currentAnim = "", currentSpeed = 1;
+    let camStream = null, facingMode = "user", recorder = null, recChunks = [], recTimer = null, recSecs = 0;
+
+    function setLang(l, btn) {
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const m = { om: "Jalqaba Galmaa'i (Sign Up) tuqi!", am: "መጀመሪያ ተመዝገብ (Sign Up)!", en: "Tap Sign Up first!", ar: "اضغط تسجيل أولاً!", fr: "Cliquez sur S'inscrire!", sw: "Bonyeza Jisajili kwanza!" };
+      document.getElementById("auth-sub").textContent = m[l] || m.om;
+    }
 
     auth.onAuthStateChanged(user => {
       if (user) {
@@ -386,6 +470,11 @@
         } else { await auth.signInWithEmailAndPassword(email, pass); }
       } catch (e) { document.getElementById("auth-error").textContent = e.message; }
     }
+    async function resetPass() {
+      const email = document.getElementById("auth-email").value.trim();
+      if (!email) return alert("Email barreessi!");
+      await auth.sendPasswordResetEmail(email); alert("Linkii reset email kee irratti ergameera!");
+    }
     function logout() { auth.signOut(); }
     function editBio() { const b = prompt("Bio haaraa barreessi:"); if (b) document.getElementById("prof-bio").textContent = b; }
 
@@ -401,6 +490,72 @@
       btn.classList.add("active"); renderFeed();
     }
 
+    // CAMERA & STUDIO
+    async function openCamera() {
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
+      const v = document.getElementById("cam-video");
+      v.srcObject = camStream; v.style.display = "block";
+      document.getElementById("prev-placeholder").style.display = "none";
+    }
+    function flipCamera() { facingMode = facingMode === "user" ? "environment" : "user"; openCamera(); }
+    function toggleRecord() {
+      if (!camStream) return alert("Dura Camera bani!");
+      const btn = document.getElementById("btn-rec"), badge = document.getElementById("rec-badge");
+      if (recorder && recorder.state === "recording") {
+        recorder.stop(); clearInterval(recTimer); badge.style.display = "none"; btn.textContent = "⏺️ Rec"; return;
+      }
+      recChunks = []; recSecs = 0; badge.style.display = "block"; btn.textContent = "⏹️ Stop";
+      recorder = new MediaRecorder(camStream);
+      recorder.ondataavailable = e => recChunks.push(e.data);
+      recorder.onstop = () => {
+        selectedFile = new Blob(recChunks, { type: "video/webm" }); selectedType = "video";
+        document.getElementById("upload-status").textContent = "Video qophaa'e! Post tuqi.";
+      };
+      recorder.start();
+      recTimer = setInterval(() => { recSecs++; badge.textContent = `● REC ${recSecs}s`; }, 1000);
+    }
+    function capturePhoto() {
+      const v = document.getElementById("cam-video");
+      if (!camStream) return alert("Dura Camera bani!");
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      c.toBlob(b => { selectedFile = b; selectedType = "image"; document.getElementById("upload-status").textContent = "Suuraan qophaa'e! Post tuqi."; });
+    }
+    function previewFile(e, type) {
+      selectedFile = e.target.files[0]; selectedType = type; if (!selectedFile) return;
+      const url = URL.createObjectURL(selectedFile);
+      document.getElementById("studio-preview").innerHTML = type === "video"
+        ? `<video id="prev-media" src="${url}" autoplay loop muted playsinline class="${currentFx} ${currentAnim}"></video><div class="text-overlay-live" id="prev-text"></div>`
+        : `<img id="prev-media" src="${url}" class="${currentFx} ${currentAnim}" /><div class="text-overlay-live" id="prev-text"></div>`;
+      updateOverlayText();
+    }
+    function applyFx(fx) { currentFx = fx; const m = document.getElementById("prev-media") || document.getElementById("cam-video"); if (m) m.className = `${currentFx} ${currentAnim}`; }
+    function applyAnim(an) { currentAnim = an; const m = document.getElementById("prev-media") || document.getElementById("cam-video"); if (m) m.className = `${currentFx} ${currentAnim}`; }
+    function setSpeed(s) { currentSpeed = s; const m = document.getElementById("prev-media"); if (m && m.tagName === "VIDEO") m.playbackRate = s; }
+    function updateOverlayText() { const t = document.getElementById("prev-text"); if (t) t.textContent = document.getElementById("overlay-text-input").value; }
+
+    async function uploadMedia() {
+      if (!selectedFile) return alert("Dura Video ykn Suuraa filadhu/waraabi!");
+      const st = document.getElementById("upload-status"); st.textContent = "Uploading... ⏳";
+      try {
+        const fd = new FormData(); fd.append("file", selectedFile); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+        const rType = selectedType === "video" ? "video" : "image";
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${rType}/upload`, { method: "POST", body: fd });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error(data.error?.message || "Upload failed");
+        await db.collection("posts").add({
+          uid: currentUser.uid, user: currentUser.name, type: selectedType, url: data.secure_url,
+          caption: document.getElementById("post-caption").value.trim() || "New Post!",
+          fx: currentFx, anim: currentAnim, overlayText: document.getElementById("overlay-text-input").value.trim(),
+          likes: 0, likedBy: [], favBy: [], views: 1, comments: [],
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        st.textContent = "Posted! ✅";
+        setTimeout(() => { st.textContent = ""; switchTab("home"); }, 800);
+      } catch (e) { st.textContent = "Error: " + e.message; }
+    }
+
     function listenLiveStatus() {
       db.collection("live_state").doc("main").onSnapshot(doc => {
         const d = doc.data() || { active: false, likes: 0 };
@@ -409,25 +564,6 @@
         if (d.active) { badge.classList.add("on"); badge.textContent = "● LIVE"; document.getElementById("live-status-pill").textContent = "● LIVE: " + (d.host || "Active"); }
         else { badge.classList.remove("on"); badge.textContent = "LIVE"; document.getElementById("live-status-pill").textContent = "● LIVE: Offline"; }
       });
-    }
-
-    async function handleMediaPost(e, type) {
-      const file = e.target.files[0]; if (!file) return;
-      const st = document.getElementById("upload-status"); st.textContent = "Uploading... ⏳";
-      try {
-        const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${type==='video'?'video':'image'}/upload`, { method: "POST", body: fd });
-        const data = await res.json();
-        if (!data.secure_url) throw new Error(data.error?.message || "Failed");
-        await db.collection("posts").add({
-          uid: currentUser.uid, user: currentUser.name, type, url: data.secure_url,
-          caption: document.getElementById("post-caption").value.trim() || "New Post!",
-          likes: 0, likedBy: [], favBy: [], views: 1, comments: [],
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        st.textContent = "Posted! ✅";
-        setTimeout(() => { st.textContent = ""; switchTab("home"); }, 800);
-      } catch (err) { st.textContent = "Error: " + err.message; }
     }
 
     function listenPosts() {
@@ -446,11 +582,12 @@
         const isFav = (p.favBy || []).includes(currentUser.uid);
         const isFol = myFollowing.includes(p.user);
         const media = p.type === "video"
-          ? `<video id="vid-${p.id}" class="post-media" src="${p.url}" playsinline loop autoplay onclick="handleVideoTap(event,'${p.id}',${isLiked})"></video>`
-          : `<img class="post-media" src="${p.url}" onclick="handleVideoTap(event,'${p.id}',${isLiked})" />`;
+          ? `<video id="vid-${p.id}" class="post-media ${p.fx||''} ${p.anim||''}" src="${p.url}" playsinline loop autoplay onclick="handleVideoTap(event,'${p.id}',${isLiked})"></video>`
+          : `<img class="post-media ${p.fx||''} ${p.anim||''}" src="${p.url}" onclick="handleVideoTap(event,'${p.id}',${isLiked})" />`;
         const card = document.createElement("div"); card.className = "post-card";
         card.innerHTML = `
           ${media}
+          ${p.overlayText ? `<div class="text-overlay-live">${p.overlayText}</div>` : ""}
           <div class="post-grad-bottom"></div>
           <div class="post-overlay">
             <div class="post-user">@${p.user} <button class="follow-pill ${isFol?'following':''}" onclick="toggleFollow('${p.user}')">${isFol?'Following':'+ Follow'}</button></div>
@@ -496,11 +633,8 @@
       document.getElementById("stat-following").textContent = myFollowing.length; renderFeed();
     }
     function sharePost(txt) { navigator.share ? navigator.share({ title: "M•Chat", text: txt, url: location.href }) : alert("Link copied!"); }
-
-    // TRANSLATE (Afaan Hiikuu - Chat & Video)
     function translateText(txt) {
       const lang = document.getElementById("chat-target-lang")?.value || "om";
-      const map = { om: "Afaan Oromoo", am: "አማርኛ", en: "English", ar: "العربية", fr: "Français", sw: "Kiswahili" };
       window.open(`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(txt)}&op=translate`, "_blank");
     }
 
@@ -531,7 +665,7 @@
       allPosts.filter(p => !q || (p.user + " " + p.caption).toLowerCase().includes(q)).forEach(p => b.innerHTML += `<div class="card"><b>@${p.user}</b> — ${p.caption}</div>`);
     }
 
-    // ADMIN ACTIONS
+    // ADMIN
     async function adminStopLive() {
       await db.collection("live_state").doc("main").set({ active: false }, { merge: true });
       alert("👑 LIVE Stream cufameera!");
@@ -603,7 +737,7 @@
     function requestGuest() { alert("➕ Gaaffiin Guest ergameera!"); }
     function shareLive() { navigator.share ? navigator.share({ title: "M•Chat LIVE", url: location.href }) : alert("LIVE Link copied!"); }
 
-    // CHAT (with Translate Button)
+    // CHAT
     function listenChat() {
       db.collection("chats").orderBy("createdAt", "asc").limitToLast(30).onSnapshot(snap => {
         const box = document.getElementById("chat-box"); box.innerHTML = "";
