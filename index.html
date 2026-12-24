@@ -36,7 +36,7 @@
     .live-badge-top.on { background: #fe2c55; border-color: #fe2c55; animation: pulseRed 1.2s infinite; }
     @keyframes pulseRed { 0%,100%{opacity:1;} 50%{opacity:0.75; box-shadow:0 0 10px 3px rgba(254,44,85,0.9);} }
 
-    /* FEED (9:16) */
+    /* FEED (9:16 - Clean, No Sound Button) */
     #home-screen { scroll-snap-type: y mandatory; overflow-y: scroll; background: #000; }
     .post-card { height: calc(100dvh - 58px); width: 100%; scroll-snap-align: start; position: relative; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .post-media { width: 100%; height: 100%; object-fit: cover; }
@@ -51,12 +51,8 @@
     .action-icon { font-size: 25px; }
     .liked { color: #fe2c55; }
     .saved { color: #ffd700; }
-
-    /* Sound On/Off & Music Disc */
-    .mute-btn { background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 20px; padding: 6px 10px; font-size: 12px; font-weight: 700; position: absolute; top: 58px; right: 12px; z-index: 15; }
     .music-disc { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #fe2c55 25%, #111 65%); border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; animation: spin 4s linear infinite; margin-top: 4px; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-
     .big-heart { position: absolute; font-size: 90px; color: #fe2c55; pointer-events: none; z-index: 30; animation: popHeart 0.7s ease-out forwards; }
     @keyframes popHeart { 0%{transform:scale(0.3);opacity:1;} 50%{transform:scale(1.2);opacity:1;} 100%{transform:scale(1.5) translateY(-40px);opacity:0;} }
 
@@ -73,15 +69,18 @@
     .inbox-icon { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; color: #fff; }
     .inbox-info b { font-size: 14px; display: block; }
     .inbox-info span { font-size: 12px; color: #666; }
-    #chat-box { max-height: 210px; overflow-y: auto; background: #f7f7f9; border-radius: 10px; padding: 10px; margin: 8px 14px; border: 1px solid #eee; }
-    .msg { background: #fff; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; color: #111; border: 1px solid #ececec; }
+    .chat-lang-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px 2px; }
+    .chat-lang-select { padding: 4px 8px; border-radius: 12px; border: 1px solid #ddd; font-size: 12px; background: #f8f8f8; color: #111; font-weight: 700; }
+    #chat-box { max-height: 220px; overflow-y: auto; background: #f7f7f9; border-radius: 10px; padding: 10px; margin: 6px 14px 8px; border: 1px solid #eee; }
+    .msg { background: #fff; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; color: #111; border: 1px solid #ececec; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
     .msg b { color: #fe2c55; }
+    .msg-hiiki { background: #f0f0f5; border: none; color: #222; border-radius: 10px; padding: 3px 7px; font-size: 10px; font-weight: 700; flex-shrink: 0; }
     .chat-send-row { display: flex; gap: 6px; padding: 0 14px 16px; }
     .chat-send-row input { flex: 1; padding: 10px 12px; border-radius: 20px; border: 1px solid #ddd; background: #f5f5f5; color: #111; font-size: 14px; }
     .chat-send-row button { padding: 0 16px; border-radius: 20px; border: none; background: #fe2c55; color: #fff; font-weight: 700; }
 
-    /* PROFILE */
-    #profile-screen { background: #fff; color: #111; }
+    /* PROFILE & ADMIN CONTROL PANEL */
+    #profile-screen { background: #fff; color: #111; padding-bottom: 24px; }
     .prof-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 20px; }
     .prof-header-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 16px 8px; }
     .prof-name-block h2 { font-size: 22px; font-weight: 800; }
@@ -99,6 +98,17 @@
     .grid-item { aspect-ratio: 9/16; background: #222; overflow: hidden; position: relative; }
     .grid-item video, .grid-item img { width: 100%; height: 100%; object-fit: cover; }
     .grid-views { position: absolute; bottom: 4px; left: 4px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px #000; }
+
+    /* ADMIN CONTROL PANEL */
+    .admin-box { margin: 14px; background: #14141d; color: #fff; border-radius: 14px; padding: 14px; border: 1px solid #2c2c3d; }
+    .admin-box h3 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; color: #ffd700; }
+    .admin-stats { display: flex; gap: 8px; margin-bottom: 12px; }
+    .admin-stat-card { flex: 1; background: #1f1f2d; padding: 8px; border-radius: 10px; text-align: center; font-size: 11px; color: #aaa; }
+    .admin-stat-card b { display: block; font-size: 16px; color: #fff; }
+    .admin-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .admin-act-btn { padding: 10px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700; color: #fff; background: #29293a; }
+    .admin-act-btn.danger { background: #fe2c55; }
+    .admin-act-btn.warn { background: #ff9800; color: #000; }
 
     /* + CREATE / STUDIO & LIVE */
     #upload-screen { padding: 14px; background: #0d0d12; }
@@ -210,12 +220,11 @@
         <button class="l-btn gold" onclick="buyCoins()">🪙 Coins</button>
         <button class="l-btn" onclick="sendGift()">🎁 Gift</button>
         <button class="l-btn" onclick="requestGuest()">➕ Guest</button>
-        <button class="l-btn" onclick="adminPanel()">👑 Admin</button>
         <button class="l-btn" onclick="shareLive()">↪️ Share</button>
       </div>
     </div>
 
-    <!-- INBOX -->
+    <!-- INBOX (Direct Chat + Afaan Hiikuu) -->
     <div id="inbox-screen" class="screen">
       <div class="inbox-header">
         <span>👥</span>
@@ -239,7 +248,17 @@
         <div class="inbox-icon" style="background:#1c2541;">📥</div>
         <div class="inbox-info"><b>System notifications</b><span>M•Chat LIVE is ready!</span></div>
       </div>
-      <div style="padding:10px 14px 4px; font-weight:800; font-size:14px;">💬 Direct Chat</div>
+      <div class="chat-lang-bar">
+        <b style="font-size:14px;">💬 Direct Chat</b>
+        <select class="chat-lang-select" id="chat-target-lang">
+          <option value="om">Afaan Oromoo</option>
+          <option value="am">አማርኛ</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="sw">Kiswahili</option>
+        </select>
+      </div>
       <div id="chat-box"></div>
       <div class="chat-send-row">
         <input id="chat-input" placeholder="Ergaa barreessi..." />
@@ -247,7 +266,7 @@
       </div>
     </div>
 
-    <!-- PROFILE -->
+    <!-- PROFILE (Clean + Admin Control Panel Jalaatti) -->
     <div id="profile-screen" class="screen">
       <div class="prof-top-bar">
         <span onclick="editBio()" style="cursor:pointer;">✏️</span>
@@ -277,6 +296,22 @@
         <span class="active">▦</span><span>🔒</span><span>🔁</span><span>🔖</span>
       </div>
       <div class="grid-3" id="my-posts-grid"></div>
+
+      <!-- ADMIN CONTROL PANEL -->
+      <div class="admin-box">
+        <h3>👑 Admin Control Panel</h3>
+        <div class="admin-stats">
+          <div class="admin-stat-card"><b id="adm-posts">0</b>Posts</div>
+          <div class="admin-stat-card"><b id="adm-likes">0</b>Total Likes</div>
+          <div class="admin-stat-card"><b id="adm-chats">0</b>Chats</div>
+        </div>
+        <div class="admin-btn-grid">
+          <button class="admin-act-btn danger" onclick="adminStopLive()">🔴 Stop LIVE</button>
+          <button class="admin-act-btn warn" onclick="adminClearChat()">🧹 Clear Chat</button>
+          <button class="admin-act-btn" onclick="adminDeleteLastPost()">🗑️ Delete Last Post</button>
+          <button class="admin-act-btn" onclick="alert('👑 Users & Reports: Hundi nagaadha!')">🚫 Block / Reports</button>
+        </div>
+      </div>
     </div>
 
     <!-- COMMENTS MODAL -->
@@ -399,6 +434,8 @@
       db.collection("posts").orderBy("createdAt", "desc").onSnapshot(snap => {
         allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderFeed(); renderProfile(); renderSearch();
+        document.getElementById("adm-posts").textContent = allPosts.length;
+        document.getElementById("adm-likes").textContent = allPosts.reduce((a, b) => a + (b.likes || 0), 0);
       });
     }
     function renderFeed() {
@@ -409,8 +446,7 @@
         const isFav = (p.favBy || []).includes(currentUser.uid);
         const isFol = myFollowing.includes(p.user);
         const media = p.type === "video"
-          ? `<video id="vid-${p.id}" class="post-media" src="${p.url}" playsinline loop autoplay muted onclick="handleVideoTap(event,'${p.id}',${isLiked})"></video>
-             <button class="mute-btn" id="mbtn-${p.id}" onclick="toggleSound(event,'${p.id}')">🔇 Sound On</button>`
+          ? `<video id="vid-${p.id}" class="post-media" src="${p.url}" playsinline loop autoplay onclick="handleVideoTap(event,'${p.id}',${isLiked})"></video>`
           : `<img class="post-media" src="${p.url}" onclick="handleVideoTap(event,'${p.id}',${isLiked})" />`;
         const card = document.createElement("div"); card.className = "post-card";
         card.innerHTML = `
@@ -426,33 +462,24 @@
             <button class="action-btn ${isFav?'saved':''}" onclick="togglePostField('${p.id}','favBy',${isFav},false)"><span class="action-icon">🔖</span><span>Fav</span></button>
             <button class="action-btn" onclick="addView('${p.id}')"><span class="action-icon">👁️</span><span>${p.views||1}</span></button>
             <button class="action-btn" onclick="sharePost('${p.caption}')"><span class="action-icon">↪️</span><span>Share</span></button>
-            <button class="action-btn" onclick="alert('Hiikkaa: ${p.caption}')"><span class="action-icon">🌐</span><span>Hiiki</span></button>
+            <button class="action-btn" onclick="translateText('${p.caption.replace(/'/g,"")}')"><span class="action-icon">🌐</span><span>Hiiki</span></button>
             <div class="music-disc">🎵</div>
           </div>`;
         home.appendChild(card);
       });
     }
 
-    function toggleSound(e, id) {
-      e.stopPropagation();
-      const v = document.getElementById("vid-" + id), b = document.getElementById("mbtn-" + id);
-      if (!v) return;
-      v.muted = !v.muted;
-      b.textContent = v.muted ? "🔇 Sound On" : "🔊 Sound ON";
-    }
     function handleVideoTap(e, id, isLiked) {
       const now = Date.now();
-      const v = document.getElementById("vid-" + id), b = document.getElementById("mbtn-" + id);
+      const v = document.getElementById("vid-" + id);
       if (now - lastTap < 300) {
-        // Double tap = Like!
         const h = document.createElement("div"); h.className = "big-heart"; h.textContent = "❤️";
         h.style.left = (e.clientX - 45) + "px"; h.style.top = (e.clientY - 45) + "px";
         e.currentTarget.parentElement.appendChild(h);
         setTimeout(() => h.remove(), 700);
         if (!isLiked) togglePostField(id, "likedBy", false, true);
       } else if (v) {
-        // Single tap = Unmute & Play/Pause
-        if (v.muted) { v.muted = false; if (b) b.textContent = "🔊 Sound ON"; v.play(); }
+        if (v.muted) { v.muted = false; v.play(); }
         else if (v.paused) v.play(); else v.pause();
       }
       lastTap = now;
@@ -469,6 +496,13 @@
       document.getElementById("stat-following").textContent = myFollowing.length; renderFeed();
     }
     function sharePost(txt) { navigator.share ? navigator.share({ title: "M•Chat", text: txt, url: location.href }) : alert("Link copied!"); }
+
+    // TRANSLATE (Afaan Hiikuu - Chat & Video)
+    function translateText(txt) {
+      const lang = document.getElementById("chat-target-lang")?.value || "om";
+      const map = { om: "Afaan Oromoo", am: "አማርኛ", en: "English", ar: "العربية", fr: "Français", sw: "Kiswahili" };
+      window.open(`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(txt)}&op=translate`, "_blank");
+    }
 
     function openComments(id) {
       activeCommentPost = id; const p = allPosts.find(x => x.id === id);
@@ -497,6 +531,25 @@
       allPosts.filter(p => !q || (p.user + " " + p.caption).toLowerCase().includes(q)).forEach(p => b.innerHTML += `<div class="card"><b>@${p.user}</b> — ${p.caption}</div>`);
     }
 
+    // ADMIN ACTIONS
+    async function adminStopLive() {
+      await db.collection("live_state").doc("main").set({ active: false }, { merge: true });
+      alert("👑 LIVE Stream cufameera!");
+    }
+    async function adminClearChat() {
+      if (!confirm("Ergaa Chat hunda balleessuu barbaaddaa?")) return;
+      const snap = await db.collection("chats").get();
+      snap.forEach(d => db.collection("chats").doc(d.id).delete());
+      alert("🧹 Chat qulqullaa'eera!");
+    }
+    async function adminDeleteLastPost() {
+      if (!allPosts.length) return alert("Postiin hin jiru!");
+      if (!confirm("Postii isa dhumaa balleessuu barbaaddaa?")) return;
+      await db.collection("posts").doc(allPosts[0].id).delete();
+      alert("🗑️ Postiin balleeffameera!");
+    }
+
+    // LIVE
     async function joinLive() {
       try {
         const res = await fetch(`${TOKEN_SERVER}?room=mchat-main&identity=${encodeURIComponent(currentUser.name)}`);
@@ -548,13 +601,18 @@
       alert("🎁 Kennaan ergameera! (-10 Coins)");
     }
     function requestGuest() { alert("➕ Gaaffiin Guest ergameera!"); }
-    function adminPanel() { alert("👑 Admin Panel:\n• Add Guest\n• Mute User\n• End LIVE Stream"); }
     function shareLive() { navigator.share ? navigator.share({ title: "M•Chat LIVE", url: location.href }) : alert("LIVE Link copied!"); }
 
+    // CHAT (with Translate Button)
     function listenChat() {
       db.collection("chats").orderBy("createdAt", "asc").limitToLast(30).onSnapshot(snap => {
         const box = document.getElementById("chat-box"); box.innerHTML = "";
-        snap.forEach(d => { const m = d.data(); box.innerHTML += `<div class="msg"><b>${m.user}:</b> ${m.text}</div>`; });
+        document.getElementById("adm-chats").textContent = snap.size;
+        snap.forEach(d => {
+          const m = d.data();
+          const safe = (m.text || "").replace(/'/g, "").replace(/"/g, "");
+          box.innerHTML += `<div class="msg"><div><b>${m.user}:</b> ${m.text}</div><button class="msg-hiiki" onclick="translateText('${safe}')">🌐 Hiiki</button></div>`;
+        });
         box.scrollTop = box.scrollHeight;
       });
     }
