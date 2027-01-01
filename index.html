@@ -191,4 +191,726 @@
     <!-- 4. INBOX & DM -->
     <div class="page" id="chatPage">
       <div class="sub-page" id="chatInbox">
-        <div class="sub
+        <div class="sub-header">
+          <span>Inbox</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="inboxCoinsCount">100</span></button>
+            <span class="inbox-badge" id="inboxUnreadBadge">2</span>
+          </div>
+        </div>
+        <div class="stories-row" id="inboxStoriesRow"></div>
+        <div class="activity-card">⚡ <div><strong>Activity & new followers</strong><div style="font-size:11.5px;color:#9ca3af;">kuuledhaaba liked your comment.</div></div></div>
+        <div class="activity-card">🔔 <div><strong>System notifications</strong><div style="font-size:11.5px;color:#9ca3af;">LIVE: Step into your LIVE Room.</div></div></div>
+
+        <!-- Translate preserved inside Chat -->
+        <div class="public-chat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+            <strong>💬 Public Chat</strong>
+            <select id="langSelect" onchange="renderPublicMessages()" style="padding:3px 7px;border-radius:6px;border:1px solid #cbd5e1;">
+              <option value="en">English</option>
+              <option value="om">Afaan Oromoo</option>
+              <option value="am">አማርኛ</option>
+            </select>
+          </div>
+          <div class="public-chat-list" id="publicChatList"></div>
+          <form id="publicChatForm" style="display:flex;gap:6px;">
+            <input type="text" id="publicChatInput" placeholder="Send a message..." required style="flex:1;padding:8px 11px;border-radius:999px;border:1px solid #cbd5e1;outline:none;" />
+            <button type="submit" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:0 13px;font-weight:700;cursor:pointer;">Send</button>
+          </form>
+        </div>
+
+        <div style="font-size:12.5px;color:#9ca3af;margin-bottom:6px;">Direct Messages</div>
+        <div id="chatList"></div>
+      </div>
+
+      <div class="chat-room" id="chatRoom">
+        <div class="chat-room-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" onclick="closeChatRoom()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">←</button>
+            <strong id="chatRoomName">@user</strong>
+          </div>
+          <select id="dmLangSelect" onchange="renderDMMessages()" style="background:#24242b;color:#fff;border:1px solid #3f3f46;border-radius:8px;padding:4px 8px;font-size:11.5px;">
+            <option value="orig">Original</option>
+            <option value="en">Translate: English</option>
+            <option value="om">Translate: Oromoo</option>
+            <option value="am">Translate: Amharic</option>
+          </select>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <form class="chat-input-bar" id="chatForm">
+          <input type="file" id="chatMediaInput" accept="image/*,video/*" style="display:none;" />
+          <button type="button" onclick="document.getElementById('chatMediaInput').click()" style="background:#2a2a2a;color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;">📎</button>
+          <input type="text" id="chatInput" placeholder="Message..." autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 5. PROFILE -->
+    <div class="page" id="profilePage">
+      <div class="sub-page">
+        <div class="sub-header">
+          <span>Profile</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="profileCoinsCount">100</span></button>
+            <button type="button" onclick="openUploadModal()" style="background:#fe2c55;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;">Upload</button>
+          </div>
+        </div>
+        <div class="profile-top">
+          <img id="profileAvatarImg" src="https://api.dicebear.com/9.x/avataaars/svg?seed=menge" alt="Profile" />
+          <h3 id="profileDisplayName">menge</h3>
+          <div id="profileHandle" style="font-size:12.5px;color:#9ca3af;">@mange824</div>
+          <p id="profileBioText" style="font-size:12.5px;color:#e4e4e7;margin-top:4px;">God is good!</p>
+          <button type="button" onclick="openEditProfileModal()" style="margin-top:8px;background:#222;color:#fff;border:1px solid #3a3a3a;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;">✏️ Edit profile</button>
+          <div style="display:flex;gap:24px;margin-top:12px;">
+            <div><strong id="statFollowing">1,712</strong><div style="font-size:11px;color:#888;">Following</div></div>
+            <div><strong id="statFollowers">1,366</strong><div style="font-size:11px;color:#888;">Followers</div></div>
+            <div><strong id="statLikes">1,996</strong><div style="font-size:11px;color:#888;">Likes</div></div>
+          </div>
+        </div>
+        <div class="profile-tabs">
+          <span class="active" id="ptabPosts" onclick="switchProfileTab('posts')">Posts</span>
+          <span id="ptabDrafts" onclick="switchProfileTab('drafts')">Drafts</span>
+          <span id="ptabLiked" onclick="switchProfileTab('liked')">Liked</span>
+        </div>
+        <div class="profile-grid" id="profileGrid"></div>
+      </div>
+    </div>
+
+    <!-- TikTok Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" data-page="homePage" onclick="switchPage('homePage', this)"><span>🏠</span><span>Home</span></div>
+      <div class="nav-item" data-page="friendsPage" onclick="switchPage('friendsPage', this)"><span>👥</span><span>Friends</span></div>
+      <div class="add-btn" onclick="openStudio('CAMERA')">+</div>
+      <div class="nav-item" data-page="chatPage" onclick="switchPage('chatPage', this)"><span class="nav-dot">2</span><span>💬</span><span>Inbox</span></div>
+      <div class="nav-item" data-page="profilePage" onclick="switchPage('profilePage', this)"><span>👤</span><span>Profile</span></div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal-overlay" id="uploadModal">
+      <div class="modal-card">
+        <h3>Upload Video / Photo</h3>
+        <form id="uploadForm">
+          <label style="font-size:12px;color:#bbb;">File (Videos / Photos):</label>
+          <input type="file" id="uploadFile" accept="video/*,image/*" />
+          <label style="font-size:12px;color:#bbb;">Or Video URL:</label>
+          <input type="url" id="uploadUrl" placeholder="https://.../video.mp4" />
+          <label style="font-size:12px;color:#bbb;">Caption & #tags:</label>
+          <textarea id="uploadCaption" rows="2" placeholder="Write a caption..." required></textarea>
+          <div class="modal-actions">
+            <button type="button" onclick="closeUploadModal()" style="background:#333;color:#fff;">Cancel</button>
+            <button type="submit" name="action" value="draft" style="background:#27272a;color:#fff;">Draft</button>
+            <button type="submit" name="action" value="post" style="background:#fe2c55;color:#fff;">Post</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="editProfileModal">
+      <div class="modal-card">
+        <h3>Edit profile</h3>
+        <form id="editProfileForm">
+          <input type="text" id="editDisplayName" required />
+          <input type="text" id="editHandle" required />
+          <input type="url" id="editAvatarUrl" placeholder="Avatar URL" />
+          <textarea id="editBio" rows="2"></textarea>
+          <div class="modal-actions">
+            <button type="button" onclick="closeEditProfileModal()" style="background:#333;color:#fff;">Cancel</button>
+            <button type="submit" style="background:#fe2c55;color:#fff;">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Coins Telebirr Modal -->
+    <div class="modal-overlay" id="coinsModal">
+      <div class="modal-card">
+        <h3>🪙 Buy Coins (Telebirr)</h3>
+        <p style="font-size:12.5px;color:#d4d4d8;margin-bottom:10px;">
+          Telebirr: <strong style="color:#22c55e;">0930787179</strong>
+          <button type="button" onclick="copyTelebirr()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:2px 8px;margin-left:6px;font-size:11px;cursor:pointer;">Copy</button>
+        </p>
+        <div id="coinPacksList"></div>
+        <label style="font-size:12px;color:#bbb;">Transaction ID (Optional):</label>
+        <input type="text" id="telebirrRefInput" placeholder="e.g. TXN123456789" />
+        <div class="modal-actions">
+          <button type="button" onclick="closeCoinsModal()" style="background:#333;color:#fff;">Close</button>
+          <button type="button" onclick="confirmTelebirrCoins()" style="background:#eab308;color:#111;">Paid — Add Coins</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio (CAMERA / CREATE / LIVE) -->
+  <div class="studio-overlay" id="studioModal">
+    <div class="studio-top">
+      <button type="button" onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">✕</button>
+      <button type="button" class="sound-pill" onclick="alert('Sound selected')">♪ Add sound</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="liveFollowBackBtn" onclick="toggleLiveFollowBack()" class="sound-pill" style="background:#fe2c55;">+ Follow</button>
+        <button type="button" onclick="openCoinsModal()" class="sound-pill" style="background:#eab308;color:#111;">🪙 Coins</button>
+      </div>
+    </div>
+    <div class="studio-preview">
+      <div id="studioModeLabel" style="font-size:16px;font-weight:700;">CAMERA STUDIO</div>
+      <div id="studioStatusText" style="font-size:13px;color:#a1a1aa;">Tap record or choose from Gallery.</div>
+      <div id="liveFollowBackBanner" class="live-followback-banner" style="display:none;">
+        ✅ Follow Back active! Host is now following you back.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+        <span class="tag-chip" onclick="setStudioEffect('Glow')">✨ Glow</span>
+        <span class="tag-chip" onclick="setStudioEffect('2027')">🎉 2027</span>
+        <span class="tag-chip" onclick="setStudioEffect('Beauty')">☺ Beauty</span>
+      </div>
+    </div>
+    <div>
+      <div class="studio-lengths">
+        <span onclick="setLength(this)">10m</span>
+        <span onclick="setLength(this)">60s</span>
+        <span class="active" onclick="setLength(this)">15s</span>
+        <span onclick="setLength(this)">PHOTO</span>
+      </div>
+      <div class="studio-controls">
+        <button type="button" onclick="openUploadModal()" style="background:#27272a;color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;">Upload</button>
+        <button type="button" class="record-btn" onclick="recordDemoClip()"></button>
+        <button type="button" onclick="startSafeLiveDemo()" style="background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;">LIVE</button>
+      </div>
+      <div class="studio-modes">
+        <span id="modeLIVE" onclick="setStudioMode('LIVE')">LIVE</span>
+        <span id="modeCAMERA" class="active" onclick="setStudioMode('CAMERA')">CAMERA</span>
+        <span id="modeCREATE" onclick="setStudioMode('CREATE')">CREATE</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TELEBIRR_NUMBER = '0930787179';
+    const COINS_KEY = 'm_chat_coins_v1';
+    const ALGO_KEY = 'tiktok_algo_signals_v1';
+    const PROFILE_KEY = 'm_chat_profile_v2';
+
+    const FALLBACK_POSTER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="700"><rect width="100%" height="100%" fill="#18181b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e4e4e7" font-family="Arial" font-size="22">m. Chat Video</text></svg>'
+    );
+
+    let userProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {
+      displayName: 'menge',
+      handle: '@mange824',
+      bio: 'God is good!',
+      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge'
+    };
+
+    // TikTok Recommendation Algorithm Signals (persisted)
+    let algoSignals = JSON.parse(localStorage.getItem(ALGO_KEY) || 'null') || {
+      tagScores: { oromia: 2, mchat: 2, tech: 1 },
+      creatorScores: {},
+      watchSeconds: {}
+    };
+
+    function saveAlgoSignals() {
+      localStorage.setItem(ALGO_KEY, JSON.stringify(algoSignals));
+    }
+
+    function extractTags(caption = '') {
+      return (caption.toLowerCase().match(/#[a-z0-9_]+/g) || []).map(t => t.slice(1));
+    }
+
+    function recordSignal(video, type, value = 1) {
+      const tags = extractTags(video.caption);
+      tags.forEach(tag => {
+        algoSignals.tagScores[tag] = (algoSignals.tagScores[tag] || 0) + value;
+      });
+      algoSignals.creatorScores[video.user] = (algoSignals.creatorScores[video.user] || 0) + value;
+      if (type === 'watch') {
+        algoSignals.watchSeconds[video.id] = (algoSignals.watchSeconds[video.id] || 0) + value;
+      }
+      saveAlgoSignals();
+    }
+
+    function computeForYouScore(video) {
+      const tags = extractTags(video.caption);
+      const tagAffinity = tags.reduce((sum, t) => sum + (algoSignals.tagScores[t] || 0), 0);
+      const creatorAffinity = algoSignals.creatorScores[video.user] || 0;
+      const watchBonus = Math.min((algoSignals.watchSeconds[video.id] || 0) * 0.4, 15);
+      const engagement = Math.log10((video.likes || 0) + 1) * 3 + (video.comments?.length || 0) * 1.5;
+      const followBoost = video.following ? 8 : 0;
+      const freshness = (video.id % 100000) > 50000 ? 3 : 0;
+      return Number((tagAffinity * 2.2 + creatorAffinity * 2.5 + watchBonus + engagement + followBoost + freshness).toFixed(1));
+    }
+
+    let coinsBalance = Number(localStorage.getItem(COINS_KEY) || '100');
+    let liveFollowedBack = false;
+    let followingCountNum = 1712;
+    let followersCountNum = 1366;
+
+    function syncCoinsUI() {
+      localStorage.setItem(COINS_KEY, String(coinsBalance));
+      const a = document.getElementById('inboxCoinsCount');
+      const b = document.getElementById('profileCoinsCount');
+      if (a) a.textContent = coinsBalance;
+      if (b) b.textContent = coinsBalance;
+    }
+
+    const coinPacks = [
+      { coins: 100, birr: 50 },
+      { coins: 300, birr: 140 },
+      { coins: 700, birr: 300 },
+      { coins: 1500, birr: 600 }
+    ];
+    let selectedPack = coinPacks[0];
+
+    function renderCoinPacks() {
+      document.getElementById('coinPacksList').innerHTML = coinPacks.map((p, idx) => `
+        <div class="coin-pack ${selectedPack.coins === p.coins ? 'active' : ''}" onclick="selectCoinPack(${idx})">
+          <strong>🪙 ${p.coins} Coins</strong>
+          <span style="color:#eab308;font-weight:700;">${p.birr} ETB</span>
+        </div>
+      `).join('');
+    }
+    function selectCoinPack(idx) { selectedPack = coinPacks[idx]; renderCoinPacks(); }
+    function openCoinsModal() { renderCoinPacks(); document.getElementById('coinsModal').classList.add('open'); }
+    function closeCoinsModal() { document.getElementById('coinsModal').classList.remove('open'); }
+    function copyTelebirr() { navigator.clipboard?.writeText(TELEBIRR_NUMBER); alert('Copied Telebirr: ' + TELEBIRR_NUMBER); }
+    function confirmTelebirrCoins() {
+      const ref = document.getElementById('telebirrRefInput').value.trim();
+      coinsBalance += selectedPack.coins;
+      syncCoinsUI();
+      document.getElementById('telebirrRefInput').value = '';
+      closeCoinsModal();
+      alert(`+${selectedPack.coins} Coins added! ${ref ? 'Ref: ' + ref : ''}`);
+    }
+
+    // Chat translation helper (preserved)
+    const phraseMap = {
+      'akkaam jirta': { en: 'How are you?', om: 'Akkaam jirta?', am: 'እንዴት ነህ/ነሽ?' },
+      'akkaam jirtaa': { en: 'How are you', om: 'Akkaam jirtaa', am: 'እንዴት ነህ?' },
+      'hi': { en: 'Hi', om: 'Nagaa', am: 'ሰላም' },
+      'hii': { en: 'Hi', om: 'Nagaa', am: 'ሰላም' },
+      'galatoomi': { en: 'Thank you', om: 'Galatoomi', am: 'አመሰግናለሁ' }
+    };
+    function translateTextLocal(text, targetLang) {
+      if (!text || targetLang === 'orig') return text;
+      const key = text.trim().toLowerCase();
+      if (phraseMap[key]?.[targetLang]) return phraseMap[key][targetLang];
+      const prefix = targetLang === 'en' ? '[EN] ' : targetLang === 'am' ? '[AM] ' : '[OM] ';
+      return prefix + text;
+    }
+
+    const storiesData = [
+      { user: 'Create', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge', isCreate: true },
+      { user: 'Menge', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Menge' },
+      { user: 'keenyaa', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=keenyaa' },
+      { user: 'Ayewush', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Ayewush' }
+    ];
+
+    const videosData = [
+      {
+        id: 100001, user: '@tigistabeba61', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=tigist',
+        caption: 'Your friend • #mChat #Oromia', src: 'https://www.w3schools.com/html/mov_bbb.mp4',
+        poster: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&auto=format&fit=crop',
+        likes: 10, liked: false, following: false, isDraft: false, comments: [{ user: '@menge', text: '🥰' }]
+      },
+      {
+        id: 100002, user: '@m_chat_oromia', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=MChat',
+        caption: 'Welcome to m. Chat! #mChat #Tech', src: 'https://www.w3schools.com/html/movie.mp4',
+        poster: FALLBACK_POSTER, likes: 124, liked: false, following: false, isDraft: false, comments: []
+      }
+    ];
+
+    const friendsPosts = [
+      { user: 'Menge', text: '✌😎', img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&auto=format&fit=crop' }
+    ];
+
+    const publicMessages = [
+      { user: 'Menge', text: 'Akkaam jirtaa', en: 'How are you', am: 'እንዴት ነህ?' },
+      { user: 'OLANI EFA', text: 'hi', en: 'hi', am: 'ሰላም' },
+      { user: 'nuguseyadeta03', text: 'Hii', en: 'Hii', am: 'ሰላም' }
+    ];
+
+    const dmStore = {
+      'Sifen Mulatu': [{ from: 'them', text: 'Hey! How are you?', time: '08:20', translated: null }],
+      'Abe Kebe': [{ from: 'them', text: 'Invites you to join as a guest.', time: '08:22', translated: null }],
+      'Menge': [{ from: 'them', text: 'Akkaam jirta?', time: '08:26', translated: null }]
+    };
+
+    let currentFeedTab = 'foryou';
+    let activeVideoId = null;
+    let activeDmUser = null;
+    let activeProfileTab = 'posts';
+    let pendingChatMedia = null;
+    let watchTimer = null;
+
+    function applyProfile() {
+      document.getElementById('profileAvatarImg').src = userProfile.avatar;
+      document.getElementById('profileDisplayName').textContent = userProfile.displayName;
+      document.getElementById('profileHandle').textContent = userProfile.handle;
+      document.getElementById('profileBioText').textContent = userProfile.bio;
+      document.getElementById('statFollowing').textContent = followingCountNum.toLocaleString();
+      document.getElementById('statFollowers').textContent = followersCountNum.toLocaleString();
+    }
+
+    function switchPage(pageId, navEl) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (navEl) navEl.classList.add('active');
+      if (pageId === 'friendsPage') renderFriends();
+      if (pageId === 'discoverPage') renderDiscover(document.getElementById('searchInput').value);
+      if (pageId === 'chatPage') { renderStories('inboxStoriesRow'); renderPublicMessages(); renderChatList(); syncCoinsUI(); }
+      if (pageId === 'profilePage') { renderProfile(); syncCoinsUI(); }
+    }
+
+    function switchFeedTab(tab) {
+      currentFeedTab = tab;
+      document.getElementById('tabExplore').classList.toggle('active', tab === 'explore');
+      document.getElementById('tabFollowing').classList.toggle('active', tab === 'following');
+      document.getElementById('tabForYou').classList.toggle('active', tab === 'foryou');
+      renderFeed();
+    }
+
+    function getRankedFeed() {
+      if (currentFeedTab === 'following') return videosData.filter(v => v.following);
+      if (currentFeedTab === 'explore') return [...videosData].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      return [...videosData].sort((a, b) => computeForYouScore(b) - computeForYouScore(a));
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById('videoFeed');
+      const list = getRankedFeed();
+      feed.innerHTML = list.map(v => {
+        const score = computeForYouScore(v);
+        return `
+          <div class="video-card" data-id="${v.id}">
+            <video loop playsinline muted poster="${v.poster || FALLBACK_POSTER}" src="${v.src}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+            <div class="sidebar">
+              <div class="avatar-box">
+                <img src="${v.avatar}" alt="${v.user}" />
+                <button type="button" class="follow-btn ${v.following ? 'following' : ''}" onclick="toggleFollow(${v.id})">${v.following ? '✓' : '+'}</button>
+              </div>
+              <button type="button" class="action-btn ${v.liked ? 'liked' : ''}" onclick="toggleLike(${v.id})"><span class="icon">❤</span><span class="count">${v.likes}</span></button>
+              <button type="button" class="action-btn" onclick="openPrivateDM('${v.user.replace(/^@/, '')}')"><span class="icon">💬</span><span class="count">${v.comments.length}</span></button>
+              <div class="music-disc"></div>
+            </div>
+            <div class="video-info">
+              <h3>${v.user}</h3>
+              <p>${v.caption}</p>
+              <span class="algo-chip">For You Score: ${score}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      activeVideoId = list[0]?.id || null;
+      const firstVideo = feed.querySelector('video');
+      firstVideo?.play().catch(() => {});
+      startWatchTracker();
+    }
+
+    function startWatchTracker() {
+      clearInterval(watchTimer);
+      watchTimer = setInterval(() => {
+        const v = videosData.find(x => x.id === activeVideoId);
+        if (v && document.getElementById('homePage').classList.contains('active')) {
+          recordSignal(v, 'watch', 1);
+        }
+      }, 3000);
+    }
+
+    function toggleFollow(id) {
+      const v = videosData.find(x => x.id === id);
+      if (v) {
+        v.following = !v.following;
+        followingCountNum += v.following ? 1 : -1;
+        recordSignal(v, 'follow', v.following ? 4 : -2);
+        applyProfile();
+        renderFeed();
+      }
+    }
+
+    function toggleLike(id) {
+      const v = videosData.find(x => x.id === id);
+      if (v) {
+        v.liked = !v.liked;
+        v.likes += v.liked ? 1 : -1;
+        recordSignal(v, 'like', v.liked ? 3 : -1);
+        renderFeed();
+      }
+    }
+
+    function addEmojiComment(emoji) {
+      const v = videosData.find(x => x.id === activeVideoId) || videosData[0];
+      if (!v) return;
+      v.comments.push({ user: userProfile.handle, text: emoji });
+      recordSignal(v, 'comment', 2);
+      renderFeed();
+    }
+
+    document.getElementById('quickCommentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('quickCommentInput');
+      const v = videosData.find(x => x.id === activeVideoId) || videosData[0];
+      if (v && input.value.trim()) {
+        v.comments.push({ user: userProfile.handle, text: input.value.trim() });
+        recordSignal(v, 'comment', 2);
+      }
+      input.value = '';
+      renderFeed();
+    });
+
+    function renderStories(targetId) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      el.innerHTML = storiesData.map(s => `
+        <div class="story-item" onclick="${s.isCreate ? "openStudio('CAMERA')" : `openPrivateDM('${s.user}')`}">
+          <div class="story-ring">
+            <img src="${s.avatar}" alt="${s.user}" />
+            ${s.isCreate ? '<div class="story-plus">+</div>' : ''}
+          </div>
+          <div>${s.user}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderFriends() {
+      renderStories('storiesRow');
+      document.getElementById('friendsFeed').innerHTML = friendsPosts.map(p => `
+        <div class="friend-card">
+          <div class="friend-card-top">
+            <strong>${p.user}</strong>
+            <button type="button" onclick="openPrivateDM('${p.user}')" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">DM</button>
+          </div>
+          <p style="font-size:13px;margin-bottom:8px;">${p.text}</p>
+          <img class="post-img" src="${p.img}" alt="${p.user}" />
+        </div>
+      `).join('');
+    }
+
+    function renderDiscover(q = '') {
+      const query = q.trim().toLowerCase();
+      const list = videosData.filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query));
+      document.getElementById('discoverGrid').innerHTML = list.map(v => `
+        <div class="discover-card" onclick="recordSignal(videosData.find(x=>x.id===${v.id}),'click',1);switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
+          <video muted poster="${v.poster || FALLBACK_POSTER}" src="${v.src}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          <div class="discover-card-info"><strong>${v.user}</strong><div style="color:#aaa;">${v.caption}</div></div>
+        </div>
+      `).join('');
+    }
+    function filterDiscover(q) { document.getElementById('searchInput').value = q; renderDiscover(q); }
+    document.getElementById('searchInput').addEventListener('input', (e) => renderDiscover(e.target.value));
+
+    function renderPublicMessages() {
+      const lang = document.getElementById('langSelect')?.value || 'en';
+      const box = document.getElementById('publicChatList');
+      box.innerHTML = publicMessages.map((m, idx) => {
+        const shown = lang === 'en' ? (m.en || translateTextLocal(m.text, 'en')) : lang === 'am' ? (m.am || translateTextLocal(m.text, 'am')) : m.text;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12.5px;gap:6px;">
+            <div><button type="button" onclick="openPrivateDM('${m.user}')" style="background:none;border:none;color:#fe2c55;font-weight:700;cursor:pointer;margin-right:6px;">${m.user}</button><span>${shown}</span></div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" onclick="cyclePublicLang(${idx})" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;padding:3px 7px;font-size:10.5px;cursor:pointer;">Translate</button>
+              <button type="button" onclick="openPrivateDM('${m.user}')" style="background:#111;color:#fff;border:none;border-radius:10px;padding:3px 9px;font-size:11px;cursor:pointer;">DM</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function cyclePublicLang() {
+      const sel = document.getElementById('langSelect');
+      const order = ['en', 'om', 'am'];
+      sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
+      renderPublicMessages();
+    }
+    document.getElementById('publicChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('publicChatInput');
+      publicMessages.push({ user: userProfile.displayName, text: inp.value.trim(), en: inp.value.trim(), am: inp.value.trim() });
+      inp.value = '';
+      renderPublicMessages();
+    });
+
+    function renderChatList() {
+      document.getElementById('chatList').innerHTML = Object.keys(dmStore).map(u => {
+        const last = dmStore[u][dmStore[u].length - 1];
+        return `
+          <div class="chat-list-item" onclick="openPrivateDM('${u}')">
+            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="${u}" />
+            <div style="flex:1;"><h4>${u}</h4><p style="font-size:12px;color:#9ca3af;">${last?.text || ''}</p></div>
+            <span style="font-size:11px;color:#666;">${last?.time || ''}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPrivateDM(username) {
+      activeDmUser = username;
+      if (!dmStore[username]) dmStore[username] = [];
+      switchPage('chatPage', document.querySelector('.nav-item[data-page="chatPage"]'));
+      document.getElementById('chatInbox').style.display = 'none';
+      document.getElementById('chatRoom').classList.add('open');
+      document.getElementById('chatRoomName').textContent = username;
+      renderDMMessages();
+    }
+    function closeChatRoom() {
+      pendingChatMedia = null;
+      document.getElementById('chatRoom').classList.remove('open');
+      document.getElementById('chatInbox').style.display = 'block';
+      renderChatList();
+    }
+    document.getElementById('chatMediaInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingChatMedia = { type: f.type.startsWith('video/') ? 'video' : 'image', url: URL.createObjectURL(f) };
+    });
+    function renderDMMessages() {
+      const box = document.getElementById('chatMessages');
+      const lang = document.getElementById('dmLangSelect')?.value || 'orig';
+      const list = dmStore[activeDmUser] || [];
+      box.innerHTML = list.map((m, idx) => {
+        const displayTxt = translateTextLocal(m.text, lang);
+        return `
+          <div class="msg-bubble ${m.from === 'me' ? 'sent' : 'received'}">
+            ${m.media?.type === 'image' ? `<img src="${m.media.url}" style="max-width:100%;border-radius:8px;margin-bottom:4px;" />` : ''}
+            ${m.media?.type === 'video' ? `<video src="${m.media.url}" controls playsinline style="max-width:100%;border-radius:8px;margin-bottom:4px;"></video>` : ''}
+            <div>${displayTxt}</div>
+            <div class="msg-meta-row">
+              <span>${m.time || ''}</span>
+              <button type="button" class="tr-btn" onclick="translateSingleDM(${idx})">Translate</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function translateSingleDM() {
+      const sel = document.getElementById('dmLangSelect');
+      const next = sel.value === 'orig' ? 'en' : sel.value === 'en' ? 'om' : sel.value === 'om' ? 'am' : 'orig';
+      sel.value = next;
+      renderDMMessages();
+    }
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text && !pendingChatMedia) return;
+      dmStore[activeDmUser].push({ from: 'me', text: text || `[${pendingChatMedia.type}]`, media: pendingChatMedia, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      inp.value = '';
+      pendingChatMedia = null;
+      renderDMMessages();
+    });
+
+    function switchProfileTab(tab) {
+      activeProfileTab = tab;
+      ['posts', 'drafts', 'liked'].forEach(t => document.getElementById('ptab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab));
+      renderProfile();
+    }
+    function renderProfile() {
+      applyProfile();
+      let list = videosData.filter(v => v.user === userProfile.handle || v.user === '@ati');
+      if (activeProfileTab === 'drafts') list = videosData.filter(v => v.isDraft);
+      if (activeProfileTab === 'liked') list = videosData.filter(v => v.liked);
+      document.getElementById('profileGrid').innerHTML = list.map(v => `
+        <div class="profile-tile" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
+          ${v.isDraft ? '<span class="draft-tag">Draft</span>' : ''}
+          <video muted poster="${v.poster || FALLBACK_POSTER}" src="${v.src}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+        </div>
+      `).join('');
+    }
+
+    function openUploadModal() { document.getElementById('uploadModal').classList.add('open'); }
+    function closeUploadModal() { document.getElementById('uploadModal').classList.remove('open'); }
+    document.getElementById('uploadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const action = e.submitter?.value || 'post';
+      const file = document.getElementById('uploadFile').files?.[0];
+      const url = document.getElementById('uploadUrl').value.trim();
+      const caption = document.getElementById('uploadCaption').value.trim();
+      const addItem = (src) => {
+        videosData.unshift({
+          id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar,
+          caption, src: src || 'https://www.w3schools.com/html/mov_bbb.mp4',
+          poster: FALLBACK_POSTER, likes: 0, liked: false, following: false, isDraft: action === 'draft', comments: []
+        });
+        e.target.reset();
+        closeUploadModal();
+        closeStudio();
+        renderFeed();
+        renderProfile();
+      };
+      if (file) {
+        const r = new FileReader();
+        r.onload = () => addItem(r.result);
+        r.readAsDataURL(file);
+      } else addItem(url);
+    });
+
+    function openEditProfileModal() {
+      document.getElementById('editDisplayName').value = userProfile.displayName;
+      document.getElementById('editHandle').value = userProfile.handle;
+      document.getElementById('editAvatarUrl').value = userProfile.avatar;
+      document.getElementById('editBio').value = userProfile.bio;
+      document.getElementById('editProfileModal').classList.add('open');
+    }
+    function closeEditProfileModal() { document.getElementById('editProfileModal').classList.remove('open'); }
+    document.getElementById('editProfileForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const h = document.getElementById('editHandle').value.trim() || '@mange824';
+      userProfile = {
+        displayName: document.getElementById('editDisplayName').value.trim() || 'menge',
+        handle: h.startsWith('@') ? h : '@' + h,
+        avatar: document.getElementById('editAvatarUrl').value.trim() || userProfile.avatar,
+        bio: document.getElementById('editBio').value.trim()
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+      closeEditProfileModal();
+      renderProfile();
+    });
+
+    function toggleLiveFollowBack() {
+      liveFollowedBack = !liveFollowedBack;
+      const btn = document.getElementById('liveFollowBackBtn');
+      const banner = document.getElementById('liveFollowBackBanner');
+      if (liveFollowedBack) {
+        followingCountNum += 1;
+        followersCountNum += 1;
+        btn.textContent = '✓ Follow Back';
+        btn.style.background = '#22c55e';
+        banner.style.display = 'block';
+      } else {
+        followingCountNum = Math.max(0, followingCountNum - 1);
+        followersCountNum = Math.max(0, followersCountNum - 1);
+        btn.textContent = '+ Follow';
+        btn.style.background = '#fe2c55';
+        banner.style.display = 'none';
+      }
+      applyProfile();
+    }
+
+    function openStudio(mode = 'CAMERA') { setStudioMode(mode); document.getElementById('studioModal').classList.add('open'); }
+    function closeStudio() { document.getElementById('studioModal').classList.remove('open'); }
+    function setStudioMode(mode) {
+      document.getElementById('studioModeLabel').textContent = mode + ' STUDIO';
+      ['LIVE', 'CAMERA', 'CREATE'].forEach(m => document.getElementById('mode' + m).classList.toggle('active', m === mode));
+    }
+    function setStudioEffect(eff) { document.getElementById('studioStatusText').textContent = eff + ' selected.'; }
+    function setLength(el) { document.querySelectorAll('.studio-lengths span').forEach(s => s.classList.remove('active')); el.classList.add('active'); }
+    function recordDemoClip() {
+      videosData.unshift({ id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar, caption: 'New clip #mChat', src: 'https://www.w3schools.com/html/mov_bbb.mp4', poster: FALLBACK_POSTER, likes: 0, liked: false, following: false, isDraft: false, comments: [] });
+      closeStudio(); switchPage('homePage', document.querySelector('.nav-item[data-page="homePage"]')); renderFeed();
+    }
+    async function startSafeLiveDemo() {
+      try {
+        const res = await fetch('./api/live.json');
+        if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) throw new Error('No JSON');
+        alert('LIVE started!');
+      } catch {
+        document.getElementById('studioStatusText').textContent = 'LIVE Local Mode active (no JSON error).';
+      }
+    }
+
+    applyProfile();
+    syncCoinsUI();
+    renderFeed();
+  </script>
+</body>
+</html>
