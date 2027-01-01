@@ -1,1347 +1,194 @@
 
 <!DOCTYPE html>
-<html lang="om">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>m. Chat — VoxBridge</title>
+  <title>TikTok — m. Chat</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: #000; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+    .app-container { position: relative; width: 100%; max-width: 420px; height: 100vh; background: #000; overflow: hidden; box-shadow: 0 0 28px rgba(255,255,255,0.12); }
 
-    body {
-      background: #000;
-      color: #fff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      overflow: hidden;
-    }
+    .page { display: none; width: 100%; height: 100%; position: relative; }
+    .page.active { display: block; }
 
-    .app-container {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      height: 100vh;
-      background: #000;
-      overflow: hidden;
-      box-shadow: 0 0 24px rgba(255, 255, 255, 0.12);
-    }
+    /* TikTok Top Bar */
+    .top-bar { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 15; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+    .top-tabs { display: flex; gap: 14px; align-items: center; margin: 0 auto; }
+    .top-tabs span { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.68); cursor: pointer; position: relative; }
+    .top-tabs span.active { color: #fff; }
+    .top-tabs span.active::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: -6px; height: 2.5px; background: #fff; border-radius: 999px; }
+    .top-icon-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
 
-    .page {
-      display: none;
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
-    .page.active {
-      display: block;
-    }
-
-    /* Top Tabs on Home */
-    .top-bar {
-      position: absolute;
-      top: 14px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      z-index: 15;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
-    }
-
-    .top-bar span {
-      font-size: 15px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.7);
-      cursor: pointer;
-    }
-
-    .top-bar span.active {
-      color: #fff;
-      border-bottom: 2px solid #fe2c55;
-      padding-bottom: 4px;
-    }
-
-    /* Video Feed */
-    .video-feed {
-      height: 100%;
-      width: 100%;
-      overflow-y: scroll;
-      scroll-snap-type: y mandatory;
-      scrollbar-width: none;
-    }
+    /* Feed */
+    .video-feed { height: 100%; width: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
     .video-feed::-webkit-scrollbar { display: none; }
+    .video-card { position: relative; width: 100%; height: 100%; scroll-snap-align: start; background: #0b0b0d; display: flex; justify-content: center; align-items: center; }
+    .video-card video { width: 100%; height: 100%; object-fit: cover; }
 
-    .video-card {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      scroll-snap-align: start;
-      background: #111;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .video-card video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .play-overlay {
-      position: absolute;
-      font-size: 64px;
-      color: rgba(255, 255, 255, 0.75);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    .play-overlay.show { opacity: 1; }
-
-    .heart-burst {
-      position: absolute;
-      font-size: 80px;
-      color: #fe2c55;
-      pointer-events: none;
-      animation: pop 0.7s ease-out forwards;
-      z-index: 20;
-    }
-
-    @keyframes pop {
-      0% { transform: scale(0.4) rotate(-15deg); opacity: 1; }
-      50% { transform: scale(1.2) rotate(10deg); opacity: 1; }
-      100% { transform: scale(1.5) translateY(-40px); opacity: 0; }
-    }
-
-    .sidebar {
-      position: absolute;
-      right: 12px;
-      bottom: 92px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      z-index: 10;
-    }
-
-    .avatar-box { position: relative; margin-bottom: 6px; }
-    .avatar-box img {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      object-fit: cover;
-    }
-
-    .follow-btn {
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 22px;
-      height: 22px;
-      background: #fe2c55;
-      color: #fff;
-      border: none;
-      border-radius: 50%;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .follow-btn.following { background: #25d366; }
-
-    .action-btn {
-      background: none;
-      border: none;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-    }
-    .action-btn .icon { font-size: 26px; margin-bottom: 2px; }
-    .action-btn.liked .icon { color: #fe2c55; transform: scale(1.15); }
+    .sidebar { position: absolute; right: 12px; bottom: 132px; display: flex; flex-direction: column; align-items: center; gap: 15px; z-index: 10; }
+    .avatar-box { position: relative; margin-bottom: 4px; }
+    .avatar-box img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+    .follow-btn { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 21px; height: 21px; background: #fe2c55; color: #fff; border: none; border-radius: 50%; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .follow-btn.following { background: #22c55e; }
+    .action-btn { background: none; border: none; color: #fff; display: flex; flex-direction: column; align-items: center; cursor: pointer; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+    .action-btn .icon { font-size: 27px; }
+    .action-btn.liked .icon { color: #fe2c55; }
     .action-btn span.count { font-size: 12px; font-weight: 600; }
-
-    .music-disc {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #fe2c55 30%, #222 35%, #111 100%);
-      border: 5px solid #333;
-      animation: spin 4s linear infinite;
-    }
+    .music-disc { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #fe2c55 30%, #222 35%, #111 100%); border: 5px solid #333; animation: spin 4s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
-    .video-info {
-      position: absolute;
-      left: 14px;
-      bottom: 76px;
-      right: 76px;
-      z-index: 10;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
-    }
-    .video-info h3 { font-size: 16px; margin-bottom: 5px; }
+    .video-info { position: absolute; left: 14px; bottom: 126px; right: 74px; z-index: 10; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+    .video-info h3 { font-size: 16px; margin-bottom: 4px; }
     .video-info p { font-size: 13.5px; line-height: 1.35; margin-bottom: 6px; }
-    .music-tag { font-size: 12.5px; opacity: 0.92; }
+    .algo-chip { display: inline-block; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; color: #e4e4e7; }
 
-    /* LIVE Page */
-    .live-page {
-      height: 100%;
-      background: linear-gradient(180deg, #1b0b12 0%, #09090d 65%, #000 100%);
-      padding: 16px 14px 76px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow-y: auto;
-    }
+    /* Quick Comment Bar */
+    .quick-comment-bar { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 14; background: rgba(24,24,27,0.88); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; }
+    .quick-comment-bar input { flex: 1; background: none; border: none; color: #fff; font-size: 13px; outline: none; padding-left: 6px; }
+    .quick-emoji { background: none; border: none; font-size: 18px; cursor: pointer; }
 
-    .live-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+    /* Sub pages */
+    .sub-page { padding: 14px 14px 74px; height: 100%; overflow-y: auto; background: #000; }
+    .sub-header { font-size: 18px; font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid #1f1f24; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
-    .live-badge {
-      background: #fe2c55;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
+    /* Friends Stories */
+    .stories-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; border-bottom: 1px solid #1f1f24; margin-bottom: 14px; scrollbar-width: none; }
+    .stories-row::-webkit-scrollbar { display: none; }
+    .story-item { width: 72px; flex-shrink: 0; text-align: center; cursor: pointer; font-size: 11px; color: #e4e4e7; }
+    .story-ring { width: 64px; height: 64px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, #25f4ee, #22c55e, #fe2c55); margin: 0 auto 5px; position: relative; }
+    .story-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #000; }
+    .story-plus { position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 50%; background: #0284c7; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; }
 
-    .live-metrics {
-      display: flex;
-      gap: 8px;
-      font-size: 12px;
-    }
+    .friend-card { background: #121216; border: 1px solid #22222a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .friend-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .friend-card img.post-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; }
 
-    .live-metrics span {
-      background: rgba(255,255,255,0.12);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .live-stage {
-      flex: 1;
-      min-height: 220px;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      background: rgba(0,0,0,0.45);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .seats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .seat-btn {
-      background: rgba(255,255,255,0.08);
-      border: 1px dashed rgba(255,255,255,0.28);
-      color: #fff;
-      border-radius: 10px;
-      padding: 10px 6px;
-      font-size: 11px;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .seat-btn.occupied {
-      border-style: solid;
-      border-color: #22c55e;
-      background: rgba(34,197,94,0.16);
-    }
-
-    .live-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    .live-pill {
-      border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      background: #27272a;
-    }
-    .live-pill.go-live { background: #e11d48; }
-    .live-pill.coins { background: #ca8a04; color: #111; }
-    .live-pill.gift { background: #9333ea; }
-
-    /* Sub-pages (Discover, Chat, Profile) */
-    .sub-page {
-      padding: 14px 14px 76px;
-      height: 100%;
-      overflow-y: auto;
-      background: #0d0d0d;
-    }
-
-    .sub-header {
-      font-size: 19px;
-      font-weight: 700;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #222;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .search-box {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: none;
-      background: #222;
-      color: #fff;
-      margin-bottom: 10px;
-      outline: none;
-    }
-
-    .tags-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .tag-chip {
-      background: #1f1f1f;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .discover-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .discover-card {
-      background: #1a1a1a;
-      border-radius: 10px;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .discover-card video {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      display: block;
-    }
-
+    /* Discover */
+    .search-box { width: 100%; padding: 10px 12px; border-radius: 10px; border: none; background: #1c1c22; color: #fff; margin-bottom: 10px; outline: none; }
+    .tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag-chip { background: #1c1c22; padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .discover-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .discover-card { background: #141418; border-radius: 10px; overflow: hidden; cursor: pointer; }
+    .discover-card video { width: 100%; height: 150px; object-fit: cover; display: block; }
     .discover-card-info { padding: 8px; font-size: 12px; }
 
-    /* Public Chat Card inside Inbox */
-    .public-chat-card {
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
+    /* Inbox & Public Chat */
+    .inbox-badge { background: #fe2c55; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+    .activity-card { background: #121216; border: 1px solid #22222a; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .public-chat-card { background: #f8fafc; color: #0f172a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .public-chat-list { max-height: 185px; overflow-y: auto; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin: 8px 0; }
+    .chat-list-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1f1f24; cursor: pointer; }
+    .chat-list-item img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 
-    .public-chat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-      font-size: 12.5px;
-    }
-
-    .public-chat-top select {
-      padding: 4px 8px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      font-size: 12px;
-    }
-
-    .public-chat-list {
-      max-height: 220px;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 8px;
-    }
-
-    .public-chat-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    .public-chat-form input {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      outline: none;
-      font-size: 13px;
-    }
-
-    .public-chat-form button {
-      background: #e11d48;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 0 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chat-list-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid #1f1f1f;
-      cursor: pointer;
-    }
-
-    .chat-list-item img {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #222;
-    }
-
-    .chat-list-meta { flex: 1; }
-    .chat-list-meta h4 { font-size: 14.5px; }
-    .chat-list-meta p { font-size: 12.5px; color: #9ca3af; }
-
-    /* Chat Room */
-    .chat-room {
-      display: none;
-      flex-direction: column;
-      height: 100%;
-      background: #0d0d0d;
-      padding-bottom: 60px;
-    }
+    .chat-room { display: none; flex-direction: column; height: 100%; background: #0d0d0d; padding-bottom: 60px; }
     .chat-room.open { display: flex; }
-
-    .chat-room-header {
-      padding: 12px 14px;
-      background: #161616;
-      border-bottom: 1px solid #222;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .back-btn {
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    .chat-messages {
-      flex: 1;
-      padding: 12px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .msg-bubble {
-      max-width: 78%;
-      padding: 9px 12px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      line-height: 1.38;
-      word-wrap: break-word;
-    }
-    .msg-bubble.received { background: #242424; align-self: flex-start; border-bottom-left-radius: 2px; }
-    .msg-bubble.sent { background: #fe2c55; align-self: flex-end; border-bottom-right-radius: 2px; }
-
-    .msg-media-img, .msg-media-video {
-      display: block;
-      max-width: 100%;
-      max-height: 200px;
-      border-radius: 10px;
-      margin-bottom: 5px;
-      cursor: pointer;
-    }
-
-    .msg-time {
-      display: block;
-      font-size: 10px;
-      opacity: 0.7;
-      text-align: right;
-      margin-top: 3px;
-    }
-
-    .chat-attachment-preview {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 12px;
-      background: #1b1b1b;
-      border-top: 1px solid #262626;
-      font-size: 12px;
-    }
-    .chat-attachment-preview.active { display: flex; }
-
-    .chat-input-bar {
-      display: flex;
-      padding: 9px;
-      background: #161616;
-      border-top: 1px solid #222;
-      gap: 7px;
-      align-items: center;
-    }
-
-    .attach-btn {
-      background: #2a2a2a;
-      color: #fff;
-      border: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    .chat-input-bar input[type="text"] {
-      flex: 1;
-      padding: 9px 13px;
-      border-radius: 999px;
-      border: none;
-      background: #2a2a2a;
-      color: #fff;
-      outline: none;
-    }
-
-    .chat-input-bar button[type="submit"] {
-      background: #fe2c55;
-      color: #fff;
-      border: none;
-      padding: 0 15px;
-      height: 36px;
-      border-radius: 999px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .chat-room-header { padding: 12px 14px; background: #161616; border-bottom: 1px solid #222; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    .msg-bubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; }
+    .msg-bubble.received { background: #242424; align-self: flex-start; }
+    .msg-bubble.sent { background: #fe2c55; align-self: flex-end; }
+    .msg-meta-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; font-size: 11px; opacity: 0.85; }
+    .tr-btn { background: rgba(255,255,255,0.16); color: #fff; border: none; border-radius: 8px; padding: 2px 7px; font-size: 10.5px; cursor: pointer; }
+    .chat-input-bar { display: flex; padding: 9px; background: #161616; border-top: 1px solid #222; gap: 7px; align-items: center; }
+    .chat-input-bar input[type="text"] { flex: 1; padding: 9px 13px; border-radius: 999px; border: none; background: #2a2a2a; color: #fff; outline: none; }
+    .chat-input-bar button[type="submit"] { background: #fe2c55; color: #fff; border: none; padding: 0 14px; height: 36px; border-radius: 999px; font-weight: 700; cursor: pointer; }
 
     /* Profile */
-    .profile-top {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 8px 0 16px;
-    }
-    .profile-top img {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      border: 2px solid #fe2c55;
-      object-fit: cover;
-      margin-bottom: 8px;
-    }
-    .profile-handle { font-size: 13px; color: #aaa; }
-    .profile-bio { font-size: 13px; color: #ddd; margin-top: 6px; max-width: 290px; }
-    .edit-profile-btn {
-      margin-top: 10px;
-      background: #222;
-      color: #fff;
-      border: 1px solid #3a3a3a;
-      padding: 7px 16px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .profile-stats { display: flex; gap: 26px; margin: 12px 0; }
-    .profile-stats div strong { display: block; font-size: 16px; }
-    .profile-stats div span { font-size: 11.5px; color: #888; }
+    .profile-top { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 12px; }
+    .profile-top img { width: 86px; height: 86px; border-radius: 50%; border: 2px solid #fe2c55; object-fit: cover; margin-bottom: 8px; }
+    .profile-tabs { display: flex; justify-content: space-around; border-top: 1px solid #222; border-bottom: 1px solid #222; padding: 8px 0; margin-bottom: 10px; font-size: 12.5px; }
+    .profile-tabs span { cursor: pointer; color: #9ca3af; font-weight: 600; }
+    .profile-tabs span.active { color: #fff; }
     .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-    .profile-grid video { width: 100%; height: 120px; object-fit: cover; background: #1a1a1a; border-radius: 4px; }
+    .profile-tile { position: relative; height: 120px; background: #18181c; border-radius: 4px; overflow: hidden; cursor: pointer; }
+    .profile-tile video { width: 100%; height: 100%; object-fit: cover; }
+    .draft-tag { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+
+    /* Studio */
+    .studio-overlay { position: fixed; inset: 0; background: #050507; z-index: 50; display: none; flex-direction: column; justify-content: space-between; padding: 16px; }
+    .studio-overlay.open { display: flex; }
+    .studio-top { display: flex; justify-content: space-between; align-items: center; }
+    .sound-pill { background: rgba(255,255,255,0.14); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: none; color: #fff; cursor: pointer; }
+    .studio-preview { flex: 1; margin: 14px 0; border-radius: 16px; background: #141418; border: 1px solid #27272f; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px; text-align: center; gap: 10px; }
+    .live-followback-banner { background: rgba(34,197,94,0.16); border: 1px solid #22c55e; color: #dcfce7; border-radius: 12px; padding: 8px 12px; font-size: 12.5px; }
+    .studio-lengths { display: flex; gap: 12px; justify-content: center; margin-bottom: 12px; font-size: 12.5px; }
+    .studio-lengths span { padding: 4px 10px; border-radius: 999px; cursor: pointer; color: #a1a1aa; }
+    .studio-lengths span.active { background: #fff; color: #000; font-weight: 700; }
+    .studio-controls { display: flex; justify-content: space-around; align-items: center; margin-bottom: 14px; }
+    .record-btn { width: 68px; height: 68px; border-radius: 50%; border: 4px solid #fff; background: #fe2c55; cursor: pointer; }
+    .studio-modes { display: flex; justify-content: center; gap: 22px; font-size: 13px; font-weight: 700; color: #a1a1aa; }
+    .studio-modes span.active { color: #fff; }
 
     /* Bottom Nav */
-    .bottom-nav {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: #000;
-      border-top: 1px solid #222;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 25;
-    }
-    .nav-item {
-      color: #888;
-      font-size: 10.5px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-    }
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: #000; border-top: 1px solid #1f1f24; display: flex; justify-content: space-around; align-items: center; z-index: 25; }
+    .nav-item { color: #888; font-size: 10.5px; display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; }
     .nav-item.active { color: #fff; }
-    .nav-item .nav-icon { font-size: 19px; margin-bottom: 2px; }
-    .add-btn {
-      width: 42px;
-      height: 27px;
-      background: #fff;
-      color: #000;
-      border-radius: 8px;
-      font-size: 21px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55;
-      cursor: pointer;
-    }
-
-    /* Comments Sheet */
-    .comments-sheet {
-      position: absolute;
-      left: 0; right: 0; bottom: -100%;
-      height: 60%;
-      background: #161616;
-      border-top-left-radius: 16px;
-      border-top-right-radius: 16px;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      transition: bottom 0.3s ease;
-    }
-    .comments-sheet.open { bottom: 0; }
-    .comments-header { padding: 12px; text-align: center; font-weight: 700; border-bottom: 1px solid #2a2a2a; position: relative; }
-    .close-comments { position: absolute; right: 14px; top: 10px; background: none; border: none; color: #fff; font-size: 19px; cursor: pointer; }
-    .comments-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .comment-form { display: flex; padding: 9px; border-top: 1px solid #2a2a2a; gap: 8px; }
-    .comment-form input { flex: 1; padding: 9px 13px; border-radius: 999px; border: none; background: #2a2a2a; color: #fff; outline: none; }
-    .comment-form button { background: #fe2c55; color: #fff; border: none; padding: 0 15px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+    .nav-dot { position: absolute; top: -2px; right: 2px; background: #fe2c55; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 999px; }
+    .add-btn { width: 44px; height: 28px; background: #fff; color: #000; border-radius: 8px; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55; cursor: pointer; }
 
     /* Modals */
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.88);
-      z-index: 40;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
+    .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.88); z-index: 45; display: none; justify-content: center; align-items: center; padding: 16px; }
     .modal-overlay.open { display: flex; }
-
-    .upload-card {
-      width: 100%;
-      background: #181818;
-      border-radius: 16px;
-      padding: 18px;
-      border: 1px solid #2a2a2a;
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-    .upload-card h3 { margin-bottom: 12px; font-size: 17px; }
-    .upload-card label { display: block; font-size: 12.5px; color: #bbb; margin: 9px 0 5px; }
-    .upload-card input, .upload-card textarea {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid #333; background: #252525; color: #fff; outline: none;
-    }
-    .upload-actions { display: flex; gap: 10px; margin-top: 14px; }
-    .upload-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .btn-cancel { background: #333; color: #fff; }
-    .btn-post { background: #fe2c55; color: #fff; }
-
-    /* Full-Screen Media Viewer */
-    .media-viewer-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 60;
-      display: none; justify-content: center; align-items: center; padding: 16px;
-    }
-    .media-viewer-overlay.open { display: flex; }
-    .media-viewer-close {
-      position: absolute; top: 16px; right: 16px; width: 38px; height: 38px;
-      border-radius: 50%; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.12); color: #fff; font-size: 19px; cursor: pointer;
-    }
-    .media-viewer-stage img, .media-viewer-stage video {
-      max-width: 100%; max-height: 90vh; border-radius: 10px;
-    }
+    .modal-card { width: 100%; background: #18181c; border-radius: 16px; padding: 18px; border: 1px solid #2b2b33; max-height: 88vh; overflow-y: auto; }
+    .modal-card input, .modal-card textarea, .modal-card select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #333; background: #24242b; color: #fff; margin: 6px 0 10px; outline: none; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .coin-pack { display: flex; justify-content: space-between; align-items: center; background: #222229; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+    .coin-pack.active { border-color: #eab308; background: rgba(234,179,8,0.14); }
   </style>
 </head>
 <body>
   <div class="app-container">
-    <!-- 1. HOME FEED -->
+    <!-- 1. HOME / FOR YOU -->
     <div class="page active" id="homePage">
       <div class="top-bar">
-        <span id="tabFollowing" onclick="switchFeedTab('following')">Hordoftoota</span>
-        <span id="tabForYou" class="active" onclick="switchFeedTab('foryou')">Siif</span>
-        <span onclick="switchPage('livePage', document.querySelector('.nav-item[data-page=\"livePage\"]'))">LIVE</span>
+        <button type="button" class="top-icon-btn" onclick="openStudio('LIVE')" title="LIVE">📺</button>
+        <div class="top-tabs">
+          <span id="tabExplore" onclick="switchFeedTab('explore')">Explore</span>
+          <span id="tabFollowing" onclick="switchFeedTab('following')">Following</span>
+          <span id="tabForYou" class="active" onclick="switchFeedTab('foryou')">For You</span>
+        </div>
+        <button type="button" class="top-icon-btn" onclick="switchPage('discoverPage', document.querySelector('.nav-item[data-page=\"discoverPage\"]'))" title="Search">🔍</button>
       </div>
       <div class="video-feed" id="videoFeed"></div>
+      <form class="quick-comment-bar" id="quickCommentForm">
+        <input type="text" id="quickCommentInput" placeholder="Add comment..." required />
+        <button type="button" class="quick-emoji" onclick="addEmojiComment('🥰')">🥰</button>
+        <button type="button" class="quick-emoji" onclick="addEmojiComment('😄')">😄</button>
+        <button type="button" class="quick-emoji" onclick="addEmojiComment('😂')">😂</button>
+      </form>
     </div>
 
-    <!-- 2. DISCOVER -->
+    <!-- 2. FRIENDS -->
+    <div class="page" id="friendsPage">
+      <div class="sub-page">
+        <div class="sub-header">
+          <span>Friends</span>
+          <button type="button" onclick="openUploadModal()" style="background:#222;color:#fff;border:1px solid #333;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;">+ Post</button>
+        </div>
+        <div class="stories-row" id="storiesRow"></div>
+        <div id="friendsFeed"></div>
+      </div>
+    </div>
+
+    <!-- 3. DISCOVER -->
     <div class="page" id="discoverPage">
       <div class="sub-page">
-        <div class="sub-header">Barbaadi (Discover)</div>
-        <input type="text" class="search-box" id="searchInput" placeholder="Viidiyoo ykn maqaa barbaadi..." />
+        <div class="sub-header">Discover</div>
+        <input type="text" class="search-box" id="searchInput" placeholder="Search videos, creators, #tags..." />
         <div class="tags-row">
           <span class="tag-chip" onclick="filterDiscover('Oromia')">#Oromia</span>
           <span class="tag-chip" onclick="filterDiscover('mChat')">#mChat</span>
           <span class="tag-chip" onclick="filterDiscover('Tech')">#Tech</span>
-          <span class="tag-chip" onclick="filterDiscover('')">Hunduma</span>
+          <span class="tag-chip" onclick="filterDiscover('')">All</span>
         </div>
         <div class="discover-grid" id="discoverGrid"></div>
       </div>
     </div>
 
-    <!-- 3. LIVE ROOM -->
-    <div class="page" id="livePage">
-      <div class="live-page">
-        <div>
-          <div class="live-top">
-            <span class="live-badge" id="liveStatusBadge">● LIVE: Menge</span>
-            <div class="live-metrics">
-              <span>❤ <strong id="liveViewers">2</strong></span>
-              <span>🪙 <strong id="liveCoins">100</strong></span>
-            </div>
-          </div>
-
-          <div class="live-stage">
-            <div>
-              <h3 id="liveHostTitle">Kutaa LIVE — Menge</h3>
-              <p id="liveModeNote" style="font-size:12.5px;color:#d4d4d8;margin-top:4px;">
-                GitHub Pages irratti safe JSON fallback qophaa'eera.
-              </p>
-            </div>
-            <div class="seats-grid" id="liveSeatsGrid"></div>
-          </div>
-        </div>
-
-        <div class="live-actions">
-          <button type="button" class="live-pill go-live" onclick="onGoLiveClick()">Go LIVE</button>
-          <button type="button" class="live-pill" onclick="alert('YT stream preview')">YT</button>
-          <button type="button" class="live-pill" onclick="alert('DJ audio mode')">DJ</button>
-          <button type="button" class="live-pill coins" onclick="addCoins(50)">+50 Coins</button>
-          <button type="button" class="live-pill gift" onclick="sendGift()">🎁 Gift</button>
-          <button type="button" class="live-pill" onclick="shareLive()">Share</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. m. CHAT (PUBLIC CHAT + INBOX + PRIVATE DM) -->
+    <!-- 4. INBOX & DM -->
     <div class="page" id="chatPage">
       <div class="sub-page" id="chatInbox">
-        <div class="sub-header">m. Chat — Inbox</div>
-
-        <!-- Public Chat -->
-        <div class="public-chat-card">
-          <div class="public-chat-top">
-            <strong>💬 Public Chat</strong>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span>Afaan Hiikaa:</span>
-              <select id="langSelect" onchange="renderPublicMessages(publicMessages)">
-                <option value="om">Afaan Oromoo</option>
-                <option value="en">English</option>
-              </select>
-            </div>
-          </div>
-          <div class="public-chat-list" id="publicChatList"></div>
-          <form class="public-chat-form" id="publicChatForm">
-            <input type="text" id="publicChatInput" placeholder="Ergaa barreessi..." required />
-            <button type="submit">Send</button>
-          </form>
-        </div>
-
-        <div style="font-size:13px;color:#aaa;margin-bottom:6px;">Private Chats (DM)</div>
-        <div id="chatList"></div>
-      </div>
-
-      <!-- Private Chat Room -->
-      <div class="chat-room" id="chatRoom">
-        <div class="chat-room-header">
-          <button type="button" class="back-btn" onclick="closeChatRoom()">←</button>
-          <strong id="chatRoomName">@user</strong>
-        </div>
-        <div class="chat-messages" id="chatMessages"></div>
-        <div class="chat-attachment-preview" id="chatAttachmentPreview">
-          <div id="chatAttachmentPreviewContent"></div>
-          <button type="button" onclick="clearChatAttachment()" style="background:#333;color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;">✕</button>
-        </div>
-        <form class="chat-input-bar" id="chatForm">
-          <input type="file" id="chatMediaInput" accept="image/*,video/*" style="display:none;" />
-          <button type="button" class="attach-btn" onclick="document.getElementById('chatMediaInput').click()">📎</button>
-          <input type="text" id="chatInput" placeholder="Ergaa dhunfaa barreessi..." autocomplete="off" />
-          <button type="submit">Ergi</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- 5. PROFILE -->
-    <div class="page" id="profilePage">
-      <div class="sub-page">
-        <div class="sub-header">Eenyummaa Koo</div>
-        <div class="profile-top">
-          <img id="profileAvatarImg" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Ati" alt="Profile" />
-          <h3 id="profileDisplayName">Fayyadamaa m. Chat</h3>
-          <div class="profile-handle" id="profileHandle">@ati</div>
-          <p class="profile-bio" id="profileBioText">Fayyadamaa m. Chat</p>
-          <button type="button" class="edit-profile-btn" onclick="openEditProfileModal()">✏️ Eenyummaa Gulaali</button>
-          <div class="profile-stats">
-            <div><strong id="statFollowing">0</strong><span>Hordofaa</span></div>
-            <div><strong id="statFollowers">124</strong><span>Hordoftoota</span></div>
-            <div><strong id="statLikes">0</strong><span>Jaallatame</span></div>
-          </div>
-        </div>
-        <div class="profile-grid" id="profileGrid"></div>
-      </div>
-    </div>
-
-    <!-- Bottom Navigation -->
-    <div class="bottom-nav">
-      <div class="nav-item active" data-page="homePage" onclick="switchPage('homePage', this)">
-        <span class="nav-icon">🏠</span><span>Home</span>
-      </div>
-      <div class="nav-item" data-page="discoverPage" onclick="switchPage('discoverPage', this)">
-        <span class="nav-icon">🔍</span><span>Discover</span>
-      </div>
-      <div class="add-btn" onclick="openUploadModal()">+</div>
-      <div class="nav-item" data-page="chatPage" onclick="switchPage('chatPage', this)">
-        <span class="nav-icon">💬</span><span>Inbox</span>
-      </div>
-      <div class="nav-item" data-page="profilePage" onclick="switchPage('profilePage', this)">
-        <span class="nav-icon">👤</span><span>Profile</span>
-      </div>
-    </div>
-
-    <!-- Comments Sheet -->
-    <div class="comments-sheet" id="commentsSheet">
-      <div class="comments-header">
-        Yaadota (<span id="commentCountTitle">0</span>)
-        <button type="button" class="close-comments" onclick="closeComments()">✕</button>
-      </div>
-      <div class="comments-list" id="commentsList"></div>
-      <form class="comment-form" id="commentForm">
-        <input type="text" id="commentInput" placeholder="Yaada barreessi..." required />
-        <button type="submit">Ergi</button>
-      </form>
-    </div>
-
-    <!-- Upload Modal -->
-    <div class="modal-overlay" id="uploadModal">
-      <div class="upload-card">
-        <h3>Viidiyoo Haaraa Fe'i</h3>
-        <form id="uploadForm">
-          <label>Faayilii Viidiyoo:</label>
-          <input type="file" id="uploadFile" accept="video/*" />
-          <label>Ykn URL:</label>
-          <input type="url" id="uploadUrl" placeholder="https://.../video.mp4" />
-          <label>Ibsa:</label>
-          <textarea id="uploadCaption" rows="2" required></textarea>
-          <div class="upload-actions">
-            <button type="button" class="btn-cancel" onclick="closeUploadModal()">Haqi</button>
-            <button type="submit" class="btn-post">Maxxansi</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Edit Profile Modal -->
-    <div class="modal-overlay" id="editProfileModal">
-      <div class="upload-card">
-        <h3>Eenyummaa Gulaali</h3>
-        <form id="editProfileForm">
-          <label>Fakkii (URL):</label>
-          <input type="url" id="editAvatarUrl" placeholder="https://.../avatar.png" />
-          <label>Maqaa Mul'atu:</label>
-          <input type="text" id="editDisplayName" required />
-          <label>Handle (@username):</label>
-          <input type="text" id="editHandle" required />
-          <label>Bio:</label>
-          <textarea id="editBio" rows="2"></textarea>
-          <div class="upload-actions">
-            <button type="button" class="btn-cancel" onclick="closeEditProfileModal()">Haqi</button>
-            <button type="submit" class="btn-post">Olkaa'i</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Full-Screen Media Viewer -->
-  <div class="media-viewer-overlay" id="mediaViewerModal" onclick="if(event.target.id==='mediaViewerModal')closeMediaViewer()">
-    <button type="button" class="media-viewer-close" onclick="closeMediaViewer()">✕</button>
-    <div class="media-viewer-stage" id="mediaViewerStage"></div>
-  </div>
-
-  <script>
-    // ==================== 1. FURMAATA LIVE JSON ERROR ====================
-    async function safeFetchJSON(url, options = {}) {
-      const res = await fetch(url, options);
-      const contentType = res.headers.get('content-type') || '';
-      const rawText = await res.text();
-
-      if (!res.ok) {
-        throw new Error(`Server deebii dogoggoraa kenne (HTTP ${res.status})`);
-      }
-
-      if (!contentType.includes('application/json')) {
-        throw new Error('JSON osoo hin taane HTML deebi\'e (API/Backend hin jiru).');
-      }
-
-      try {
-        return JSON.parse(rawText);
-      } catch {
-        throw new Error('Daataan JSON sirrii miti.');
-      }
-    }
-
-    async function startLiveSafe(apiUrl) {
-      try {
-        const data = await safeFetchJSON(apiUrl);
-        return { ok: true, data };
-      } catch (err) {
-        console.warn('LIVE fallback hojjechaa jira:', err.message);
-        return {
-          ok: false,
-          fallbackLive: {
-            host: 'Menge',
-            status: 'LIVE (Local Mode)',
-            viewers: Number(document.getElementById('liveViewers').textContent || 2) + 1,
-            coins: Number(document.getElementById('liveCoins').textContent || 100)
-          }
-        };
-      }
-    }
-
-    async function onGoLiveClick() {
-      const result = await startLiveSafe('./api/live.json');
-      if (result.ok) {
-        document.getElementById('liveStatusBadge').textContent = '● LIVE (Server)';
-        alert('LIVE eegalameera!');
-      } else {
-        const fb = result.fallbackLive;
-        document.getElementById('liveStatusBadge').textContent = `● ${fb.status}`;
-        document.getElementById('liveViewers').textContent = fb.viewers;
-        document.getElementById('liveModeNote').textContent = 'Server JSON hin argamne; Local LIVE mode irratti eegalameera.';
-        alert('Hubachiisa: Server (JSON) hin argamne. LIVE Local Mode irratti banameera.');
-      }
-    }
-
-    function addCoins(n) {
-      const el = document.getElementById('liveCoins');
-      el.textContent = Number(el.textContent || 0) + n;
-    }
-
-    function sendGift() {
-      addCoins(25);
-      alert('🎁 Gift ergameera (+25 Coins)!');
-    }
-
-    function shareLive() {
-      navigator.clipboard?.writeText(window.location.href);
-      alert('Liinkiin LIVE garagalfameera!');
-    }
-
-    // Seats
-    const seatNames = ['Seat 1', 'Seat 2', 'Seat 3', 'Seat 4'];
-    const seatState = [false, false, false, false];
-    function renderSeats() {
-      const grid = document.getElementById('liveSeatsGrid');
-      grid.innerHTML = seatNames.map((label, i) => `
-        <button type="button" class="seat-btn ${seatState[i] ? 'occupied' : ''}" onclick="toggleSeat(${i})">
-          ${seatState[i] ? '🎙 @ati' : label}
-        </button>
-      `).join('');
-    }
-    function toggleSeat(i) {
-      seatState[i] = !seatState[i];
-      renderSeats();
-    }
-    renderSeats();
-
-    // ==================== 2. PROFILE & STATE ====================
-    const PROFILE_KEY = 'm_chat_profile_v1';
-    let userProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {
-      displayName: 'Fayyadamaa m. Chat',
-      handle: '@ati',
-      bio: 'Fayyadamaa m. Chat',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Ati'
-    };
-
-    function applyProfile() {
-      document.getElementById('profileAvatarImg').src = userProfile.avatar;
-      document.getElementById('profileDisplayName').textContent = userProfile.displayName;
-      document.getElementById('profileHandle').textContent = userProfile.handle;
-      document.getElementById('profileBioText').textContent = userProfile.bio;
-    }
-
-    const videosData = [
-      {
-        id: 1,
-        user: '@m_chat_oromia',
-        avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=MChat',
-        caption: 'Baga gara m. Chat dhuftan! #mChat #Oromia #Tech',
-        music: 'Sagalee Jalqabaa - m. Chat',
-        src: 'https://www.w3schools.com/html/mov_bbb.mp4',
-        likes: 1240, liked: false, following: false,
-        comments: [{ user: '@tolassa', text: 'Baay\'ee bareeda!' }]
-      }
-    ];
-
-    const publicMessages = [
-      { user: 'Menge', text: 'Akkaam jirtaa', en: 'How are you' },
-      { user: 'OLANI EFA', text: 'hi', en: 'hi' },
-      { user: 'nuguseyadeta03', text: 'Hii', en: 'Hii' }
-    ];
-
-    // ==================== 3. PRIVATE DM (CHAT NAMA DHUNFAA) ====================
-    const dmStore = {
-      'Menge': [{ from: 'them', text: 'Akkaam jirta? Public chat irraa dhuftee?', time: '08:26' }],
-      'OLANI EFA': [{ from: 'them', text: 'Hi! Akkam jirta?', time: '08:25' }],
-      'nuguseyadeta03': [{ from: 'them', text: 'Hii 👋', time: '08:24' }]
-    };
-
-    let activeDmUser = null;
-    let pendingChatMedia = null;
-
-    function renderPublicMessages(messages) {
-      const listEl = document.getElementById('publicChatList');
-      const lang = document.getElementById('langSelect')?.value || 'om';
-      if (!listEl) return;
-      listEl.innerHTML = '';
-
-      messages.forEach((m) => {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-bottom:1px solid #f1f5f9;gap:8px;font-size:13px;';
-
-        const left = document.createElement('div');
-        const nameBtn = document.createElement('button');
-        nameBtn.type = 'button';
-        nameBtn.textContent = m.user;
-        nameBtn.style.cssText = 'background:none;border:none;color:#e11d48;font-weight:700;cursor:pointer;margin-right:6px;';
-        nameBtn.onclick = () => openPrivateDM(m.user);
-
-        const txt = document.createElement('span');
-        txt.textContent = lang === 'en' && m.en ? m.en : m.text;
-
-        left.appendChild(nameBtn);
-        left.appendChild(txt);
-
-        const dmBtn = document.createElement('button');
-        dmBtn.type = 'button';
-        dmBtn.textContent = 'DM';
-        dmBtn.style.cssText = 'background:#111;color:#fff;border:none;border-radius:12px;padding:4px 10px;font-size:11.5px;cursor:pointer;';
-        dmBtn.onclick = () => openPrivateDM(m.user);
-
-        row.appendChild(left);
-        row.appendChild(dmBtn);
-        listEl.appendChild(row);
-      });
-    }
-
-    document.getElementById('publicChatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('publicChatInput');
-      const text = input.value.trim();
-      if (!text) return;
-      publicMessages.push({ user: userProfile.handle.replace(/^@/, ''), text, en: text });
-      input.value = '';
-      renderPublicMessages(publicMessages);
-    });
-
-    function renderChatList() {
-      const box = document.getElementById('chatList');
-      const users = Object.keys(dmStore);
-      box.innerHTML = users.map((u) => {
-        const last = dmStore[u][dmStore[u].length - 1];
-        const preview = last?.media ? `[${last.media.type}] ${last.text || ''}` : (last?.text || '');
-        return `
-          <div class="chat-list-item" onclick="openPrivateDM('${u}')">
-            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="${u}" />
-            <div class="chat-list-meta">
-              <h4>${u}</h4>
-              <p>${preview}</p>
-            </div>
-            <span style="font-size:11px;color:#666;">${last?.time || ''}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openPrivateDM(username) {
-      activeDmUser = username;
-      if (!dmStore[username]) dmStore[username] = [];
-      switchPage('chatPage', document.querySelector('.nav-item[data-page="chatPage"]'));
-      document.getElementById('chatInbox').style.display = 'none';
-      document.getElementById('chatRoom').classList.add('open');
-      document.getElementById('chatRoomName').textContent = username;
-      renderDMMessages();
-    }
-
-    function closeChatRoom() {
-      clearChatAttachment();
-      document.getElementById('chatRoom').classList.remove('open');
-      document.getElementById('chatInbox').style.display = 'block';
-      activeDmUser = null;
-      renderChatList();
-    }
-
-    function clearChatAttachment() {
-      pendingChatMedia = null;
-      document.getElementById('chatMediaInput').value = '';
-      document.getElementById('chatAttachmentPreviewContent').innerHTML = '';
-      document.getElementById('chatAttachmentPreview').classList.remove('active');
-    }
-
-    document.getElementById('chatMediaInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const type = file.type.startsWith('video/') ? 'video' : 'image';
-      const url = URL.createObjectURL(file);
-      pendingChatMedia = { type, url, name: file.name };
-      document.getElementById('chatAttachmentPreviewContent').textContent = `📎 ${file.name}`;
-      document.getElementById('chatAttachmentPreview').classList.add('active');
-    });
-
-    function renderDMMessages() {
-      const box = document.getElementById('chatMessages');
-      if (!box || !activeDmUser) return;
-      const list = dmStore[activeDmUser] || [];
-      box.innerHTML = list.map((m) => {
-        const isMe = m.from === 'me';
-        let mediaHtml = '';
-        if (m.media?.type === 'image') {
-          mediaHtml = `<img class="msg-media-img" src="${m.media.url}" onclick="openMediaViewer('image','${encodeURIComponent(m.media.url)}')" />`;
-        } else if (m.media?.type === 'video') {
-          mediaHtml = `<video class="msg-media-video" src="${m.media.url}" controls playsinline onclick="openMediaViewer('video','${encodeURIComponent(m.media.url)}')"></video>`;
-        }
-        return `
-          <div class="msg-bubble ${isMe ? 'sent' : 'received'}">
-            ${mediaHtml}
-            ${m.text ? `<div>${m.text}</div>` : ''}
-            <span class="msg-time">${m.time}</span>
-          </div>
-        `;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    document.getElementById('chatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if ((!text && !pendingChatMedia) || !activeDmUser) return;
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const media = pendingChatMedia ? { ...pendingChatMedia } : null;
-      dmStore[activeDmUser].push({ from: 'me', text, media, time: now });
-      input.value = '';
-      clearChatAttachment();
-      renderDMMessages();
-
-      setTimeout(() => {
-        dmStore[activeDmUser].push({
-          from: 'them',
-          text: `${activeDmUser}: Ergaan kee na gaheera!`,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
-        if (activeDmUser) renderDMMessages();
-      }, 600);
-    });
-
-    // Media Viewer
-    function openMediaViewer(type, encodedUrl) {
-      const url = decodeURIComponent(encodedUrl);
-      const stage = document.getElementById('mediaViewerStage');
-      stage.innerHTML = type === 'video'
-        ? `<video src="${url}" controls autoplay playsinline></video>`
-        : `<img src="${url}" alt="Media" />`;
-      document.getElementById('mediaViewerModal').classList.add('open');
-    }
-    function closeMediaViewer() {
-      const stage = document.getElementById('mediaViewerStage');
-      stage.querySelector('video')?.pause();
-      stage.innerHTML = '';
-      document.getElementById('mediaViewerModal').classList.remove('open');
-    }
-
-    // Navigation & Feed
-    let currentFeedTab = 'foryou';
-    let activeVideoId = null;
-
-    function switchPage(pageId, navEl) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (navEl) navEl.classList.add('active');
-      if (pageId === 'chatPage') { renderPublicMessages(publicMessages); renderChatList(); }
-      if (pageId === 'discoverPage') renderDiscover(document.getElementById('searchInput').value);
-      if (pageId === 'profilePage') renderProfile();
-    }
-
-    function switchFeedTab(tab) {
-      currentFeedTab = tab;
-      document.getElementById('tabForYou').classList.toggle('active', tab === 'foryou');
-      document.getElementById('tabFollowing').classList.toggle('active', tab === 'following');
-      renderFeed();
-    }
-
-    function renderFeed() {
-      const feed = document.getElementById('videoFeed');
-      const list = currentFeedTab === 'following' ? videosData.filter(v => v.following) : videosData;
-      feed.innerHTML = list.map(v => `
-        <div class="video-card">
-          <video loop playsinline muted src="${v.src}"></video>
-          <div class="sidebar">
-            <div class="avatar-box">
-              <img src="${v.avatar}" alt="${v.user}" />
-              <button type="button" class="follow-btn ${v.following ? 'following' : ''}" onclick="toggleFollow(${v.id})">${v.following ? '✓' : '+'}</button>
-            </div>
-            <button type="button" class="action-btn ${v.liked ? 'liked' : ''}" onclick="toggleLike(${v.id})">
-              <span class="icon">❤</span><span class="count">${v.likes}</span>
-            </button>
-            <button type="button" class="action-btn" onclick="openComments(${v.id})">
-              <span class="icon">💬</span><span class="count">${v.comments.length}</span>
-            </button>
-            <div class="music-disc"></div>
-          </div>
-          <div class="video-info">
-            <h3>${v.user}</h3>
-            <p>${v.caption}</p>
-            <div class="music-tag">🎵 ${v.music}</div>
-          </div>
-        </div>
-      `).join('');
-      feed.querySelector('video')?.play().catch(() => {});
-    }
-
-    function toggleFollow(id) {
-      const v = videosData.find(x => x.id === id);
-      if (v) { v.following = !v.following; renderFeed(); }
-    }
-
-    function toggleLike(id) {
-      const v = videosData.find(x => x.id === id);
-      if (v) { v.liked = !v.liked; v.likes += v.liked ? 1 : -1; renderFeed(); }
-    }
-
-    function openComments(id) {
-      activeVideoId = id;
-      const v = videosData.find(x => x.id === id);
-      document.getElementById('commentCountTitle').textContent = v.comments.length;
-      document.getElementById('commentsList').innerHTML = v.comments.map(c => `<div><strong>${c.user}</strong> ${c.text}</div>`).join('');
-      document.getElementById('commentsSheet').classList.add('open');
-    }
-    function closeComments() { document.getElementById('commentsSheet').classList.remove('open'); }
-
-    document.getElementById('commentForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('commentInput');
-      const text = input.value.trim();
-      const v = videosData.find(x => x.id === activeVideoId);
-      if (!text || !v) return;
-      v.comments.push({ user: userProfile.handle, text });
-      input.value = '';
-      openComments(activeVideoId);
-      renderFeed();
-    });
-
-    function renderDiscover(q = '') {
-      const query = q.trim().toLowerCase();
-      const list = videosData.filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query));
-      document.getElementById('discoverGrid').innerHTML = list.map(v => `
-        <div class="discover-card" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
-          <video muted src="${v.src}"></video>
-          <div class="discover-card-info"><strong>${v.user}</strong><p>${v.caption}</p></div>
-        </div>
-      `).join('');
-    }
-    function filterDiscover(q) { document.getElementById('searchInput').value = q; renderDiscover(q); }
-    document.getElementById('searchInput').addEventListener('input', (e) => renderDiscover(e.target.value));
-
-    function openUploadModal() { document.getElementById('uploadModal').classList.add('open'); }
-    function closeUploadModal() { document.getElementById('uploadModal').classList.remove('open'); }
-    document.getElementById('uploadForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const file = document.getElementById('uploadFile').files?.[0];
-      const url = document.getElementById('uploadUrl').value.trim();
-      const src = file ? URL.createObjectURL(file) : url;
-      if (!src) return alert('Viidiyoo filadhu ykn URL galchi.');
-      videosData.unshift({
-        id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar,
-        caption: document.getElementById('uploadCaption').value.trim(),
-        music: 'Sagalee Jalqabaa', src, likes: 0, liked: false, following: false, comments: []
-      });
-      e.target.reset();
-      closeUploadModal();
-      switchPage('homePage', document.querySelector('.nav-item[data-page="homePage"]'));
-      renderFeed();
-    });
-
-    function openEditProfileModal() {
-      document.getElementById('editAvatarUrl').value = userProfile.avatar;
-      document.getElementById('editDisplayName').value = userProfile.displayName;
-      document.getElementById('editHandle').value = userProfile.handle;
-      document.getElementById('editBio').value = userProfile.bio;
-      document.getElementById('editProfileModal').classList.add('open');
-    }
-    function closeEditProfileModal() { document.getElementById('editProfileModal').classList.remove('open'); }
-    document.getElementById('editProfileForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const rawHandle = document.getElementById('editHandle').value.trim() || '@ati';
-      userProfile = {
-        avatar: document.getElementById('editAvatarUrl').value.trim() || userProfile.avatar,
-        displayName: document.getElementById('editDisplayName').value.trim() || 'Fayyadamaa m. Chat',
-        handle: rawHandle.startsWith('@') ? rawHandle : '@' + rawHandle,
-        bio: document.getElementById('editBio').value.trim()
-      };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
-      applyProfile();
-      closeEditProfileModal();
-      renderProfile();
-    });
-
-    function renderProfile() {
-      applyProfile();
-      document.getElementById('statFollowing').textContent = videosData.filter(v => v.following).length;
-      document.getElementById('statLikes').textContent = videosData.reduce((s, v) => s + (v.liked ? 1 : 0), 0);
-      const mine = videosData.filter(v => v.user === userProfile.handle);
-      document.getElementById('profileGrid').innerHTML = mine.map(v => `<video muted src="${v.src}"></video>`).join('');
-    }
-
-    applyProfile();
-    renderFeed();
-  </script>
-</body>
-</html>
+        <div class="sub
