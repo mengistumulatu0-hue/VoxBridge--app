@@ -79,7 +79,9 @@
     /* Inbox & Public Chat */
     .inbox-badge { background: #fe2c55; color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
     .public-chat-card { background: #f8fafc; color: #0f172a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-    .public-chat-list { max-height: 185px; overflow-y: auto; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin: 8px 0; }
+    .public-chat-list { max-height: 195px; overflow-y: auto; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin: 8px 0; }
+    .pub-msg-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; gap: 8px; }
+    .pub-tr-note { font-size: 11px; color: #0284c7; margin-top: 2px; }
     .chat-list-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1f1f24; cursor: pointer; }
     .chat-list-item img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 
@@ -107,7 +109,7 @@
     .profile-tile video, .profile-tile img { width: 100%; height: 100%; object-fit: cover; }
     .draft-tag { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
 
-    /* Studio — clear face layout */
+    /* Studio */
     .studio-overlay { position: fixed; inset: 0; background: #050507; z-index: 50; display: none; flex-direction: column; justify-content: space-between; padding: 14px; }
     .studio-overlay.open { display: flex; }
     .studio-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -142,6 +144,10 @@
     .coin-pack { display: flex; justify-content: space-between; align-items: center; background: #222229; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
     .coin-pack.active { border-color: #eab308; background: rgba(234,179,8,0.14); }
     .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #222229; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+    .req-status { font-size: 10.5px; padding: 2px 6px; border-radius: 999px; font-weight: 700; }
+    .req-pending { background: rgba(234,179,8,0.2); color: #facc15; }
+    .req-approved { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .req-rejected { background: rgba(239,68,68,0.2); color: #f87171; }
   </style>
 </head>
 <body>
@@ -209,6 +215,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
             <strong>💬 Public Chat</strong>
             <select id="langSelect" onchange="renderPublicMessages()" style="padding:3px 7px;border-radius:6px;border:1px solid #cbd5e1;">
+              <option value="orig">Original</option>
               <option value="en">English</option>
               <option value="om">Afaan Oromoo</option>
               <option value="am">አማርኛ</option>
@@ -289,7 +296,7 @@
       <div class="nav-item" data-page="profilePage" onclick="switchPage('profilePage', this)"><span>👤</span><span>Profile</span></div>
     </div>
 
-    <!-- Upload Modal (novalidate + optional text URL) -->
+    <!-- Upload Modal -->
     <div class="modal-overlay" id="uploadModal">
       <div class="modal-card">
         <h3>Upload Video / Photo</h3>
@@ -326,21 +333,22 @@
       </div>
     </div>
 
-    <!-- Coins Telebirr Modal (NO free coins without payment) -->
+    <!-- Coins Telebirr Modal (with Transaction ID input + log) -->
     <div class="modal-overlay" id="coinsModal">
       <div class="modal-card">
         <h3>🪙 Buy Coins (Telebirr)</h3>
-        <p style="font-size:12.5px;color:#d4d4d8;margin-bottom:10px;">
-          Send payment to Telebirr: <strong style="color:#22c55e;">0930787179</strong>
+        <p style="font-size:12.5px;color:#d4d4d8;margin-bottom:8px;">
+          Telebirr: <strong style="color:#22c55e;">0930787179</strong>
           <button type="button" onclick="copyTelebirr()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:2px 8px;margin-left:6px;font-size:11px;cursor:pointer;">Copy</button>
         </p>
         <div id="coinPacksList"></div>
-        <p style="font-size:11.5px;color:#a1a1aa;margin:8px 0;">
-          Coins are NOT added automatically before payment. After you pay via Telebirr, Admin verifies and adds coins from the Admin Panel.
-        </p>
+        <label style="font-size:12px;color:#bbb;">Transaction ID (optional):</label>
+        <input type="text" id="txIdInput" placeholder="e.g. FT27001XXXX" />
+        <div style="font-size:11.5px;color:#a1a1aa;margin:4px 0;">Your Coin Requests</div>
+        <div id="userCoinRequestsList" style="max-height:105px;overflow-y:auto;"></div>
         <div class="modal-actions">
           <button type="button" onclick="closeCoinsModal()" style="background:#333;color:#fff;">Close</button>
-          <button type="button" onclick="requestTelebirrCoins()" style="background:#eab308;color:#111;">Payment Sent — Request Coins</button>
+          <button type="button" onclick="requestTelebirrCoins()" style="background:#eab308;color:#111;">Log Request</button>
         </div>
       </div>
     </div>
@@ -358,7 +366,9 @@
           </div>
         </div>
         <div id="adminPanelBox" style="display:none;">
-          <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Grant Coins (After Telebirr Verification)</div>
+          <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Coin Request Log</div>
+          <div id="adminCoinRequestsList" style="max-height:160px;overflow-y:auto;margin-bottom:10px;"></div>
+          <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Manual Grant</div>
           <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
             <button type="button" onclick="adminGrantCoins(100)" style="flex:1;background:#eab308;color:#111;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">+100</button>
             <button type="button" onclick="adminGrantCoins(300)" style="flex:1;background:#eab308;color:#111;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">+300</button>
@@ -386,28 +396,19 @@
         <button type="button" onclick="openCoinsModal()" class="sound-pill" style="background:#eab308;color:#111;">🪙 Coins</button>
       </div>
     </div>
-
     <div class="studio-preview" id="studioPreviewBox">
       <video id="studioCameraVideo" autoplay playsinline muted></video>
-      <div class="studio-status-top">
-        <strong id="studioModeLabel">CAMERA STUDIO</strong> · <span id="studioStatusText">Ready</span>
-      </div>
-      <div id="liveFollowBackBanner" class="live-followback-banner" style="display:none;">
-        ✅ Follow Back active!
-      </div>
+      <div class="studio-status-top"><strong id="studioModeLabel">CAMERA STUDIO</strong> · <span id="studioStatusText">Ready</span></div>
+      <div id="liveFollowBackBanner" class="live-followback-banner" style="display:none;">✅ Follow Back active!</div>
       <div class="studio-effects-bottom">
         <span class="tag-chip" onclick="setStudioEffect('Glow')">✨ Glow</span>
         <span class="tag-chip" onclick="setStudioEffect('2027')">🎉 2027</span>
         <span class="tag-chip" onclick="setStudioEffect('Beauty')">☺ Beauty</span>
       </div>
     </div>
-
     <div>
       <div class="studio-lengths">
-        <span onclick="setLength(this)">10m</span>
-        <span onclick="setLength(this)">60s</span>
-        <span class="active" onclick="setLength(this)">15s</span>
-        <span onclick="setLength(this)">PHOTO</span>
+        <span onclick="setLength(this)">10m</span><span onclick="setLength(this)">60s</span><span class="active" onclick="setLength(this)">15s</span><span onclick="setLength(this)">PHOTO</span>
       </div>
       <div class="studio-controls">
         <button type="button" onclick="openUploadModal()" style="background:#27272a;color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;">Upload</button>
@@ -428,6 +429,7 @@
     const STORAGE_KEYS = {
       profile: 'mchat_real_profile_v1',
       coins: 'mchat_real_coins_v1',
+      coinRequests: 'mchat_real_coin_requests_v1',
       posts: 'mchat_real_posts_v1',
       publicChat: 'mchat_real_public_chat_v1',
       dm: 'mchat_real_dm_v1',
@@ -437,67 +439,73 @@
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     let userProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || 'null') || {
-      displayName: 'menge',
-      handle: '@mange824',
-      bio: 'God is good!',
-      avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge'
+      displayName: 'menge', handle: '@mange824', bio: 'God is good!', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge'
     };
-
-    let statsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats) || 'null') || {
-      following: 0,
-      followers: 0,
-      likes: 0
-    };
-
+    let statsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats) || 'null') || { following: 0, followers: 0, likes: 0 };
     let coinsBalance = Number(localStorage.getItem(STORAGE_KEYS.coins) || '0');
+    let coinRequests = JSON.parse(localStorage.getItem(STORAGE_KEYS.coinRequests) || '[]');
     let postsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.posts) || '[]');
     let publicMessages = JSON.parse(localStorage.getItem(STORAGE_KEYS.publicChat) || '[]');
     let dmStore = JSON.parse(localStorage.getItem(STORAGE_KEYS.dm) || '{}');
-    let algoSignals = JSON.parse(localStorage.getItem(STORAGE_KEYS.algo) || 'null') || {
-      tagScores: {},
-      creatorScores: {},
-      watchSeconds: {}
-    };
+    let algoSignals = JSON.parse(localStorage.getItem(STORAGE_KEYS.algo) || 'null') || { tagScores: {}, creatorScores: {}, watchSeconds: {} };
 
     function persistAll() {
       localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(userProfile));
       localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(statsData));
       localStorage.setItem(STORAGE_KEYS.coins, String(coinsBalance));
+      localStorage.setItem(STORAGE_KEYS.coinRequests, JSON.stringify(coinRequests));
       localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(postsData));
       localStorage.setItem(STORAGE_KEYS.publicChat, JSON.stringify(publicMessages));
       localStorage.setItem(STORAGE_KEYS.dm, JSON.stringify(dmStore));
       localStorage.setItem(STORAGE_KEYS.algo, JSON.stringify(algoSignals));
     }
 
-    function extractTags(caption = '') {
-      return (caption.toLowerCase().match(/#[a-z0-9_]+/g) || []).map(t => t.slice(1));
+    /* Translation engine (MyMemory API + local phrases) */
+    const phraseMap = {
+      'akkaam jirta': { en: 'How are you?', om: 'Akkaam jirta?', am: 'እንዴት ነህ/ነሽ?' },
+      'akkaam jirtaa': { en: 'How are you?', om: 'Akkaam jirtaa?', am: 'እንዴት ነህ/ነሽ?' },
+      'hi': { en: 'Hi', om: 'Nagaa', am: 'ሰላም' },
+      'galatoomi': { en: 'Thank you', om: 'Galatoomi', am: 'አመሰግናለሁ' },
+      'how are you': { en: 'How are you?', om: 'Akkaam jirta?', am: 'እንዴት ነህ?' }
+    };
+    const translationCache = {};
+
+    function detectLang(text) {
+      if (/[\u1200-\u137F]/.test(text)) return 'am';
+      if (/\b(akkaam|jirta|jirtaa|galatoomi|nagaa|maal|fayyaa)\b/i.test(text)) return 'om';
+      return 'en';
     }
 
-    function recordSignal(post, type, value = 1) {
-      if (!post) return;
-      extractTags(post.caption).forEach(tag => { algoSignals.tagScores[tag] = (algoSignals.tagScores[tag] || 0) + value; });
-      algoSignals.creatorScores[post.user] = (algoSignals.creatorScores[post.user] || 0) + value;
-      if (type === 'watch') algoSignals.watchSeconds[post.id] = (algoSignals.watchSeconds[post.id] || 0) + value;
-      persistAll();
+    async function translateTextSmart(text, targetLang) {
+      if (!text || targetLang === 'orig') return text;
+      const key = text.trim().toLowerCase();
+      if (phraseMap[key]?.[targetLang]) return phraseMap[key][targetLang];
+
+      const cacheKey = `${targetLang}:${key}`;
+      if (translationCache[cacheKey]) return translationCache[cacheKey];
+
+      const srcLang = detectLang(text);
+      if (srcLang === targetLang) return text;
+
+      try {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${srcLang}|${targetLang}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const out = data?.responseData?.translatedText;
+        if (out && !/MYMEMORY WARNING/i.test(out)) {
+          translationCache[cacheKey] = out;
+          return out;
+        }
+      } catch {}
+      return text;
     }
 
-    function computeForYouScore(post) {
-      const tagAffinity = extractTags(post.caption).reduce((sum, t) => sum + (algoSignals.tagScores[t] || 0), 0);
-      const creatorAffinity = algoSignals.creatorScores[post.user] || 0;
-      const watchBonus = Math.min((algoSignals.watchSeconds[post.id] || 0) * 0.4, 15);
-      const engagement = Math.log10((post.likes || 0) + 1) * 3 + (post.comments?.length || 0) * 1.5;
-      const followBoost = post.following ? 8 : 0;
-      return Number((tagAffinity * 2.2 + creatorAffinity * 2.5 + watchBonus + engagement + followBoost).toFixed(1));
-    }
-
+    /* Coins & Transaction ID Log */
     const coinPacks = [
       { coins: 100, birr: 50 },
       { coins: 300, birr: 140 },
@@ -512,7 +520,6 @@
       if (a) a.textContent = coinsBalance;
       if (b) b.textContent = coinsBalance;
     }
-
     function renderCoinPacks() {
       document.getElementById('coinPacksList').innerHTML = coinPacks.map((p, idx) => `
         <div class="coin-pack ${selectedPack.coins === p.coins ? 'active' : ''}" onclick="selectCoinPack(${idx})">
@@ -520,37 +527,92 @@
           <span style="color:#eab308;font-weight:700;">${p.birr} ETB</span>
         </div>
       `).join('');
+      renderUserCoinRequests();
     }
     function selectCoinPack(idx) { selectedPack = coinPacks[idx]; renderCoinPacks(); }
     function openCoinsModal() { renderCoinPacks(); document.getElementById('coinsModal').classList.add('open'); }
     function closeCoinsModal() { document.getElementById('coinsModal').classList.remove('open'); }
     function copyTelebirr() { navigator.clipboard?.writeText(TELEBIRR_NUMBER); alert('Copied Telebirr: ' + TELEBIRR_NUMBER); }
+
     function requestTelebirrCoins() {
-      closeCoinsModal();
-      alert(`Request noted for ${selectedPack.coins} Coins (${selectedPack.birr} ETB). Coins will be added by Admin after Telebirr (${TELEBIRR_NUMBER}) payment is verified.`);
+      const txId = document.getElementById('txIdInput').value.trim() || ('NO-ID-' + Date.now().toString().slice(-5));
+      const req = {
+        id: 'REQ-' + Date.now().toString().slice(-6),
+        txId,
+        user: userProfile.handle,
+        coins: selectedPack.coins,
+        birr: selectedPack.birr,
+        telebirr: TELEBIRR_NUMBER,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        status: 'Pending'
+      };
+      coinRequests.unshift(req);
+      document.getElementById('txIdInput').value = '';
+      persistAll();
+      renderUserCoinRequests();
+      alert(`Logged ${req.id} (ID: ${req.txId}) — Pending Admin approval.`);
     }
 
-    const phraseMap = {
-      'akkaam jirta': { en: 'How are you?', om: 'Akkaam jirta?', am: 'እንዴት ነህ/ነሽ?' },
-      'hi': { en: 'Hi', om: 'Nagaa', am: 'ሰላም' },
-      'galatoomi': { en: 'Thank you', om: 'Galatoomi', am: 'አመሰግናለሁ' }
-    };
-    function translateTextLocal(text, targetLang) {
-      if (!text || targetLang === 'orig') return text;
-      const key = text.trim().toLowerCase();
-      if (phraseMap[key]?.[targetLang]) return phraseMap[key][targetLang];
-      const prefix = targetLang === 'en' ? '[EN] ' : targetLang === 'am' ? '[AM] ' : '[OM] ';
-      return prefix + text;
+    function renderUserCoinRequests() {
+      const el = document.getElementById('userCoinRequestsList');
+      if (!el) return;
+      el.innerHTML = coinRequests.length ? coinRequests.map(r => `
+        <div class="admin-row">
+          <span><strong>${escapeHtml(r.txId)}</strong> · ${r.coins} Coins (${r.birr} ETB)</span>
+          <span class="req-status req-${r.status.toLowerCase()}">${escapeHtml(r.status)}</span>
+        </div>
+      `).join('') : '<div style="font-size:11.5px;color:#71717a;">No requests logged yet.</div>';
     }
 
-    let currentFeedTab = 'foryou';
-    let activePostId = null;
-    let activeDmUser = null;
-    let activeProfileTab = 'posts';
-    let pendingChatMedia = null;
-    let watchTimer = null;
-    let liveFollowedBack = false;
-    let studioStream = null;
+    function renderAdminCoinRequests() {
+      const el = document.getElementById('adminCoinRequestsList');
+      if (!el) return;
+      el.innerHTML = coinRequests.length ? coinRequests.map(r => `
+        <div class="admin-row">
+          <div>
+            <strong>ID: ${escapeHtml(r.txId)}</strong> · ${r.coins} Coins (${r.birr} ETB)<br/>
+            <span style="color:#a1a1aa;">${escapeHtml(r.user)} · ${escapeHtml(r.time)}</span>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${r.status === 'Pending'
+              ? `<button type="button" onclick="approveCoinRequest('${r.id}')" style="background:#22c55e;color:#111;border:none;border-radius:6px;padding:3px 7px;font-weight:700;cursor:pointer;">Approve</button>
+                 <button type="button" onclick="rejectCoinRequest('${r.id}')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;">Reject</button>`
+              : `<span class="req-status req-${r.status.toLowerCase()}">${escapeHtml(r.status)}</span>`}
+          </div>
+        </div>
+      `).join('') : '<div style="font-size:12px;color:#9ca3af;">No coin requests logged.</div>';
+    }
+
+    function approveCoinRequest(id) {
+      const req = coinRequests.find(r => r.id === id);
+      if (!req || req.status !== 'Pending') return;
+      req.status = 'Approved'; coinsBalance += req.coins;
+      persistAll(); syncCoinsUI(); renderAdminCoinRequests(); renderUserCoinRequests();
+    }
+    function rejectCoinRequest(id) {
+      const req = coinRequests.find(r => r.id === id);
+      if (!req || req.status !== 'Pending') return;
+      req.status = 'Rejected';
+      persistAll(); renderAdminCoinRequests(); renderUserCoinRequests();
+    }
+
+    /* Feed & Algo */
+    let currentFeedTab = 'foryou', activePostId = null, activeDmUser = null, activeProfileTab = 'posts', pendingChatMedia = null, watchTimer = null, liveFollowedBack = false, studioStream = null;
+    function extractTags(c = '') { return (c.toLowerCase().match(/#[a-z0-9_]+/g) || []).map(t => t.slice(1)); }
+    function recordSignal(post, type, value = 1) {
+      if (!post) return;
+      extractTags(post.caption).forEach(tag => { algoSignals.tagScores[tag] = (algoSignals.tagScores[tag] || 0) + value; });
+      algoSignals.creatorScores[post.user] = (algoSignals.creatorScores[post.user] || 0) + value;
+      if (type === 'watch') algoSignals.watchSeconds[post.id] = (algoSignals.watchSeconds[post.id] || 0) + value;
+      persistAll();
+    }
+    function computeForYouScore(post) {
+      const tagAffinity = extractTags(post.caption).reduce((s, t) => s + (algoSignals.tagScores[t] || 0), 0);
+      const creatorAffinity = algoSignals.creatorScores[post.user] || 0;
+      const watchBonus = Math.min((algoSignals.watchSeconds[post.id] || 0) * 0.4, 15);
+      const engagement = Math.log10((post.likes || 0) + 1) * 3 + (post.comments?.length || 0) * 1.5;
+      return Number((tagAffinity * 2.2 + creatorAffinity * 2.5 + watchBonus + engagement + (post.following ? 8 : 0)).toFixed(1));
+    }
 
     function applyProfile() {
       document.getElementById('profileAvatarImg').src = userProfile.avatar;
@@ -561,7 +623,6 @@
       document.getElementById('statFollowers').textContent = statsData.followers.toLocaleString();
       document.getElementById('statLikes').textContent = statsData.likes.toLocaleString();
     }
-
     function switchPage(pageId, navEl) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(pageId).classList.add('active');
@@ -572,15 +633,11 @@
       if (pageId === 'chatPage') { renderStories('inboxStoriesRow'); renderPublicMessages(); renderChatList(); syncCoinsUI(); }
       if (pageId === 'profilePage') { renderProfile(); syncCoinsUI(); }
     }
-
     function switchFeedTab(tab) {
       currentFeedTab = tab;
-      document.getElementById('tabExplore').classList.toggle('active', tab === 'explore');
-      document.getElementById('tabFollowing').classList.toggle('active', tab === 'following');
-      document.getElementById('tabForYou').classList.toggle('active', tab === 'foryou');
+      ['explore', 'following', 'foryou'].forEach(t => document.getElementById('tab' + (t === 'foryou' ? 'ForYou' : t[0].toUpperCase() + t.slice(1))).classList.toggle('active', t === tab));
       renderFeed();
     }
-
     function getPublishedPosts() { return postsData.filter(p => !p.isDraft); }
     function getRankedFeed() {
       const pub = getPublishedPosts();
@@ -588,382 +645,126 @@
       if (currentFeedTab === 'explore') return [...pub].sort((a, b) => (b.likes || 0) - (a.likes || 0));
       return [...pub].sort((a, b) => computeForYouScore(b) - computeForYouScore(a));
     }
-
     function renderFeed() {
-      const feed = document.getElementById('videoFeed');
-      const list = getRankedFeed();
-      if (!list.length) {
-        feed.innerHTML = `
-          <div class="empty-feed-box">
-            <h3>No posts yet</h3>
-            <p>Upload a video or photo to build your feed.</p>
-            <button type="button" onclick="openUploadModal()">+ Upload Post</button>
-          </div>
-        `;
-        activePostId = null;
-        return;
-      }
-
+      const feed = document.getElementById('videoFeed'); const list = getRankedFeed();
+      if (!list.length) { feed.innerHTML = `<div class="empty-feed-box"><h3>No posts yet</h3><p>Upload a video or photo to build your feed.</p><button type="button" onclick="openUploadModal()">+ Upload Post</button></div>`; activePostId = null; return; }
       feed.innerHTML = list.map(v => `
         <div class="video-card" data-id="${v.id}">
-          ${v.mediaType === 'image'
-            ? `<img class="feed-photo" src="${escapeHtml(v.src)}" alt="${escapeHtml(v.caption)}" />`
-            : `<video loop playsinline muted src="${escapeHtml(v.src)}"></video>`}
+          ${v.mediaType === 'image' ? `<img class="feed-photo" src="${escapeHtml(v.src)}" alt="" />` : `<video loop playsinline muted src="${escapeHtml(v.src)}"></video>`}
           <div class="sidebar">
-            <div class="avatar-box">
-              <img src="${escapeHtml(v.avatar)}" alt="${escapeHtml(v.user)}" />
-              <button type="button" class="follow-btn ${v.following ? 'following' : ''}" onclick="toggleFollow(${v.id})">${v.following ? '✓' : '+'}</button>
-            </div>
+            <div class="avatar-box"><img src="${escapeHtml(v.avatar)}" alt="" /><button type="button" class="follow-btn ${v.following ? 'following' : ''}" onclick="toggleFollow(${v.id})">${v.following ? '✓' : '+'}</button></div>
             <button type="button" class="action-btn ${v.liked ? 'liked' : ''}" onclick="toggleLike(${v.id})"><span class="icon">❤</span><span class="count">${v.likes}</span></button>
             <button type="button" class="action-btn" onclick="openPrivateDM('${escapeHtml(v.user.replace(/^@/, ''))}')"><span class="icon">💬</span><span class="count">${v.comments.length}</span></button>
             <div class="music-disc"></div>
           </div>
-          <div class="video-info">
-            <h3>${escapeHtml(v.user)}</h3>
-            <p>${escapeHtml(v.caption)}</p>
-            <span class="algo-chip">For You Score: ${computeForYouScore(v)}</span>
-          </div>
+          <div class="video-info"><h3>${escapeHtml(v.user)}</h3><p>${escapeHtml(v.caption)}</p><span class="algo-chip">For You Score: ${computeForYouScore(v)}</span></div>
         </div>
       `).join('');
-
       activePostId = list[0]?.id || null;
       feed.querySelector('video')?.play().catch(() => {});
       clearInterval(watchTimer);
-      watchTimer = setInterval(() => {
-        const v = postsData.find(x => x.id === activePostId);
-        if (v && document.getElementById('homePage').classList.contains('active')) recordSignal(v, 'watch', 1);
-      }, 3000);
+      watchTimer = setInterval(() => { const v = postsData.find(x => x.id === activePostId); if (v && document.getElementById('homePage').classList.contains('active')) recordSignal(v, 'watch', 1); }, 3000);
     }
+    function toggleFollow(id) { const v = postsData.find(x => x.id === id); if (!v) return; v.following = !v.following; statsData.following = Math.max(0, statsData.following + (v.following ? 1 : -1)); recordSignal(v, 'follow', v.following ? 4 : -2); persistAll(); applyProfile(); renderFeed(); }
+    function toggleLike(id) { const v = postsData.find(x => x.id === id); if (!v) return; v.liked = !v.liked; const d = v.liked ? 1 : -1; v.likes = Math.max(0, v.likes + d); statsData.likes = Math.max(0, statsData.likes + d); recordSignal(v, 'like', v.liked ? 3 : -1); persistAll(); applyProfile(); renderFeed(); }
+    function addEmojiComment(e) { const v = postsData.find(x => x.id === activePostId) || getPublishedPosts()[0]; if (!v) return; v.comments.push({ user: userProfile.handle, text: e }); recordSignal(v, 'comment', 2); persistAll(); renderFeed(); }
+    document.getElementById('quickCommentForm').addEventListener('submit', (e) => { e.preventDefault(); const inp = document.getElementById('quickCommentInput'); const v = postsData.find(x => x.id === activePostId) || getPublishedPosts()[0]; if (v && inp.value.trim()) { v.comments.push({ user: userProfile.handle, text: inp.value.trim() }); recordSignal(v, 'comment', 2); persistAll(); } inp.value = ''; renderFeed(); });
 
-    function toggleFollow(id) {
-      const v = postsData.find(x => x.id === id);
-      if (!v) return;
-      v.following = !v.following;
-      statsData.following = Math.max(0, statsData.following + (v.following ? 1 : -1));
-      recordSignal(v, 'follow', v.following ? 4 : -2);
-      persistAll(); applyProfile(); renderFeed();
-    }
-
-    function toggleLike(id) {
-      const v = postsData.find(x => x.id === id);
-      if (!v) return;
-      v.liked = !v.liked;
-      const delta = v.liked ? 1 : -1;
-      v.likes = Math.max(0, v.likes + delta);
-      statsData.likes = Math.max(0, statsData.likes + delta);
-      recordSignal(v, 'like', v.liked ? 3 : -1);
-      persistAll(); applyProfile(); renderFeed();
-    }
-
-    function addEmojiComment(emoji) {
-      const v = postsData.find(x => x.id === activePostId) || getPublishedPosts()[0];
-      if (!v) return;
-      v.comments.push({ user: userProfile.handle, text: emoji });
-      recordSignal(v, 'comment', 2);
-      persistAll(); renderFeed();
-    }
-
-    document.getElementById('quickCommentForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('quickCommentInput');
-      const v = postsData.find(x => x.id === activePostId) || getPublishedPosts()[0];
-      if (v && input.value.trim()) {
-        v.comments.push({ user: userProfile.handle, text: input.value.trim() });
-        recordSignal(v, 'comment', 2);
-        persistAll();
-      }
-      input.value = '';
-      renderFeed();
-    });
-
-    function renderStories(targetId) {
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      el.innerHTML = `
-        <div class="story-item" onclick="openStudio('CAMERA')">
-          <div class="story-ring"><img src="${escapeHtml(userProfile.avatar)}" alt="Create" /><div class="story-plus">+</div></div>
-          <div>Create</div>
-        </div>
-      `;
-    }
-
-    function renderFriends() {
-      renderStories('storiesRow');
-      const list = getPublishedPosts();
-      document.getElementById('friendsFeed').innerHTML = list.length ? list.map(p => `
-        <div class="friend-card">
-          <div class="friend-card-top"><strong>${escapeHtml(p.user)}</strong></div>
-          <p style="font-size:13px;margin-bottom:8px;">${escapeHtml(p.caption)}</p>
-          ${p.mediaType === 'image'
-            ? `<img class="post-img" src="${escapeHtml(p.src)}" alt="${escapeHtml(p.caption)}" />`
-            : `<video class="post-vid" controls src="${escapeHtml(p.src)}"></video>`}
-        </div>
-      `).join('') : '<div style="color:#71717a;font-size:13px;text-align:center;padding:24px;">No posts yet.</div>';
-    }
-
-    function renderDiscover(q = '') {
-      const query = q.trim().toLowerCase();
-      const list = getPublishedPosts().filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query));
-      document.getElementById('discoverGrid').innerHTML = list.map(v => `
-        <div class="discover-card" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
-          ${v.mediaType === 'image' ? `<img src="${escapeHtml(v.src)}" alt="" />` : `<video muted src="${escapeHtml(v.src)}"></video>`}
-          <div class="discover-card-info"><strong>${escapeHtml(v.user)}</strong><div style="color:#aaa;">${escapeHtml(v.caption)}</div></div>
-        </div>
-      `).join('');
-    }
+    function renderStories(id) { const el = document.getElementById(id); if (!el) return; el.innerHTML = `<div class="story-item" onclick="openStudio('CAMERA')"><div class="story-ring"><img src="${escapeHtml(userProfile.avatar)}" alt="" /><div class="story-plus">+</div></div><div>Create</div></div>`; }
+    function renderFriends() { renderStories('storiesRow'); const list = getPublishedPosts(); document.getElementById('friendsFeed').innerHTML = list.length ? list.map(p => `<div class="friend-card"><div class="friend-card-top"><strong>${escapeHtml(p.user)}</strong></div><p style="font-size:13px;margin-bottom:8px;">${escapeHtml(p.caption)}</p>${p.mediaType === 'image' ? `<img class="post-img" src="${escapeHtml(p.src)}" alt="" />` : `<video class="post-vid" controls src="${escapeHtml(p.src)}"></video>`}</div>`).join('') : '<div style="color:#71717a;font-size:13px;text-align:center;padding:24px;">No posts yet.</div>'; }
+    function renderDiscover(q = '') { const query = q.trim().toLowerCase(); const list = getPublishedPosts().filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query)); document.getElementById('discoverGrid').innerHTML = list.map(v => `<div class="discover-card" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">${v.mediaType === 'image' ? `<img src="${escapeHtml(v.src)}" alt="" />` : `<video muted src="${escapeHtml(v.src)}"></video>`}<div class="discover-card-info"><strong>${escapeHtml(v.user)}</strong><div style="color:#aaa;">${escapeHtml(v.caption)}</div></div></div>`).join(''); }
     function filterDiscover(q) { document.getElementById('searchInput').value = q; renderDiscover(q); }
     document.getElementById('searchInput').addEventListener('input', (e) => renderDiscover(e.target.value));
 
-    function renderPublicMessages() {
-      const lang = document.getElementById('langSelect')?.value || 'en';
-      document.getElementById('publicChatList').innerHTML = publicMessages.map(m => {
-        const shown = lang === 'en' ? (m.en || translateTextLocal(m.text, 'en')) : lang === 'am' ? (m.am || translateTextLocal(m.text, 'am')) : m.text;
+    /* Public Chat with async translation */
+    async function renderPublicMessages() {
+      const lang = document.getElementById('langSelect')?.value || 'orig';
+      const listEl = document.getElementById('publicChatList');
+      const rows = await Promise.all(publicMessages.map(async (m, idx) => {
+        const translated = lang === 'orig' ? m.text : await translateTextSmart(m.text, lang);
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12.5px;gap:6px;">
-            <div><button type="button" onclick="openPrivateDM('${escapeHtml(m.user)}')" style="background:none;border:none;color:#fe2c55;font-weight:700;cursor:pointer;margin-right:6px;">${escapeHtml(m.user)}</button><span>${escapeHtml(shown)}</span></div>
-            <button type="button" onclick="cyclePublicLang()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;padding:3px 7px;font-size:10.5px;cursor:pointer;">Translate</button>
+          <div class="pub-msg-row">
+            <div>
+              <button type="button" onclick="openPrivateDM('${escapeHtml(m.user)}')" style="background:none;border:none;color:#fe2c55;font-weight:700;cursor:pointer;margin-right:6px;">${escapeHtml(m.user)}</button>
+              <span>${escapeHtml(translated)}</span>
+              ${lang !== 'orig' && translated !== m.text ? `<div class="pub-tr-note">Orig: ${escapeHtml(m.text)}</div>` : ''}
+            </div>
+            <button type="button" onclick="translatePublicSingle(${idx})" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;padding:3px 7px;font-size:10.5px;cursor:pointer;">Translate</button>
           </div>
         `;
-      }).join('');
+      }));
+      listEl.innerHTML = rows.join('');
     }
-    function cyclePublicLang() {
+    async function translatePublicSingle(idx) {
+      const m = publicMessages[idx];
+      if (!m) return;
       const sel = document.getElementById('langSelect');
-      const order = ['en', 'om', 'am'];
-      sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
-      renderPublicMessages();
+      const order = ['en', 'am', 'om', 'orig'];
+      const nextLang = order[(order.indexOf(sel.value) + 1) % order.length];
+      sel.value = nextLang;
+      await renderPublicMessages();
     }
-    document.getElementById('publicChatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('publicChatInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      publicMessages.push({ user: userProfile.displayName, text: txt, en: txt, am: txt });
-      inp.value = '';
-      persistAll(); renderPublicMessages();
+    document.getElementById('publicChatForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); const inp = document.getElementById('publicChatInput'); const txt = inp.value.trim(); if (!txt) return;
+      publicMessages.push({ user: userProfile.displayName, text: txt }); inp.value = ''; persistAll(); await renderPublicMessages();
     });
 
     function renderChatList() {
-      const users = Object.keys(dmStore);
-      document.getElementById('inboxUnreadBadge').textContent = users.length;
-      document.getElementById('chatList').innerHTML = users.length ? users.map(u => {
-        const last = dmStore[u][dmStore[u].length - 1];
-        return `
-          <div class="chat-list-item" onclick="openPrivateDM('${escapeHtml(u)}')">
-            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="${escapeHtml(u)}" />
-            <div style="flex:1;"><h4>${escapeHtml(u)}</h4><p style="font-size:12px;color:#9ca3af;">${escapeHtml(last?.text || '')}</p></div>
-            <span style="font-size:11px;color:#666;">${escapeHtml(last?.time || '')}</span>
-          </div>
-        `;
-      }).join('') : '<div style="color:#71717a;font-size:12.5px;">No direct messages yet.</div>';
+      const users = Object.keys(dmStore); document.getElementById('inboxUnreadBadge').textContent = users.length;
+      document.getElementById('chatList').innerHTML = users.length ? users.map(u => { const last = dmStore[u][dmStore[u].length - 1]; return `<div class="chat-list-item" onclick="openPrivateDM('${escapeHtml(u)}')"><img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="" /><div style="flex:1;"><h4>${escapeHtml(u)}</h4><p style="font-size:12px;color:#9ca3af;">${escapeHtml(last?.text || '')}</p></div><span style="font-size:11px;color:#666;">${escapeHtml(last?.time || '')}</span></div>`; }).join('') : '<div style="color:#71717a;font-size:12.5px;">No direct messages yet.</div>';
     }
+    function openPrivateDM(username) { activeDmUser = username; if (!dmStore[username]) dmStore[username] = []; switchPage('chatPage', document.querySelector('.nav-item[data-page="chatPage"]')); document.getElementById('chatInbox').style.display = 'none'; document.getElementById('chatRoom').classList.add('open'); document.getElementById('chatRoomName').textContent = username; renderDMMessages(); }
+    function closeChatRoom() { pendingChatMedia = null; document.getElementById('chatRoom').classList.remove('open'); document.getElementById('chatInbox').style.display = 'block'; renderChatList(); }
+    document.getElementById('chatMediaInput').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { pendingChatMedia = { type: f.type.startsWith('video/') ? 'video' : 'image', url: r.result }; }; r.readAsDataURL(f); });
+    async function renderDMMessages() {
+      const box = document.getElementById('chatMessages'); const lang = document.getElementById('dmLangSelect')?.value || 'orig';
+      const msgs = dmStore[activeDmUser] || [];
+      const rows = await Promise.all(msgs.map(async (m, idx) => {
+        const text = await translateTextSmart(m.text, lang);
+        return `<div class="msg-bubble ${m.from === 'me' ? 'sent' : 'received'}">${m.media?.type === 'image' ? `<img src="${escapeHtml(m.media.url)}" style="max-width:100%;border-radius:8px;margin-bottom:4px;" />` : ''}${m.media?.type === 'video' ? `<video src="${escapeHtml(m.media.url)}" controls playsinline style="max-width:100%;border-radius:8px;margin-bottom:4px;"></video>` : ''}<div>${escapeHtml(text)}</div><div class="msg-meta-row"><span>${escapeHtml(m.time || '')}</span><button type="button" class="tr-btn" onclick="translateSingleDM(${idx})">Translate</button></div></div>`;
+      }));
+      box.innerHTML = rows.join(''); box.scrollTop = box.scrollHeight;
+    }
+    async function translateSingleDM() { const sel = document.getElementById('dmLangSelect'); const order = ['orig', 'en', 'om', 'am']; sel.value = order[(order.indexOf(sel.value) + 1) % order.length]; await renderDMMessages(); }
+    document.getElementById('chatForm').addEventListener('submit', async (e) => { e.preventDefault(); const inp = document.getElementById('chatInput'); const text = inp.value.trim(); if (!text && !pendingChatMedia) return; dmStore[activeDmUser].push({ from: 'me', text: text || `[${pendingChatMedia.type}]`, media: pendingChatMedia, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }); inp.value = ''; pendingChatMedia = null; persistAll(); await renderDMMessages(); });
 
-    function openPrivateDM(username) {
-      activeDmUser = username;
-      if (!dmStore[username]) dmStore[username] = [];
-      switchPage('chatPage', document.querySelector('.nav-item[data-page="chatPage"]'));
-      document.getElementById('chatInbox').style.display = 'none';
-      document.getElementById('chatRoom').classList.add('open');
-      document.getElementById('chatRoomName').textContent = username;
-      renderDMMessages();
-    }
-    function closeChatRoom() {
-      pendingChatMedia = null;
-      document.getElementById('chatRoom').classList.remove('open');
-      document.getElementById('chatInbox').style.display = 'block';
-      renderChatList();
-    }
-    document.getElementById('chatMediaInput').addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { pendingChatMedia = { type: f.type.startsWith('video/') ? 'video' : 'image', url: r.result }; };
-      r.readAsDataURL(f);
-    });
-    function renderDMMessages() {
-      const box = document.getElementById('chatMessages');
-      const lang = document.getElementById('dmLangSelect')?.value || 'orig';
-      box.innerHTML = (dmStore[activeDmUser] || []).map((m, idx) => `
-        <div class="msg-bubble ${m.from === 'me' ? 'sent' : 'received'}">
-          ${m.media?.type === 'image' ? `<img src="${escapeHtml(m.media.url)}" style="max-width:100%;border-radius:8px;margin-bottom:4px;" />` : ''}
-          ${m.media?.type === 'video' ? `<video src="${escapeHtml(m.media.url)}" controls playsinline style="max-width:100%;border-radius:8px;margin-bottom:4px;"></video>` : ''}
-          <div>${escapeHtml(translateTextLocal(m.text, lang))}</div>
-          <div class="msg-meta-row"><span>${escapeHtml(m.time || '')}</span><button type="button" class="tr-btn" onclick="translateSingleDM(${idx})">Translate</button></div>
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-    function translateSingleDM() {
-      const sel = document.getElementById('dmLangSelect');
-      const order = ['orig', 'en', 'om', 'am'];
-      sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
-      renderDMMessages();
-    }
-    document.getElementById('chatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('chatInput');
-      const text = inp.value.trim();
-      if (!text && !pendingChatMedia) return;
-      dmStore[activeDmUser].push({ from: 'me', text: text || `[${pendingChatMedia.type}]`, media: pendingChatMedia, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      inp.value = ''; pendingChatMedia = null;
-      persistAll(); renderDMMessages();
-    });
-
-    function switchProfileTab(tab) {
-      activeProfileTab = tab;
-      ['posts', 'drafts', 'liked'].forEach(t => document.getElementById('ptab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab));
-      renderProfile();
-    }
-    function renderProfile() {
-      applyProfile();
-      let list = postsData.filter(v => !v.isDraft);
-      if (activeProfileTab === 'drafts') list = postsData.filter(v => v.isDraft);
-      if (activeProfileTab === 'liked') list = postsData.filter(v => v.liked);
-      document.getElementById('profileGrid').innerHTML = list.map(v => `
-        <div class="profile-tile" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
-          ${v.isDraft ? '<span class="draft-tag">Draft</span>' : ''}
-          ${v.mediaType === 'image' ? `<img src="${escapeHtml(v.src)}" alt="" />` : `<video muted src="${escapeHtml(v.src)}"></video>`}
-        </div>
-      `).join('');
-    }
+    function switchProfileTab(tab) { activeProfileTab = tab; ['posts', 'drafts', 'liked'].forEach(t => document.getElementById('ptab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab)); renderProfile(); }
+    function renderProfile() { applyProfile(); let list = postsData.filter(v => !v.isDraft); if (activeProfileTab === 'drafts') list = postsData.filter(v => v.isDraft); if (activeProfileTab === 'liked') list = postsData.filter(v => v.liked); document.getElementById('profileGrid').innerHTML = list.map(v => `<div class="profile-tile" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">${v.isDraft ? '<span class="draft-tag">Draft</span>' : ''}${v.mediaType === 'image' ? `<img src="${escapeHtml(v.src)}" alt="" />` : `<video muted src="${escapeHtml(v.src)}"></video>`}</div>`).join(''); }
 
     function openUploadModal() { document.getElementById('uploadModal').classList.add('open'); }
     function closeUploadModal() { document.getElementById('uploadModal').classList.remove('open'); }
     document.getElementById('uploadForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const action = e.submitter?.value || 'post';
-      const file = document.getElementById('uploadFile').files?.[0];
-      const rawText = document.getElementById('uploadUrl').value.trim();
-      const isHttpUrl = /^https?:\/\//i.test(rawText);
+      e.preventDefault(); const action = e.submitter?.value || 'post'; const file = document.getElementById('uploadFile').files?.[0];
+      const rawText = document.getElementById('uploadUrl').value.trim(); const isHttpUrl = /^https?:\/\//i.test(rawText);
       const captionInput = document.getElementById('uploadCaption').value.trim();
       const finalCaption = [captionInput, (!isHttpUrl && rawText) ? rawText : ''].filter(Boolean).join(' ') || 'New post';
-
-      const savePost = (src, mediaType) => {
-        postsData.unshift({
-          id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar,
-          caption: finalCaption, src, mediaType, likes: 0, liked: false, following: false,
-          isDraft: action === 'draft', comments: []
-        });
-        persistAll(); e.target.reset(); closeUploadModal(); closeStudio();
-        renderFeed(); renderProfile();
-      };
-
-      if (file) {
-        const r = new FileReader();
-        r.onload = () => savePost(r.result, file.type.startsWith('image/') ? 'image' : 'video');
-        r.readAsDataURL(file);
-      } else if (isHttpUrl) {
-        savePost(rawText, /\.(png|jpe?g|webp|gif)$/i.test(rawText) ? 'image' : 'video');
-      } else {
-        alert('Please choose a file from your phone or paste a valid http/https URL.');
-      }
+      const savePost = (src, mediaType) => { postsData.unshift({ id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar, caption: finalCaption, src, mediaType, likes: 0, liked: false, following: false, isDraft: action === 'draft', comments: [] }); persistAll(); e.target.reset(); closeUploadModal(); closeStudio(); renderFeed(); renderProfile(); };
+      if (file) { const r = new FileReader(); r.onload = () => savePost(r.result, file.type.startsWith('image/') ? 'image' : 'video'); r.readAsDataURL(file); }
+      else if (isHttpUrl) { savePost(rawText, /\.(png|jpe?g|webp|gif)$/i.test(rawText) ? 'image' : 'video'); }
+      else { alert('Please choose a file from your phone or paste a valid http/https URL.'); }
     });
 
-    function openEditProfileModal() {
-      document.getElementById('editDisplayName').value = userProfile.displayName;
-      document.getElementById('editHandle').value = userProfile.handle;
-      document.getElementById('editAvatarUrl').value = userProfile.avatar;
-      document.getElementById('editBio').value = userProfile.bio;
-      document.getElementById('editProfileModal').classList.add('open');
-    }
+    function openEditProfileModal() { document.getElementById('editDisplayName').value = userProfile.displayName; document.getElementById('editHandle').value = userProfile.handle; document.getElementById('editAvatarUrl').value = userProfile.avatar; document.getElementById('editBio').value = userProfile.bio; document.getElementById('editProfileModal').classList.add('open'); }
     function closeEditProfileModal() { document.getElementById('editProfileModal').classList.remove('open'); }
-    document.getElementById('editProfileForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const h = document.getElementById('editHandle').value.trim() || '@mange824';
-      userProfile = {
-        displayName: document.getElementById('editDisplayName').value.trim() || 'menge',
-        handle: h.startsWith('@') ? h : '@' + h,
-        avatar: document.getElementById('editAvatarUrl').value.trim() || userProfile.avatar,
-        bio: document.getElementById('editBio').value.trim()
-      };
-      persistAll(); closeEditProfileModal(); renderProfile();
-    });
+    document.getElementById('editProfileForm').addEventListener('submit', (e) => { e.preventDefault(); const h = document.getElementById('editHandle').value.trim() || '@mange824'; userProfile = { displayName: document.getElementById('editDisplayName').value.trim() || 'menge', handle: h.startsWith('@') ? h : '@' + h, avatar: document.getElementById('editAvatarUrl').value.trim() || userProfile.avatar, bio: document.getElementById('editBio').value.trim() }; persistAll(); closeEditProfileModal(); renderProfile(); });
 
     function openAdminModal() { document.getElementById('adminModal').classList.add('open'); }
     function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
-    function unlockAdminPanel() {
-      if (document.getElementById('adminPinInput').value.trim() !== ADMIN_PIN) { alert('Invalid PIN'); return; }
-      document.getElementById('adminLoginBox').style.display = 'none';
-      document.getElementById('adminPanelBox').style.display = 'block';
-      renderAdminPosts();
-    }
-    function lockAdminPanel() {
-      document.getElementById('adminPinInput').value = '';
-      document.getElementById('adminPanelBox').style.display = 'none';
-      document.getElementById('adminLoginBox').style.display = 'block';
-    }
+    function unlockAdminPanel() { if (document.getElementById('adminPinInput').value.trim() !== ADMIN_PIN) { alert('Invalid PIN'); return; } document.getElementById('adminLoginBox').style.display = 'none'; document.getElementById('adminPanelBox').style.display = 'block'; renderAdminCoinRequests(); renderAdminPosts(); }
+    function lockAdminPanel() { document.getElementById('adminPinInput').value = ''; document.getElementById('adminPanelBox').style.display = 'none'; document.getElementById('adminLoginBox').style.display = 'block'; }
     function adminGrantCoins(amt) { coinsBalance += amt; persistAll(); syncCoinsUI(); alert(`Granted +${amt} coins.`); }
     function adminResetAlgo() { algoSignals = { tagScores: {}, creatorScores: {}, watchSeconds: {} }; persistAll(); renderFeed(); alert('Algorithm signals reset.'); }
-    function renderAdminPosts() {
-      document.getElementById('adminPostsList').innerHTML = postsData.map(v => `
-        <div class="admin-row">
-          <span><strong>${escapeHtml(v.user)}</strong> — ${escapeHtml(v.caption.slice(0, 28))}</span>
-          <button type="button" onclick="adminDeletePost(${v.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;">Delete</button>
-        </div>
-      `).join('') || '<div style="font-size:12px;color:#9ca3af;">No posts.</div>';
-    }
-    function adminDeletePost(id) {
-      postsData = postsData.filter(v => v.id !== id);
-      persistAll(); renderAdminPosts(); renderFeed(); renderProfile();
-    }
+    function renderAdminPosts() { document.getElementById('adminPostsList').innerHTML = postsData.map(v => `<div class="admin-row"><span><strong>${escapeHtml(v.user)}</strong> — ${escapeHtml(v.caption.slice(0, 28))}</span><button type="button" onclick="adminDeletePost(${v.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;">Delete</button></div>`).join('') || '<div style="font-size:12px;color:#9ca3af;">No posts.</div>'; }
+    function adminDeletePost(id) { postsData = postsData.filter(v => v.id !== id); persistAll(); renderAdminPosts(); renderFeed(); renderProfile(); }
 
-    function toggleLiveFollowBack() {
-      liveFollowedBack = !liveFollowedBack;
-      const btn = document.getElementById('liveFollowBackBtn');
-      const banner = document.getElementById('liveFollowBackBanner');
-      if (liveFollowedBack) {
-        statsData.following += 1; statsData.followers += 1;
-        btn.textContent = '✓ Follow Back'; btn.style.background = '#22c55e'; banner.style.display = 'block';
-      } else {
-        statsData.following = Math.max(0, statsData.following - 1); statsData.followers = Math.max(0, statsData.followers - 1);
-        btn.textContent = '+ Follow'; btn.style.background = '#fe2c55'; banner.style.display = 'none';
-      }
-      persistAll(); applyProfile();
-    }
-
-    function stopStudioCamera() {
-      if (studioStream) { studioStream.getTracks().forEach(t => t.stop()); studioStream = null; }
-      const vid = document.getElementById('studioCameraVideo');
-      if (vid) { vid.srcObject = null; vid.style.display = 'none'; vid.style.filter = 'none'; }
-    }
-
+    function toggleLiveFollowBack() { liveFollowedBack = !liveFollowedBack; const btn = document.getElementById('liveFollowBackBtn'); const banner = document.getElementById('liveFollowBackBanner'); if (liveFollowedBack) { statsData.following += 1; statsData.followers += 1; btn.textContent = '✓ Follow Back'; btn.style.background = '#22c55e'; banner.style.display = 'block'; } else { statsData.following = Math.max(0, statsData.following - 1); statsData.followers = Math.max(0, statsData.followers - 1); btn.textContent = '+ Follow'; btn.style.background = '#fe2c55'; banner.style.display = 'none'; } persistAll(); applyProfile(); }
+    function stopStudioCamera() { if (studioStream) { studioStream.getTracks().forEach(t => t.stop()); studioStream = null; } const vid = document.getElementById('studioCameraVideo'); if (vid) { vid.srcObject = null; vid.style.display = 'none'; vid.style.filter = 'none'; } }
     function openStudio(mode = 'CAMERA') { setStudioMode(mode); document.getElementById('studioModal').classList.add('open'); }
     function closeStudio() { stopStudioCamera(); document.getElementById('studioModal').classList.remove('open'); }
-    function setStudioMode(mode) {
-      document.getElementById('studioModeLabel').textContent = mode + ' STUDIO';
-      ['LIVE', 'CAMERA', 'CREATE'].forEach(m => document.getElementById('mode' + m).classList.toggle('active', m === mode));
-    }
-    function setStudioEffect(eff) {
-      const vid = document.getElementById('studioCameraVideo');
-      const box = document.getElementById('studioPreviewBox');
-      let filterVal = 'none';
-      if (eff === 'Glow') filterVal = 'brightness(1.12) contrast(1.08) saturate(1.25)';
-      if (eff === '2027') filterVal = 'contrast(1.15) hue-rotate(15deg) saturate(1.35)';
-      if (eff === 'Beauty') filterVal = 'brightness(1.08) blur(0.35px) saturate(1.12)';
-      if (vid && vid.style.display !== 'none') vid.style.filter = filterVal;
-      if (box) box.style.filter = (vid && vid.style.display !== 'none') ? 'none' : filterVal;
-      document.getElementById('studioStatusText').textContent = eff + ' applied.';
-    }
+    function setStudioMode(mode) { document.getElementById('studioModeLabel').textContent = mode + ' STUDIO'; ['LIVE', 'CAMERA', 'CREATE'].forEach(m => document.getElementById('mode' + m).classList.toggle('active', m === mode)); }
+    function setStudioEffect(eff) { const vid = document.getElementById('studioCameraVideo'); const box = document.getElementById('studioPreviewBox'); let filterVal = 'none'; if (eff === 'Glow') filterVal = 'brightness(1.12) contrast(1.08) saturate(1.25)'; if (eff === '2027') filterVal = 'contrast(1.15) hue-rotate(15deg) saturate(1.35)'; if (eff === 'Beauty') filterVal = 'brightness(1.08) blur(0.35px) saturate(1.12)'; if (vid && vid.style.display !== 'none') vid.style.filter = filterVal; if (box) box.style.filter = (vid && vid.style.display !== 'none') ? 'none' : filterVal; document.getElementById('studioStatusText').textContent = eff + ' applied.'; }
     function setLength(el) { document.querySelectorAll('.studio-lengths span').forEach(s => s.classList.remove('active')); el.classList.add('active'); }
-    async function startSafeLiveDemo() {
-      const vid = document.getElementById('studioCameraVideo');
-      const statusEl = document.getElementById('studioStatusText');
-      try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          stopStudioCamera();
-          studioStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-          vid.srcObject = studioStream;
-          vid.style.display = 'block';
-          document.getElementById('studioModeLabel').textContent = '● LIVE CAMERA';
-          statusEl.textContent = 'Active';
-          return;
-        }
-        throw new Error('No camera API');
-      } catch {
-        stopStudioCamera();
-        document.getElementById('studioModeLabel').textContent = '● LIVE (Local Mode)';
-        statusEl.textContent = 'Camera blocked';
-      }
-    }
+    async function startSafeLiveDemo() { const vid = document.getElementById('studioCameraVideo'); const statusEl = document.getElementById('studioStatusText'); try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { stopStudioCamera(); studioStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }); vid.srcObject = studioStream; vid.style.display = 'block'; document.getElementById('studioModeLabel').textContent = '● LIVE CAMERA'; statusEl.textContent = 'Active'; return; } throw new Error('No camera API'); } catch { stopStudioCamera(); document.getElementById('studioModeLabel').textContent = '● LIVE (Local Mode)'; statusEl.textContent = 'Camera blocked'; } }
 
     applyProfile();
     syncCoinsUI();
