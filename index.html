@@ -13,7 +13,7 @@
     .page { display: none; width: 100%; height: 100%; position: relative; }
     .page.active { display: block; }
 
-    /* TikTok Top Bar */
+    /* Top Bar */
     .top-bar { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 15; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
     .top-tabs { display: flex; gap: 14px; align-items: center; margin: 0 auto; }
     .top-tabs span { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.68); cursor: pointer; position: relative; }
@@ -25,7 +25,10 @@
     .video-feed { height: 100%; width: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
     .video-feed::-webkit-scrollbar { display: none; }
     .video-card { position: relative; width: 100%; height: 100%; scroll-snap-align: start; background: #0b0b0d; display: flex; justify-content: center; align-items: center; }
-    .video-card video { width: 100%; height: 100%; object-fit: cover; }
+    .video-card video, .video-card img.feed-photo { width: 100%; height: 100%; object-fit: cover; }
+
+    .empty-feed-box { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px; text-align: center; gap: 12px; color: #a1a1aa; }
+    .empty-feed-box button { background: #fe2c55; color: #fff; border: none; border-radius: 999px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
 
     .sidebar { position: absolute; right: 12px; bottom: 132px; display: flex; flex-direction: column; align-items: center; gap: 15px; z-index: 10; }
     .avatar-box { position: relative; margin-bottom: 4px; }
@@ -53,7 +56,6 @@
     .sub-page { padding: 14px 14px 74px; height: 100%; overflow-y: auto; background: #000; }
     .sub-header { font-size: 18px; font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid #1f1f24; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Friends Stories */
     .stories-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; border-bottom: 1px solid #1f1f24; margin-bottom: 14px; scrollbar-width: none; }
     .stories-row::-webkit-scrollbar { display: none; }
     .story-item { width: 72px; flex-shrink: 0; text-align: center; cursor: pointer; font-size: 11px; color: #e4e4e7; }
@@ -63,7 +65,7 @@
 
     .friend-card { background: #121216; border: 1px solid #22222a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
     .friend-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .friend-card img.post-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; }
+    .friend-card img.post-img, .friend-card video.post-vid { width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px; }
 
     /* Discover */
     .search-box { width: 100%; padding: 10px 12px; border-radius: 10px; border: none; background: #1c1c22; color: #fff; margin-bottom: 10px; outline: none; }
@@ -71,7 +73,7 @@
     .tag-chip { background: #1c1c22; padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer; }
     .discover-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .discover-card { background: #141418; border-radius: 10px; overflow: hidden; cursor: pointer; }
-    .discover-card video { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .discover-card video, .discover-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
     .discover-card-info { padding: 8px; font-size: 12px; }
 
     /* Inbox & Public Chat */
@@ -103,7 +105,7 @@
     .profile-tabs span.active { color: #fff; }
     .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .profile-tile { position: relative; height: 120px; background: #18181c; border-radius: 4px; overflow: hidden; cursor: pointer; }
-    .profile-tile video { width: 100%; height: 100%; object-fit: cover; }
+    .profile-tile video, .profile-tile img { width: 100%; height: 100%; object-fit: cover; }
     .draft-tag { position: absolute; top: 5px; left: 5px; background: rgba(0,0,0,0.75); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
 
     /* Studio */
@@ -180,7 +182,7 @@
     <div class="page" id="discoverPage">
       <div class="sub-page">
         <div class="sub-header">Discover</div>
-        <input type="text" class="search-box" id="searchInput" placeholder="Search videos, creators, #tags..." />
+        <input type="text" class="search-box" id="searchInput" placeholder="Search your posts, #tags..." />
         <div class="tags-row">
           <span class="tag-chip" onclick="filterDiscover('Oromia')">#Oromia</span>
           <span class="tag-chip" onclick="filterDiscover('mChat')">#mChat</span>
@@ -197,13 +199,11 @@
         <div class="sub-header">
           <span>Inbox</span>
           <div style="display:flex;align-items:center;gap:8px;">
-            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="inboxCoinsCount">100</span></button>
-            <span class="inbox-badge" id="inboxUnreadBadge">2</span>
+            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="inboxCoinsCount">0</span></button>
+            <span class="inbox-badge" id="inboxUnreadBadge">0</span>
           </div>
         </div>
         <div class="stories-row" id="inboxStoriesRow"></div>
-        <div class="activity-card">⚡ <div><strong>Activity & new followers</strong><div style="font-size:11.5px;color:#9ca3af;">kuuledhaaba liked your comment.</div></div></div>
-        <div class="activity-card">🔔 <div><strong>System notifications</strong><div style="font-size:11.5px;color:#9ca3af;">LIVE: Step into your LIVE Room.</div></div></div>
 
         <div class="public-chat-card">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
@@ -255,7 +255,7 @@
           <span>Profile</span>
           <div style="display:flex;gap:6px;">
             <button type="button" onclick="openAdminModal()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:8px;padding:4px 9px;font-size:11.5px;cursor:pointer;">🛡 Admin</button>
-            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="profileCoinsCount">100</span></button>
+            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="profileCoinsCount">0</span></button>
             <button type="button" onclick="openUploadModal()" style="background:#fe2c55;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;">Upload</button>
           </div>
         </div>
@@ -266,9 +266,9 @@
           <p id="profileBioText" style="font-size:12.5px;color:#e4e4e7;margin-top:4px;">God is good!</p>
           <button type="button" onclick="openEditProfileModal()" style="margin-top:8px;background:#222;color:#fff;border:1px solid #3a3a3a;border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;">✏️ Edit profile</button>
           <div style="display:flex;gap:24px;margin-top:12px;">
-            <div><strong id="statFollowing">1,712</strong><div style="font-size:11px;color:#888;">Following</div></div>
-            <div><strong id="statFollowers">1,366</strong><div style="font-size:11px;color:#888;">Followers</div></div>
-            <div><strong id="statLikes">1,996</strong><div style="font-size:11px;color:#888;">Likes</div></div>
+            <div><strong id="statFollowing">0</strong><div style="font-size:11px;color:#888;">Following</div></div>
+            <div><strong id="statFollowers">0</strong><div style="font-size:11px;color:#888;">Followers</div></div>
+            <div><strong id="statLikes">0</strong><div style="font-size:11px;color:#888;">Likes</div></div>
           </div>
         </div>
         <div class="profile-tabs">
@@ -280,12 +280,12 @@
       </div>
     </div>
 
-    <!-- TikTok Bottom Nav -->
+    <!-- Bottom Nav -->
     <div class="bottom-nav">
       <div class="nav-item active" data-page="homePage" onclick="switchPage('homePage', this)"><span>🏠</span><span>Home</span></div>
       <div class="nav-item" data-page="friendsPage" onclick="switchPage('friendsPage', this)"><span>👥</span><span>Friends</span></div>
       <div class="add-btn" onclick="openStudio('CAMERA')">+</div>
-      <div class="nav-item" data-page="chatPage" onclick="switchPage('chatPage', this)"><span class="nav-dot">2</span><span>💬</span><span>Inbox</span></div>
+      <div class="nav-item" data-page="chatPage" onclick="switchPage('chatPage', this)"><span class="nav-dot" id="navInboxDot" style="display:none;">0</span><span>💬</span><span>Inbox</span></div>
       <div class="nav-item" data-page="profilePage" onclick="switchPage('profilePage', this)"><span>👤</span><span>Profile</span></div>
     </div>
 
@@ -296,9 +296,9 @@
         <form id="uploadForm">
           <label style="font-size:12px;color:#bbb;">File (Videos / Photos):</label>
           <input type="file" id="uploadFile" accept="video/*,image/*" />
-          <label style="font-size:12px;color:#bbb;">Or Video URL:</label>
+          <label style="font-size:12px;color:#bbb;">Or Media URL:</label>
           <input type="url" id="uploadUrl" placeholder="https://.../video.mp4" />
-          <label style="font-size:12px;color:#bbb;">Caption & #tags:</label>
+          <label style="font-size:12px;color:#bbb;">Caption &amp; #tags:</label>
           <textarea id="uploadCaption" rows="2" placeholder="Write a caption..." required></textarea>
           <div class="modal-actions">
             <button type="button" onclick="closeUploadModal()" style="background:#333;color:#fff;">Cancel</button>
@@ -326,7 +326,7 @@
       </div>
     </div>
 
-    <!-- Coins Telebirr Modal -->
+    <!-- Coins Telebirr Modal (No Transaction ID required) -->
     <div class="modal-overlay" id="coinsModal">
       <div class="modal-card">
         <h3>🪙 Buy Coins (Telebirr)</h3>
@@ -335,24 +335,19 @@
           <button type="button" onclick="copyTelebirr()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:2px 8px;margin-left:6px;font-size:11px;cursor:pointer;">Copy</button>
         </p>
         <div id="coinPacksList"></div>
-        <label style="font-size:12px;color:#bbb;">Transaction ID (Backend verify recommended):</label>
-        <input type="text" id="telebirrRefInput" placeholder="e.g. TXN123456789" />
         <div class="modal-actions">
           <button type="button" onclick="closeCoinsModal()" style="background:#333;color:#fff;">Close</button>
-          <button type="button" onclick="confirmTelebirrCoins()" style="background:#eab308;color:#111;">Paid — Add Coins</button>
+          <button type="button" onclick="confirmTelebirrCoins()" style="background:#eab308;color:#111;">Buy Coins</button>
         </div>
       </div>
     </div>
 
-    <!-- Admin Control Panel Modal (Demo Client-Side) -->
+    <!-- Admin Control Panel Modal -->
     <div class="modal-overlay" id="adminModal">
       <div class="modal-card">
-        <h3>🛡 Admin Control Panel (Demo)</h3>
-        <p style="font-size:11.5px;color:#a1a1aa;margin-bottom:8px;">
-          Note: Static HTML admin PIN is not true security; move auth &amp; moderation to a backend for real protection.
-        </p>
+        <h3>🛡 Admin Control Panel</h3>
         <div id="adminLoginBox">
-          <label style="font-size:12px;color:#bbb;">Admin PIN (Default: 2027):</label>
+          <label style="font-size:12px;color:#bbb;">Admin PIN:</label>
           <input type="password" id="adminPinInput" placeholder="Enter PIN" />
           <div class="modal-actions">
             <button type="button" onclick="closeAdminModal()" style="background:#333;color:#fff;">Close</button>
@@ -364,7 +359,7 @@
             <button type="button" onclick="adminGrantCoins(200)" style="flex:1;background:#eab308;color:#111;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">+200 Coins</button>
             <button type="button" onclick="adminResetAlgo()" style="flex:1;background:#27272a;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Reset Algo</button>
           </div>
-          <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Posts Moderation</div>
+          <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Your Posts</div>
           <div id="adminPostsList"></div>
           <div class="modal-actions">
             <button type="button" onclick="lockAdminPanel()" style="background:#333;color:#fff;">Lock</button>
@@ -375,7 +370,7 @@
     </div>
   </div>
 
-  <!-- Studio (CAMERA / CREATE / LIVE) -->
+  <!-- Studio -->
   <div class="studio-overlay" id="studioModal">
     <div class="studio-top">
       <button type="button" onclick="closeStudio()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;">✕</button>
@@ -390,9 +385,9 @@
       <video id="studioCameraVideo" autoplay playsinline muted></video>
       <div class="studio-overlay-ui">
         <div id="studioModeLabel" style="font-size:16px;font-weight:700;">CAMERA STUDIO</div>
-        <div id="studioStatusText" style="font-size:13px;color:#d4d4d8;margin-top:4px;">Tap LIVE to start camera or Local Mode.</div>
+        <div id="studioStatusText" style="font-size:13px;color:#d4d4d8;margin-top:4px;">Tap LIVE to start camera or record a post.</div>
         <div id="liveFollowBackBanner" class="live-followback-banner" style="display:none;">
-          ✅ Follow Back active! Host is now following you back.
+          ✅ Follow Back active!
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
           <span class="tag-chip" onclick="setStudioEffect('Glow')">✨ Glow</span>
@@ -425,13 +420,15 @@
   <script>
     const TELEBIRR_NUMBER = '0930787179';
     const ADMIN_PIN = '2027';
-    const COINS_KEY = 'm_chat_coins_v1';
-    const ALGO_KEY = 'tiktok_algo_signals_v1';
-    const PROFILE_KEY = 'm_chat_profile_v2';
-
-    const FALLBACK_POSTER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="700"><rect width="100%" height="100%" fill="#18181b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e4e4e7" font-family="Arial" font-size="22">m. Chat Video</text></svg>'
-    );
+    const STORAGE_KEYS = {
+      profile: 'mchat_real_profile_v1',
+      coins: 'mchat_real_coins_v1',
+      posts: 'mchat_real_posts_v1',
+      publicChat: 'mchat_real_public_chat_v1',
+      dm: 'mchat_real_dm_v1',
+      algo: 'mchat_real_algo_v1',
+      stats: 'mchat_real_stats_v1'
+    };
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -442,52 +439,58 @@
         .replace(/'/g, '&#39;');
     }
 
-    let userProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {
+    let userProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.profile) || 'null') || {
       displayName: 'menge',
       handle: '@mange824',
       bio: 'God is good!',
       avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge'
     };
 
-    let algoSignals = JSON.parse(localStorage.getItem(ALGO_KEY) || 'null') || {
-      tagScores: { oromia: 2, mchat: 2, tech: 1 },
+    let statsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.stats) || 'null') || {
+      following: 0,
+      followers: 0,
+      likes: 0
+    };
+
+    let coinsBalance = Number(localStorage.getItem(STORAGE_KEYS.coins) || '0');
+    let postsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.posts) || '[]');
+    let publicMessages = JSON.parse(localStorage.getItem(STORAGE_KEYS.publicChat) || '[]');
+    let dmStore = JSON.parse(localStorage.getItem(STORAGE_KEYS.dm) || '{}');
+    let algoSignals = JSON.parse(localStorage.getItem(STORAGE_KEYS.algo) || 'null') || {
+      tagScores: {},
       creatorScores: {},
       watchSeconds: {}
     };
 
-    function saveAlgoSignals() { localStorage.setItem(ALGO_KEY, JSON.stringify(algoSignals)); }
-    function extractTags(caption = '') { return (caption.toLowerCase().match(/#[a-z0-9_]+/g) || []).map(t => t.slice(1)); }
-
-    function recordSignal(video, type, value = 1) {
-      if (!video) return;
-      extractTags(video.caption).forEach(tag => { algoSignals.tagScores[tag] = (algoSignals.tagScores[tag] || 0) + value; });
-      algoSignals.creatorScores[video.user] = (algoSignals.creatorScores[video.user] || 0) + value;
-      if (type === 'watch') algoSignals.watchSeconds[video.id] = (algoSignals.watchSeconds[video.id] || 0) + value;
-      saveAlgoSignals();
+    function persistAll() {
+      localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(userProfile));
+      localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(statsData));
+      localStorage.setItem(STORAGE_KEYS.coins, String(coinsBalance));
+      localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(postsData));
+      localStorage.setItem(STORAGE_KEYS.publicChat, JSON.stringify(publicMessages));
+      localStorage.setItem(STORAGE_KEYS.dm, JSON.stringify(dmStore));
+      localStorage.setItem(STORAGE_KEYS.algo, JSON.stringify(algoSignals));
     }
 
-    function computeForYouScore(video) {
-      const tagAffinity = extractTags(video.caption).reduce((sum, t) => sum + (algoSignals.tagScores[t] || 0), 0);
-      const creatorAffinity = algoSignals.creatorScores[video.user] || 0;
-      const watchBonus = Math.min((algoSignals.watchSeconds[video.id] || 0) * 0.4, 15);
-      const engagement = Math.log10((video.likes || 0) + 1) * 3 + (video.comments?.length || 0) * 1.5;
-      const followBoost = video.following ? 8 : 0;
-      const freshness = (video.id % 100000) > 50000 ? 3 : 0;
-      return Number((tagAffinity * 2.2 + creatorAffinity * 2.5 + watchBonus + engagement + followBoost + freshness).toFixed(1));
+    function extractTags(caption = '') {
+      return (caption.toLowerCase().match(/#[a-z0-9_]+/g) || []).map(t => t.slice(1));
     }
 
-    let coinsBalance = Number(localStorage.getItem(COINS_KEY) || '100');
-    let liveFollowedBack = false;
-    let followingCountNum = 1712;
-    let followersCountNum = 1366;
-    let studioStream = null;
+    function recordSignal(post, type, value = 1) {
+      if (!post) return;
+      extractTags(post.caption).forEach(tag => { algoSignals.tagScores[tag] = (algoSignals.tagScores[tag] || 0) + value; });
+      algoSignals.creatorScores[post.user] = (algoSignals.creatorScores[post.user] || 0) + value;
+      if (type === 'watch') algoSignals.watchSeconds[post.id] = (algoSignals.watchSeconds[post.id] || 0) + value;
+      persistAll();
+    }
 
-    function syncCoinsUI() {
-      localStorage.setItem(COINS_KEY, String(coinsBalance));
-      const a = document.getElementById('inboxCoinsCount');
-      const b = document.getElementById('profileCoinsCount');
-      if (a) a.textContent = coinsBalance;
-      if (b) b.textContent = coinsBalance;
+    function computeForYouScore(post) {
+      const tagAffinity = extractTags(post.caption).reduce((sum, t) => sum + (algoSignals.tagScores[t] || 0), 0);
+      const creatorAffinity = algoSignals.creatorScores[post.user] || 0;
+      const watchBonus = Math.min((algoSignals.watchSeconds[post.id] || 0) * 0.4, 15);
+      const engagement = Math.log10((post.likes || 0) + 1) * 3 + (post.comments?.length || 0) * 1.5;
+      const followBoost = post.following ? 8 : 0;
+      return Number((tagAffinity * 2.2 + creatorAffinity * 2.5 + watchBonus + engagement + followBoost).toFixed(1));
     }
 
     const coinPacks = [
@@ -497,6 +500,13 @@
       { coins: 1500, birr: 600 }
     ];
     let selectedPack = coinPacks[0];
+
+    function syncCoinsUI() {
+      const a = document.getElementById('inboxCoinsCount');
+      const b = document.getElementById('profileCoinsCount');
+      if (a) a.textContent = coinsBalance;
+      if (b) b.textContent = coinsBalance;
+    }
 
     function renderCoinPacks() {
       document.getElementById('coinPacksList').innerHTML = coinPacks.map((p, idx) => `
@@ -511,19 +521,16 @@
     function closeCoinsModal() { document.getElementById('coinsModal').classList.remove('open'); }
     function copyTelebirr() { navigator.clipboard?.writeText(TELEBIRR_NUMBER); alert('Copied Telebirr: ' + TELEBIRR_NUMBER); }
     function confirmTelebirrCoins() {
-      const ref = document.getElementById('telebirrRefInput').value.trim();
       coinsBalance += selectedPack.coins;
+      persistAll();
       syncCoinsUI();
-      document.getElementById('telebirrRefInput').value = '';
       closeCoinsModal();
-      alert(`+${selectedPack.coins} Coins added! ${ref ? 'Ref: ' + escapeHtml(ref) : ''}`);
+      alert(`+${selectedPack.coins} Coins added!`);
     }
 
     const phraseMap = {
       'akkaam jirta': { en: 'How are you?', om: 'Akkaam jirta?', am: 'እንዴት ነህ/ነሽ?' },
-      'akkaam jirtaa': { en: 'How are you', om: 'Akkaam jirtaa', am: 'እንዴት ነህ?' },
       'hi': { en: 'Hi', om: 'Nagaa', am: 'ሰላም' },
-      'hii': { en: 'Hi', om: 'Nagaa', am: 'ሰላም' },
       'galatoomi': { en: 'Thank you', om: 'Galatoomi', am: 'አመሰግናለሁ' }
     };
     function translateTextLocal(text, targetLang) {
@@ -534,57 +541,23 @@
       return prefix + text;
     }
 
-    const storiesData = [
-      { user: 'Create', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge', isCreate: true },
-      { user: 'Menge', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Menge' },
-      { user: 'keenyaa', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=keenyaa' },
-      { user: 'Ayewush', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Ayewush' }
-    ];
-
-    const videosData = [
-      {
-        id: 100001, user: '@tigistabeba61', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=tigist',
-        caption: 'Your friend • #mChat #Oromia', src: 'https://www.w3schools.com/html/mov_bbb.mp4',
-        poster: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&auto=format&fit=crop',
-        likes: 10, liked: false, following: false, isDraft: false, comments: [{ user: '@menge', text: '🥰' }]
-      },
-      {
-        id: 100002, user: '@m_chat_oromia', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=MChat',
-        caption: 'Welcome to m. Chat! #mChat #Tech', src: 'https://www.w3schools.com/html/movie.mp4',
-        poster: FALLBACK_POSTER, likes: 124, liked: false, following: false, isDraft: false, comments: []
-      }
-    ];
-
-    const friendsPosts = [
-      { user: 'Menge', text: '✌😎', img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&auto=format&fit=crop' }
-    ];
-
-    const publicMessages = [
-      { user: 'Menge', text: 'Akkaam jirtaa', en: 'How are you', am: 'እንዴት ነህ?' },
-      { user: 'OLANI EFA', text: 'hi', en: 'hi', am: 'ሰላም' },
-      { user: 'nuguseyadeta03', text: 'Hii', en: 'Hii', am: 'ሰላም' }
-    ];
-
-    const dmStore = {
-      'Sifen Mulatu': [{ from: 'them', text: 'Hey! How are you?', time: '08:20' }],
-      'Abe Kebe': [{ from: 'them', text: 'Invites you to join as a guest.', time: '08:22' }],
-      'Menge': [{ from: 'them', text: 'Akkaam jirta?', time: '08:26' }]
-    };
-
     let currentFeedTab = 'foryou';
-    let activeVideoId = null;
+    let activePostId = null;
     let activeDmUser = null;
     let activeProfileTab = 'posts';
     let pendingChatMedia = null;
     let watchTimer = null;
+    let liveFollowedBack = false;
+    let studioStream = null;
 
     function applyProfile() {
       document.getElementById('profileAvatarImg').src = userProfile.avatar;
       document.getElementById('profileDisplayName').textContent = userProfile.displayName;
       document.getElementById('profileHandle').textContent = userProfile.handle;
       document.getElementById('profileBioText').textContent = userProfile.bio;
-      document.getElementById('statFollowing').textContent = followingCountNum.toLocaleString();
-      document.getElementById('statFollowers').textContent = followersCountNum.toLocaleString();
+      document.getElementById('statFollowing').textContent = statsData.following.toLocaleString();
+      document.getElementById('statFollowers').textContent = statsData.followers.toLocaleString();
+      document.getElementById('statLikes').textContent = statsData.likes.toLocaleString();
     }
 
     function switchPage(pageId, navEl) {
@@ -606,18 +579,37 @@
       renderFeed();
     }
 
+    function getPublishedPosts() {
+      return postsData.filter(p => !p.isDraft);
+    }
+
     function getRankedFeed() {
-      if (currentFeedTab === 'following') return videosData.filter(v => v.following);
-      if (currentFeedTab === 'explore') return [...videosData].sort((a, b) => (b.likes || 0) - (a.likes || 0));
-      return [...videosData].sort((a, b) => computeForYouScore(b) - computeForYouScore(a));
+      const pub = getPublishedPosts();
+      if (currentFeedTab === 'following') return pub.filter(v => v.following);
+      if (currentFeedTab === 'explore') return [...pub].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      return [...pub].sort((a, b) => computeForYouScore(b) - computeForYouScore(a));
     }
 
     function renderFeed() {
       const feed = document.getElementById('videoFeed');
       const list = getRankedFeed();
+      if (!list.length) {
+        feed.innerHTML = `
+          <div class="empty-feed-box">
+            <h3>No posts yet</h3>
+            <p>Upload a video or photo to build your feed.</p>
+            <button type="button" onclick="openUploadModal()">+ Upload Post</button>
+          </div>
+        `;
+        activePostId = null;
+        return;
+      }
+
       feed.innerHTML = list.map(v => `
         <div class="video-card" data-id="${v.id}">
-          <video loop playsinline muted poster="${escapeHtml(v.poster || FALLBACK_POSTER)}" src="${escapeHtml(v.src)}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          ${v.mediaType === 'image'
+            ? `<img class="feed-photo" src="${escapeHtml(v.src)}" alt="${escapeHtml(v.caption)}" />`
+            : `<video loop playsinline muted src="${escapeHtml(v.src)}"></video>`}
           <div class="sidebar">
             <div class="avatar-box">
               <img src="${escapeHtml(v.avatar)}" alt="${escapeHtml(v.user)}" />
@@ -634,35 +626,53 @@
           </div>
         </div>
       `).join('');
-      activeVideoId = list[0]?.id || null;
+
+      activePostId = list[0]?.id || null;
       feed.querySelector('video')?.play().catch(() => {});
       clearInterval(watchTimer);
       watchTimer = setInterval(() => {
-        const v = videosData.find(x => x.id === activeVideoId);
+        const v = postsData.find(x => x.id === activePostId);
         if (v && document.getElementById('homePage').classList.contains('active')) recordSignal(v, 'watch', 1);
       }, 3000);
     }
 
     function toggleFollow(id) {
-      const v = videosData.find(x => x.id === id);
-      if (v) { v.following = !v.following; followingCountNum += v.following ? 1 : -1; recordSignal(v, 'follow', v.following ? 4 : -2); applyProfile(); renderFeed(); }
+      const v = postsData.find(x => x.id === id);
+      if (!v) return;
+      v.following = !v.following;
+      statsData.following = Math.max(0, statsData.following + (v.following ? 1 : -1));
+      recordSignal(v, 'follow', v.following ? 4 : -2);
+      persistAll(); applyProfile(); renderFeed();
     }
+
     function toggleLike(id) {
-      const v = videosData.find(x => x.id === id);
-      if (v) { v.liked = !v.liked; v.likes += v.liked ? 1 : -1; recordSignal(v, 'like', v.liked ? 3 : -1); renderFeed(); }
+      const v = postsData.find(x => x.id === id);
+      if (!v) return;
+      v.liked = !v.liked;
+      const delta = v.liked ? 1 : -1;
+      v.likes = Math.max(0, v.likes + delta);
+      statsData.likes = Math.max(0, statsData.likes + delta);
+      recordSignal(v, 'like', v.liked ? 3 : -1);
+      persistAll(); applyProfile(); renderFeed();
     }
+
     function addEmojiComment(emoji) {
-      const v = videosData.find(x => x.id === activeVideoId) || videosData[0];
+      const v = postsData.find(x => x.id === activePostId) || getPublishedPosts()[0];
       if (!v) return;
       v.comments.push({ user: userProfile.handle, text: emoji });
       recordSignal(v, 'comment', 2);
-      renderFeed();
+      persistAll(); renderFeed();
     }
+
     document.getElementById('quickCommentForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('quickCommentInput');
-      const v = videosData.find(x => x.id === activeVideoId) || videosData[0];
-      if (v && input.value.trim()) { v.comments.push({ user: userProfile.handle, text: input.value.trim() }); recordSignal(v, 'comment', 2); }
+      const v = postsData.find(x => x.id === activePostId) || getPublishedPosts()[0];
+      if (v && input.value.trim()) {
+        v.comments.push({ user: userProfile.handle, text: input.value.trim() });
+        recordSignal(v, 'comment', 2);
+        persistAll();
+      }
       input.value = '';
       renderFeed();
     });
@@ -670,29 +680,34 @@
     function renderStories(targetId) {
       const el = document.getElementById(targetId);
       if (!el) return;
-      el.innerHTML = storiesData.map(s => `
-        <div class="story-item" onclick="${s.isCreate ? "openStudio('CAMERA')" : `openPrivateDM('${escapeHtml(s.user)}')`}">
-          <div class="story-ring"><img src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.user)}" />${s.isCreate ? '<div class="story-plus">+</div>' : ''}</div>
-          <div>${escapeHtml(s.user)}</div>
+      el.innerHTML = `
+        <div class="story-item" onclick="openStudio('CAMERA')">
+          <div class="story-ring"><img src="${escapeHtml(userProfile.avatar)}" alt="Create" /><div class="story-plus">+</div></div>
+          <div>Create</div>
         </div>
-      `).join('');
+      `;
     }
+
     function renderFriends() {
       renderStories('storiesRow');
-      document.getElementById('friendsFeed').innerHTML = friendsPosts.map(p => `
+      const list = getPublishedPosts();
+      document.getElementById('friendsFeed').innerHTML = list.length ? list.map(p => `
         <div class="friend-card">
-          <div class="friend-card-top"><strong>${escapeHtml(p.user)}</strong><button type="button" onclick="openPrivateDM('${escapeHtml(p.user)}')" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">DM</button></div>
-          <p style="font-size:13px;margin-bottom:8px;">${escapeHtml(p.text)}</p>
-          <img class="post-img" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.user)}" />
+          <div class="friend-card-top"><strong>${escapeHtml(p.user)}</strong></div>
+          <p style="font-size:13px;margin-bottom:8px;">${escapeHtml(p.caption)}</p>
+          ${p.mediaType === 'image'
+            ? `<img class="post-img" src="${escapeHtml(p.src)}" alt="${escapeHtml(p.caption)}" />`
+            : `<video class="post-vid" controls src="${escapeHtml(p.src)}"></video>`}
         </div>
-      `).join('');
+      `).join('') : '<div style="color:#71717a;font-size:13px;text-align:center;padding:24px;">No posts yet.</div>';
     }
+
     function renderDiscover(q = '') {
       const query = q.trim().toLowerCase();
-      const list = videosData.filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query));
+      const list = getPublishedPosts().filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query));
       document.getElementById('discoverGrid').innerHTML = list.map(v => `
         <div class="discover-card" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
-          <video muted poster="${escapeHtml(v.poster || FALLBACK_POSTER)}" src="${escapeHtml(v.src)}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          ${v.mediaType === 'image' ? `<img src="${escapeHtml(v.src)}" alt="" />` : `<video muted src="${escapeHtml(v.src)}"></video>`}
           <div class="discover-card-info"><strong>${escapeHtml(v.user)}</strong><div style="color:#aaa;">${escapeHtml(v.caption)}</div></div>
         </div>
       `).join('');
@@ -707,10 +722,7 @@
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12.5px;gap:6px;">
             <div><button type="button" onclick="openPrivateDM('${escapeHtml(m.user)}')" style="background:none;border:none;color:#fe2c55;font-weight:700;cursor:pointer;margin-right:6px;">${escapeHtml(m.user)}</button><span>${escapeHtml(shown)}</span></div>
-            <div style="display:flex;gap:4px;">
-              <button type="button" onclick="cyclePublicLang()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;padding:3px 7px;font-size:10.5px;cursor:pointer;">Translate</button>
-              <button type="button" onclick="openPrivateDM('${escapeHtml(m.user)}')" style="background:#111;color:#fff;border:none;border-radius:10px;padding:3px 9px;font-size:11px;cursor:pointer;">DM</button>
-            </div>
+            <button type="button" onclick="cyclePublicLang()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;padding:3px 7px;font-size:10.5px;cursor:pointer;">Translate</button>
           </div>
         `;
       }).join('');
@@ -724,13 +736,17 @@
     document.getElementById('publicChatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = document.getElementById('publicChatInput');
-      publicMessages.push({ user: userProfile.displayName, text: inp.value.trim(), en: inp.value.trim(), am: inp.value.trim() });
+      const txt = inp.value.trim();
+      if (!txt) return;
+      publicMessages.push({ user: userProfile.displayName, text: txt, en: txt, am: txt });
       inp.value = '';
-      renderPublicMessages();
+      persistAll(); renderPublicMessages();
     });
 
     function renderChatList() {
-      document.getElementById('chatList').innerHTML = Object.keys(dmStore).map(u => {
+      const users = Object.keys(dmStore);
+      document.getElementById('inboxUnreadBadge').textContent = users.length;
+      document.getElementById('chatList').innerHTML = users.length ? users.map(u => {
         const last = dmStore[u][dmStore[u].length - 1];
         return `
           <div class="chat-list-item" onclick="openPrivateDM('${escapeHtml(u)}')">
@@ -739,8 +755,9 @@
             <span style="font-size:11px;color:#666;">${escapeHtml(last?.time || '')}</span>
           </div>
         `;
-      }).join('');
+      }).join('') : '<div style="color:#71717a;font-size:12.5px;">No direct messages yet.</div>';
     }
+
     function openPrivateDM(username) {
       activeDmUser = username;
       if (!dmStore[username]) dmStore[username] = [];
@@ -759,7 +776,9 @@
     document.getElementById('chatMediaInput').addEventListener('change', (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      pendingChatMedia = { type: f.type.startsWith('video/') ? 'video' : 'image', url: URL.createObjectURL(f) };
+      const r = new FileReader();
+      r.onload = () => { pendingChatMedia = { type: f.type.startsWith('video/') ? 'video' : 'image', url: r.result }; };
+      r.readAsDataURL(f);
     });
     function renderDMMessages() {
       const box = document.getElementById('chatMessages');
@@ -786,9 +805,8 @@
       const text = inp.value.trim();
       if (!text && !pendingChatMedia) return;
       dmStore[activeDmUser].push({ from: 'me', text: text || `[${pendingChatMedia.type}]`, media: pendingChatMedia, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-      inp.value = '';
-      pendingChatMedia = null;
-      renderDMMessages();
+      inp.value = ''; pendingChatMedia = null;
+      persistAll(); renderDMMessages();
     });
 
     function switchProfileTab(tab) {
@@ -798,13 +816,13 @@
     }
     function renderProfile() {
       applyProfile();
-      let list = videosData.filter(v => v.user === userProfile.handle || v.user === '@ati');
-      if (activeProfileTab === 'drafts') list = videosData.filter(v => v.isDraft);
-      if (activeProfileTab === 'liked') list = videosData.filter(v => v.liked);
+      let list = postsData.filter(v => !v.isDraft);
+      if (activeProfileTab === 'drafts') list = postsData.filter(v => v.isDraft);
+      if (activeProfileTab === 'liked') list = postsData.filter(v => v.liked);
       document.getElementById('profileGrid').innerHTML = list.map(v => `
         <div class="profile-tile" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
           ${v.isDraft ? '<span class="draft-tag">Draft</span>' : ''}
-          <video muted poster="${escapeHtml(v.poster || FALLBACK_POSTER)}" src="${escapeHtml(v.src)}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          ${v.mediaType === 'image' ? `<img src="${escapeHtml(v.src)}" alt="" />` : `<video muted src="${escapeHtml(v.src)}"></video>`}
         </div>
       `).join('');
     }
@@ -817,11 +835,24 @@
       const file = document.getElementById('uploadFile').files?.[0];
       const url = document.getElementById('uploadUrl').value.trim();
       const caption = document.getElementById('uploadCaption').value.trim();
-      const addItem = (src) => {
-        videosData.unshift({ id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar, caption, src: src || 'https://www.w3schools.com/html/mov_bbb.mp4', poster: FALLBACK_POSTER, likes: 0, liked: false, following: false, isDraft: action === 'draft', comments: [] });
-        e.target.reset(); closeUploadModal(); closeStudio(); renderFeed(); renderProfile();
+      const savePost = (src, mediaType) => {
+        postsData.unshift({
+          id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar,
+          caption, src, mediaType, likes: 0, liked: false, following: false,
+          isDraft: action === 'draft', comments: []
+        });
+        persistAll(); e.target.reset(); closeUploadModal(); closeStudio();
+        renderFeed(); renderProfile();
       };
-      if (file) { const r = new FileReader(); r.onload = () => addItem(r.result); r.readAsDataURL(file); } else addItem(url);
+      if (file) {
+        const r = new FileReader();
+        r.onload = () => savePost(r.result, file.type.startsWith('image/') ? 'image' : 'video');
+        r.readAsDataURL(file);
+      } else if (url) {
+        savePost(url, /\.(png|jpe?g|webp|gif)$/i.test(url) ? 'image' : 'video');
+      } else {
+        alert('Please select a file or enter a media URL.');
+      }
     });
 
     function openEditProfileModal() {
@@ -835,17 +866,19 @@
     document.getElementById('editProfileForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const h = document.getElementById('editHandle').value.trim() || '@mange824';
-      userProfile = { displayName: document.getElementById('editDisplayName').value.trim() || 'menge', handle: h.startsWith('@') ? h : '@' + h, avatar: document.getElementById('editAvatarUrl').value.trim() || userProfile.avatar, bio: document.getElementById('editBio').value.trim() };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
-      closeEditProfileModal(); renderProfile();
+      userProfile = {
+        displayName: document.getElementById('editDisplayName').value.trim() || 'menge',
+        handle: h.startsWith('@') ? h : '@' + h,
+        avatar: document.getElementById('editAvatarUrl').value.trim() || userProfile.avatar,
+        bio: document.getElementById('editBio').value.trim()
+      };
+      persistAll(); closeEditProfileModal(); renderProfile();
     });
 
-    // Admin Panel (Demo Client-Side)
     function openAdminModal() { document.getElementById('adminModal').classList.add('open'); }
     function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
     function unlockAdminPanel() {
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin !== ADMIN_PIN) { alert('Invalid PIN'); return; }
+      if (document.getElementById('adminPinInput').value.trim() !== ADMIN_PIN) { alert('Invalid PIN'); return; }
       document.getElementById('adminLoginBox').style.display = 'none';
       document.getElementById('adminPanelBox').style.display = 'block';
       renderAdminPosts();
@@ -855,13 +888,10 @@
       document.getElementById('adminPanelBox').style.display = 'none';
       document.getElementById('adminLoginBox').style.display = 'block';
     }
-    function adminGrantCoins(amt) { coinsBalance += amt; syncCoinsUI(); alert(`Granted +${amt} coins.`); }
-    function adminResetAlgo() {
-      algoSignals = { tagScores: { oromia: 2, mchat: 2, tech: 1 }, creatorScores: {}, watchSeconds: {} };
-      saveAlgoSignals(); renderFeed(); alert('Algorithm signals reset.');
-    }
+    function adminGrantCoins(amt) { coinsBalance += amt; persistAll(); syncCoinsUI(); alert(`Granted +${amt} coins.`); }
+    function adminResetAlgo() { algoSignals = { tagScores: {}, creatorScores: {}, watchSeconds: {} }; persistAll(); renderFeed(); alert('Algorithm signals reset.'); }
     function renderAdminPosts() {
-      document.getElementById('adminPostsList').innerHTML = videosData.map(v => `
+      document.getElementById('adminPostsList').innerHTML = postsData.map(v => `
         <div class="admin-row">
           <span><strong>${escapeHtml(v.user)}</strong> — ${escapeHtml(v.caption.slice(0, 28))}</span>
           <button type="button" onclick="adminDeletePost(${v.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;">Delete</button>
@@ -869,8 +899,8 @@
       `).join('') || '<div style="font-size:12px;color:#9ca3af;">No posts.</div>';
     }
     function adminDeletePost(id) {
-      const idx = videosData.findIndex(v => v.id === id);
-      if (idx !== -1) { videosData.splice(idx, 1); renderAdminPosts(); renderFeed(); renderProfile(); }
+      postsData = postsData.filter(v => v.id !== id);
+      persistAll(); renderAdminPosts(); renderFeed(); renderProfile();
     }
 
     function toggleLiveFollowBack() {
@@ -878,13 +908,13 @@
       const btn = document.getElementById('liveFollowBackBtn');
       const banner = document.getElementById('liveFollowBackBanner');
       if (liveFollowedBack) {
-        followingCountNum += 1; followersCountNum += 1;
+        statsData.following += 1; statsData.followers += 1;
         btn.textContent = '✓ Follow Back'; btn.style.background = '#22c55e'; banner.style.display = 'block';
       } else {
-        followingCountNum = Math.max(0, followingCountNum - 1); followersCountNum = Math.max(0, followersCountNum - 1);
+        statsData.following = Math.max(0, statsData.following - 1); statsData.followers = Math.max(0, statsData.followers - 1);
         btn.textContent = '+ Follow'; btn.style.background = '#fe2c55'; banner.style.display = 'none';
       }
-      applyProfile();
+      persistAll(); applyProfile();
     }
 
     function stopStudioCamera() {
@@ -912,8 +942,7 @@
     }
     function setLength(el) { document.querySelectorAll('.studio-lengths span').forEach(s => s.classList.remove('active')); el.classList.add('active'); }
     function recordDemoClip() {
-      videosData.unshift({ id: Date.now(), user: userProfile.handle, avatar: userProfile.avatar, caption: 'New clip #mChat', src: 'https://www.w3schools.com/html/mov_bbb.mp4', poster: FALLBACK_POSTER, likes: 0, liked: false, following: false, isDraft: false, comments: [] });
-      closeStudio(); switchPage('homePage', document.querySelector('.nav-item[data-page="homePage"]')); renderFeed();
+      openUploadModal();
     }
     async function startSafeLiveDemo() {
       const vid = document.getElementById('studioCameraVideo');
