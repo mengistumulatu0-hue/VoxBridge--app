@@ -139,6 +139,7 @@
     .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
     .coin-pack { display: flex; justify-content: space-between; align-items: center; background: #222229; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
     .coin-pack.active { border-color: #eab308; background: rgba(234,179,8,0.14); }
+    .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #222229; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -253,6 +254,7 @@
         <div class="sub-header">
           <span>Profile</span>
           <div style="display:flex;gap:6px;">
+            <button type="button" onclick="openAdminModal()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:8px;padding:4px 9px;font-size:11.5px;cursor:pointer;">🛡 Admin</button>
             <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;">🪙 <span id="profileCoinsCount">100</span></button>
             <button type="button" onclick="openUploadModal()" style="background:#fe2c55;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;">Upload</button>
           </div>
@@ -333,11 +335,41 @@
           <button type="button" onclick="copyTelebirr()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:6px;padding:2px 8px;margin-left:6px;font-size:11px;cursor:pointer;">Copy</button>
         </p>
         <div id="coinPacksList"></div>
-        <label style="font-size:12px;color:#bbb;">Transaction ID (Optional):</label>
+        <label style="font-size:12px;color:#bbb;">Transaction ID (Backend verify recommended):</label>
         <input type="text" id="telebirrRefInput" placeholder="e.g. TXN123456789" />
         <div class="modal-actions">
           <button type="button" onclick="closeCoinsModal()" style="background:#333;color:#fff;">Close</button>
           <button type="button" onclick="confirmTelebirrCoins()" style="background:#eab308;color:#111;">Paid — Add Coins</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Control Panel Modal (Demo Client-Side) -->
+    <div class="modal-overlay" id="adminModal">
+      <div class="modal-card">
+        <h3>🛡 Admin Control Panel (Demo)</h3>
+        <p style="font-size:11.5px;color:#a1a1aa;margin-bottom:8px;">
+          Note: Static HTML admin PIN is not true security; move auth &amp; moderation to a backend for real protection.
+        </p>
+        <div id="adminLoginBox">
+          <label style="font-size:12px;color:#bbb;">Admin PIN (Default: 2027):</label>
+          <input type="password" id="adminPinInput" placeholder="Enter PIN" />
+          <div class="modal-actions">
+            <button type="button" onclick="closeAdminModal()" style="background:#333;color:#fff;">Close</button>
+            <button type="button" onclick="unlockAdminPanel()" style="background:#fe2c55;color:#fff;">Unlock</button>
+          </div>
+        </div>
+        <div id="adminPanelBox" style="display:none;">
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button type="button" onclick="adminGrantCoins(200)" style="flex:1;background:#eab308;color:#111;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">+200 Coins</button>
+            <button type="button" onclick="adminResetAlgo()" style="flex:1;background:#27272a;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Reset Algo</button>
+          </div>
+          <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Posts Moderation</div>
+          <div id="adminPostsList"></div>
+          <div class="modal-actions">
+            <button type="button" onclick="lockAdminPanel()" style="background:#333;color:#fff;">Lock</button>
+            <button type="button" onclick="closeAdminModal()" style="background:#fe2c55;color:#fff;">Done</button>
+          </div>
         </div>
       </div>
     </div>
@@ -392,6 +424,7 @@
 
   <script>
     const TELEBIRR_NUMBER = '0930787179';
+    const ADMIN_PIN = '2027';
     const COINS_KEY = 'm_chat_coins_v1';
     const ALGO_KEY = 'tiktok_algo_signals_v1';
     const PROFILE_KEY = 'm_chat_profile_v2';
@@ -399,6 +432,15 @@
     const FALLBACK_POSTER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="700"><rect width="100%" height="100%" fill="#18181b"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#e4e4e7" font-family="Arial" font-size="22">m. Chat Video</text></svg>'
     );
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     let userProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') || {
       displayName: 'menge',
@@ -474,7 +516,7 @@
       syncCoinsUI();
       document.getElementById('telebirrRefInput').value = '';
       closeCoinsModal();
-      alert(`+${selectedPack.coins} Coins added! ${ref ? 'Ref: ' + ref : ''}`);
+      alert(`+${selectedPack.coins} Coins added! ${ref ? 'Ref: ' + escapeHtml(ref) : ''}`);
     }
 
     const phraseMap = {
@@ -575,19 +617,19 @@
       const list = getRankedFeed();
       feed.innerHTML = list.map(v => `
         <div class="video-card" data-id="${v.id}">
-          <video loop playsinline muted poster="${v.poster || FALLBACK_POSTER}" src="${v.src}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          <video loop playsinline muted poster="${escapeHtml(v.poster || FALLBACK_POSTER)}" src="${escapeHtml(v.src)}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
           <div class="sidebar">
             <div class="avatar-box">
-              <img src="${v.avatar}" alt="${v.user}" />
+              <img src="${escapeHtml(v.avatar)}" alt="${escapeHtml(v.user)}" />
               <button type="button" class="follow-btn ${v.following ? 'following' : ''}" onclick="toggleFollow(${v.id})">${v.following ? '✓' : '+'}</button>
             </div>
             <button type="button" class="action-btn ${v.liked ? 'liked' : ''}" onclick="toggleLike(${v.id})"><span class="icon">❤</span><span class="count">${v.likes}</span></button>
-            <button type="button" class="action-btn" onclick="openPrivateDM('${v.user.replace(/^@/, '')}')"><span class="icon">💬</span><span class="count">${v.comments.length}</span></button>
+            <button type="button" class="action-btn" onclick="openPrivateDM('${escapeHtml(v.user.replace(/^@/, ''))}')"><span class="icon">💬</span><span class="count">${v.comments.length}</span></button>
             <div class="music-disc"></div>
           </div>
           <div class="video-info">
-            <h3>${v.user}</h3>
-            <p>${v.caption}</p>
+            <h3>${escapeHtml(v.user)}</h3>
+            <p>${escapeHtml(v.caption)}</p>
             <span class="algo-chip">For You Score: ${computeForYouScore(v)}</span>
           </div>
         </div>
@@ -629,9 +671,9 @@
       const el = document.getElementById(targetId);
       if (!el) return;
       el.innerHTML = storiesData.map(s => `
-        <div class="story-item" onclick="${s.isCreate ? "openStudio('CAMERA')" : `openPrivateDM('${s.user}')`}">
-          <div class="story-ring"><img src="${s.avatar}" alt="${s.user}" />${s.isCreate ? '<div class="story-plus">+</div>' : ''}</div>
-          <div>${s.user}</div>
+        <div class="story-item" onclick="${s.isCreate ? "openStudio('CAMERA')" : `openPrivateDM('${escapeHtml(s.user)}')`}">
+          <div class="story-ring"><img src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.user)}" />${s.isCreate ? '<div class="story-plus">+</div>' : ''}</div>
+          <div>${escapeHtml(s.user)}</div>
         </div>
       `).join('');
     }
@@ -639,9 +681,9 @@
       renderStories('storiesRow');
       document.getElementById('friendsFeed').innerHTML = friendsPosts.map(p => `
         <div class="friend-card">
-          <div class="friend-card-top"><strong>${p.user}</strong><button type="button" onclick="openPrivateDM('${p.user}')" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">DM</button></div>
-          <p style="font-size:13px;margin-bottom:8px;">${p.text}</p>
-          <img class="post-img" src="${p.img}" alt="${p.user}" />
+          <div class="friend-card-top"><strong>${escapeHtml(p.user)}</strong><button type="button" onclick="openPrivateDM('${escapeHtml(p.user)}')" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">DM</button></div>
+          <p style="font-size:13px;margin-bottom:8px;">${escapeHtml(p.text)}</p>
+          <img class="post-img" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.user)}" />
         </div>
       `).join('');
     }
@@ -650,8 +692,8 @@
       const list = videosData.filter(v => v.user.toLowerCase().includes(query) || v.caption.toLowerCase().includes(query));
       document.getElementById('discoverGrid').innerHTML = list.map(v => `
         <div class="discover-card" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
-          <video muted poster="${v.poster || FALLBACK_POSTER}" src="${v.src}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
-          <div class="discover-card-info"><strong>${v.user}</strong><div style="color:#aaa;">${v.caption}</div></div>
+          <video muted poster="${escapeHtml(v.poster || FALLBACK_POSTER)}" src="${escapeHtml(v.src)}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          <div class="discover-card-info"><strong>${escapeHtml(v.user)}</strong><div style="color:#aaa;">${escapeHtml(v.caption)}</div></div>
         </div>
       `).join('');
     }
@@ -664,10 +706,10 @@
         const shown = lang === 'en' ? (m.en || translateTextLocal(m.text, 'en')) : lang === 'am' ? (m.am || translateTextLocal(m.text, 'am')) : m.text;
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12.5px;gap:6px;">
-            <div><button type="button" onclick="openPrivateDM('${m.user}')" style="background:none;border:none;color:#fe2c55;font-weight:700;cursor:pointer;margin-right:6px;">${m.user}</button><span>${shown}</span></div>
+            <div><button type="button" onclick="openPrivateDM('${escapeHtml(m.user)}')" style="background:none;border:none;color:#fe2c55;font-weight:700;cursor:pointer;margin-right:6px;">${escapeHtml(m.user)}</button><span>${escapeHtml(shown)}</span></div>
             <div style="display:flex;gap:4px;">
               <button type="button" onclick="cyclePublicLang()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;padding:3px 7px;font-size:10.5px;cursor:pointer;">Translate</button>
-              <button type="button" onclick="openPrivateDM('${m.user}')" style="background:#111;color:#fff;border:none;border-radius:10px;padding:3px 9px;font-size:11px;cursor:pointer;">DM</button>
+              <button type="button" onclick="openPrivateDM('${escapeHtml(m.user)}')" style="background:#111;color:#fff;border:none;border-radius:10px;padding:3px 9px;font-size:11px;cursor:pointer;">DM</button>
             </div>
           </div>
         `;
@@ -691,10 +733,10 @@
       document.getElementById('chatList').innerHTML = Object.keys(dmStore).map(u => {
         const last = dmStore[u][dmStore[u].length - 1];
         return `
-          <div class="chat-list-item" onclick="openPrivateDM('${u}')">
-            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="${u}" />
-            <div style="flex:1;"><h4>${u}</h4><p style="font-size:12px;color:#9ca3af;">${last?.text || ''}</p></div>
-            <span style="font-size:11px;color:#666;">${last?.time || ''}</span>
+          <div class="chat-list-item" onclick="openPrivateDM('${escapeHtml(u)}')">
+            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="${escapeHtml(u)}" />
+            <div style="flex:1;"><h4>${escapeHtml(u)}</h4><p style="font-size:12px;color:#9ca3af;">${escapeHtml(last?.text || '')}</p></div>
+            <span style="font-size:11px;color:#666;">${escapeHtml(last?.time || '')}</span>
           </div>
         `;
       }).join('');
@@ -724,10 +766,10 @@
       const lang = document.getElementById('dmLangSelect')?.value || 'orig';
       box.innerHTML = (dmStore[activeDmUser] || []).map((m, idx) => `
         <div class="msg-bubble ${m.from === 'me' ? 'sent' : 'received'}">
-          ${m.media?.type === 'image' ? `<img src="${m.media.url}" style="max-width:100%;border-radius:8px;margin-bottom:4px;" />` : ''}
-          ${m.media?.type === 'video' ? `<video src="${m.media.url}" controls playsinline style="max-width:100%;border-radius:8px;margin-bottom:4px;"></video>` : ''}
-          <div>${translateTextLocal(m.text, lang)}</div>
-          <div class="msg-meta-row"><span>${m.time || ''}</span><button type="button" class="tr-btn" onclick="translateSingleDM(${idx})">Translate</button></div>
+          ${m.media?.type === 'image' ? `<img src="${escapeHtml(m.media.url)}" style="max-width:100%;border-radius:8px;margin-bottom:4px;" />` : ''}
+          ${m.media?.type === 'video' ? `<video src="${escapeHtml(m.media.url)}" controls playsinline style="max-width:100%;border-radius:8px;margin-bottom:4px;"></video>` : ''}
+          <div>${escapeHtml(translateTextLocal(m.text, lang))}</div>
+          <div class="msg-meta-row"><span>${escapeHtml(m.time || '')}</span><button type="button" class="tr-btn" onclick="translateSingleDM(${idx})">Translate</button></div>
         </div>
       `).join('');
       box.scrollTop = box.scrollHeight;
@@ -762,7 +804,7 @@
       document.getElementById('profileGrid').innerHTML = list.map(v => `
         <div class="profile-tile" onclick="switchPage('homePage', document.querySelector('.nav-item[data-page=\"homePage\"]'))">
           ${v.isDraft ? '<span class="draft-tag">Draft</span>' : ''}
-          <video muted poster="${v.poster || FALLBACK_POSTER}" src="${v.src}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
+          <video muted poster="${escapeHtml(v.poster || FALLBACK_POSTER)}" src="${escapeHtml(v.src)}" onerror="this.poster='${FALLBACK_POSTER}'"></video>
         </div>
       `).join('');
     }
@@ -797,6 +839,39 @@
       localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
       closeEditProfileModal(); renderProfile();
     });
+
+    // Admin Panel (Demo Client-Side)
+    function openAdminModal() { document.getElementById('adminModal').classList.add('open'); }
+    function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
+    function unlockAdminPanel() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin !== ADMIN_PIN) { alert('Invalid PIN'); return; }
+      document.getElementById('adminLoginBox').style.display = 'none';
+      document.getElementById('adminPanelBox').style.display = 'block';
+      renderAdminPosts();
+    }
+    function lockAdminPanel() {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminPanelBox').style.display = 'none';
+      document.getElementById('adminLoginBox').style.display = 'block';
+    }
+    function adminGrantCoins(amt) { coinsBalance += amt; syncCoinsUI(); alert(`Granted +${amt} coins.`); }
+    function adminResetAlgo() {
+      algoSignals = { tagScores: { oromia: 2, mchat: 2, tech: 1 }, creatorScores: {}, watchSeconds: {} };
+      saveAlgoSignals(); renderFeed(); alert('Algorithm signals reset.');
+    }
+    function renderAdminPosts() {
+      document.getElementById('adminPostsList').innerHTML = videosData.map(v => `
+        <div class="admin-row">
+          <span><strong>${escapeHtml(v.user)}</strong> — ${escapeHtml(v.caption.slice(0, 28))}</span>
+          <button type="button" onclick="adminDeletePost(${v.id})" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;">Delete</button>
+        </div>
+      `).join('') || '<div style="font-size:12px;color:#9ca3af;">No posts.</div>';
+    }
+    function adminDeletePost(id) {
+      const idx = videosData.findIndex(v => v.id === id);
+      if (idx !== -1) { videosData.splice(idx, 1); renderAdminPosts(); renderFeed(); renderProfile(); }
+    }
 
     function toggleLiveFollowBack() {
       liveFollowedBack = !liveFollowedBack;
