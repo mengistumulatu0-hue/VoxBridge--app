@@ -4,236 +4,364 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>m. Chat — Realtime</title>
+  <title>m. Chat — WebRTC + Storage</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
     body { background: #000; color: #fff; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
-    .app { width: 100%; max-width: 420px; height: 100vh; display: flex; flex-direction: column; background: #09090b; }
-    .top { padding: 12px; background: #141418; border-bottom: 1px solid #27272a; display: flex; justify-content: space-between; align-items: center; }
-    .tabs { display: flex; background: #141418; border-bottom: 1px solid #27272a; }
-    .tabs button { flex: 1; padding: 10px; background: none; border: none; color: #a1a1aa; font-weight: 700; cursor: pointer; }
-    .tabs button.active { color: #fff; border-bottom: 2px solid #fe2c55; }
-    .view { display: none; flex: 1; overflow-y: auto; padding: 12px; }
-    .view.active { display: block; }
-    .card { background: #18181c; border: 1px solid #27272a; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    .app { position: relative; width: 100%; max-width: 420px; height: 100vh; background: #000; overflow: hidden; }
+    .page { display: none; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 66px; }
+    .page.active { display: block; }
+    .top-bar { position: sticky; top: 0; z-index: 15; background: rgba(0,0,0,0.88); padding: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f24; }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: none; margin-left: 6px; }
+    .live-dot.on { display: inline-block; }
+    .card { background: #141418; border: 1px solid #26262e; border-radius: 12px; padding: 10px; margin: 10px; }
     .row { display: flex; gap: 6px; margin-top: 8px; }
-    input, button { padding: 9px 11px; border-radius: 8px; border: 1px solid #333; background: #24242b; color: #fff; }
+    input, button { padding: 9px 11px; border-radius: 8px; border: 1px solid #333; background: #222229; color: #fff; }
     input { flex: 1; }
     .btn-red { background: #fe2c55; border: none; font-weight: 700; cursor: pointer; }
     .btn-green { background: #22c55e; color: #111; border: none; font-weight: 700; cursor: pointer; }
-    .live-pill { background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; display: none; }
-    .live-pill.on { display: inline-block; }
     video, img.media { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: #000; border-top: 1px solid #1f1f24; display: flex; justify-content: space-around; align-items: center; z-index: 25; }
+    .nav-btn { background: none; border: none; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .nav-btn.active { color: #fff; }
+    .add-btn { width: 44px; height: 28px; background: #fff; color: #000; border-radius: 8px; font-size: 20px; font-weight: 800; border: none; cursor: pointer; }
+
+    .studio { position: fixed; inset: 0; background: #000; z-index: 60; display: none; flex-direction: column; justify-content: space-between; padding: 12px; }
+    .studio.open { display: flex; }
+    .rtc-grid { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr; gap: 4px; background: #09090b; z-index: 1; }
+    .rtc-grid.has-remote { grid-template-columns: 1fr 1fr; }
+    .rtc-grid video { width: 100%; height: 100%; max-height: none; object-fit: cover; margin: 0; border-radius: 0; background: #111; }
+    .studio-top, .studio-bottom { position: relative; z-index: 5; }
+    .drawer { display: none; background: rgba(15,15,20,0.95); border: 1px solid #333; border-radius: 12px; padding: 10px; margin-bottom: 8px; max-height: 170px; overflow-y: auto; }
+    .drawer.open { display: block; }
+    .chip { display: inline-block; background: #26262e; padding: 5px 9px; border-radius: 999px; font-size: 11px; margin: 3px; cursor: pointer; }
+    .chip.active { background: #fe2c55; }
+    .rec-btn { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff; background: #fe2c55; cursor: pointer; }
+    .rec-btn.on { background: #22c55e; }
+    progress { width: 100%; height: 8px; margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="top">
-      <div>
-        <strong id="meLabel">@mange824</strong>
-        <span class="live-pill" id="liveBadge">● LIVE</span>
+    <div class="page active" id="page-feed">
+      <div class="top-bar">
+        <div style="display:flex;align-items:center;">
+          <strong id="meLabel">@mange824</strong>
+          <span class="live-dot" id="liveDot"></span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="setHandle()">Name</button>
+          <button type="button" class="btn-green" onclick="openStudio(true)">LIVE</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" onclick="setName()">Name</button>
-        <button type="button" class="btn-green" onclick="toggleLive()">LIVE</button>
-      </div>
-    </div>
 
-    <div class="tabs">
-      <button type="button" class="active" data-v="feed" onclick="showView('feed', this)">Feed</button>
-      <button type="button" data-v="chat" onclick="showView('chat', this)">Chat</button>
-      <button type="button" data-v="dm" onclick="showView('dm', this)">DM</button>
-      <button type="button" data-v="social" onclick="showView('social', this)">Follow</button>
-    </div>
-
-    <div class="view active" id="view-feed">
       <div class="card">
-        <input type="text" id="postCaption" placeholder="Post caption..." />
+        <input id="postCaption" placeholder="Caption..." />
+        <input id="postFile" type="file" accept="video/*,image/*" style="margin-top:6px;" />
         <div class="row">
-          <input type="text" id="postUrl" placeholder="Image/Video URL (optional)" />
+          <input id="postUrl" placeholder="Or direct Video/Image URL" />
           <button type="button" class="btn-red" onclick="publishPost()">Post</button>
         </div>
+        <progress id="uploadProg" value="0" max="100" style="display:none;"></progress>
       </div>
       <div id="feedList"></div>
     </div>
 
-    <div class="view" id="view-chat">
+    <div class="page" id="page-chat">
+      <div class="top-bar"><strong>Public Chat</strong></div>
       <div id="chatList"></div>
-      <div class="row">
-        <input type="text" id="chatInput" placeholder="Public chat message..." />
-        <button type="button" class="btn-red" onclick="sendPublic()">Send</button>
+      <div class="row" style="padding:0 10px;">
+        <input id="chatInput" placeholder="Message..." />
+        <button type="button" class="btn-red" onclick="sendChat()">Send</button>
       </div>
     </div>
 
-    <div class="view" id="view-dm">
-      <div class="row" style="margin-bottom:8px;">
-        <input type="text" id="dmTo" placeholder="To handle (e.g. @ali)" value="@ali" />
-      </div>
-      <div id="dmList"></div>
-      <div class="row">
-        <input type="text" id="dmInput" placeholder="Direct message..." />
-        <button type="button" class="btn-red" onclick="sendDM()">Send</button>
-      </div>
-    </div>
-
-    <div class="view" id="view-social">
+    <div class="page" id="page-follow">
+      <div class="top-bar"><strong>Follow &amp; WebRTC Room</strong></div>
       <div class="card">
-        <strong>Follow / Follow Back &amp; LIVE Guests</strong>
+        <input id="roomId" value="main-room" placeholder="LIVE Room ID" />
         <div class="row">
-          <input type="text" id="targetHandle" placeholder="@username" />
+          <input id="targetUser" placeholder="@username" />
           <button type="button" class="btn-green" onclick="followUser()">Follow</button>
-          <button type="button" onclick="inviteGuest()">+ Guest</button>
+          <button type="button" onclick="joinRtcAsGuest()">Join Guest</button>
         </div>
       </div>
-      <div id="socialList"></div>
+      <div id="inviteList"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <button type="button" class="nav-btn active" onclick="showPage('feed', this)">Feed</button>
+      <button type="button" class="add-btn" onclick="openStudio(false)">+</button>
+      <button type="button" class="nav-btn" onclick="showPage('chat', this)">Chat</button>
+      <button type="button" class="nav-btn" onclick="showPage('follow', this)">Follow</button>
+    </div>
+  </div>
+
+  <div class="studio" id="studio">
+    <div class="rtc-grid" id="rtcGrid">
+      <video id="localVideo" autoplay playsinline muted></video>
+      <video id="remoteVideo" autoplay playsinline style="display:none;"></video>
+    </div>
+
+    <div class="studio-top">
+      <button type="button" onclick="closeStudio()">✕</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="toggleDrawer('fxDrawer')">✨ Filters</button>
+        <button type="button" onclick="toggleDrawer('djDrawer')">🎧 DJ</button>
+        <button type="button" class="btn-green" onclick="startHostRtc()">Host RTC</button>
+      </div>
+    </div>
+
+    <div class="studio-bottom">
+      <div class="drawer" id="fxDrawer"></div>
+      <div class="drawer" id="djDrawer">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <strong>🎧 DJ &amp; Audio</strong>
+          <button type="button" onclick="toggleBeat()">Beat</button>
+        </div>
+        <input type="file" accept="audio/*" onchange="loadAudio(this)" />
+        <audio id="audioPlayer" controls style="width:100%;height:32px;margin-top:6px;"></audio>
+      </div>
+      <div style="display:flex;justify-content:space-around;align-items:center;">
+        <button type="button" onclick="startHostRtc()">GO LIVE</button>
+        <button type="button" class="rec-btn" id="recBtn" onclick="toggleRec()"></button>
+        <button type="button" class="btn-red" onclick="closeStudio()">Done</button>
+      </div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getDatabase, ref, push, set, onValue, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+    import { getDatabase, ref, push, set, onValue, onChildAdded } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+    import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
     const FIREBASE_CONFIG = {
       apiKey: 'REPLACE_ME',
       authDomain: 'REPLACE_ME',
       databaseURL: 'REPLACE_ME',
+      storageBucket: 'REPLACE_ME',
       projectId: 'REPLACE_ME',
       appId: 'REPLACE_ME'
     };
 
-    const configured = FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes('REPLACE_ME');
-    let db = null;
-    if (configured) {
-      const app = initializeApp(FIREBASE_CONFIG);
-      db = getDatabase(app);
-    }
+    const hasDb = FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes('REPLACE_ME');
+    const app = hasDb ? initializeApp(FIREBASE_CONFIG) : null;
+    const db = app ? getDatabase(app) : null;
+    const storage = app ? getStorage(app) : null;
 
     let me = localStorage.getItem('mchat_me') || '@mange824';
-    let liveActive = false;
-    let guests = [];
-    let following = {};
-
     const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    function updateMeUI() { document.getElementById('meLabel').textContent = me; }
-    updateMeUI();
+    document.getElementById('meLabel').textContent = me;
 
-    window.setName = () => {
-      const v = prompt('Enter @handle:', me);
-      if (v && v.trim()) { me = v.trim().startsWith('@') ? v.trim() : '@' + v.trim(); localStorage.setItem('mchat_me', me); updateMeUI(); }
+    window.setHandle = () => {
+      const v = prompt('Handle:', me);
+      if (v && v.trim()) { me = v.trim().startsWith('@') ? v.trim() : '@' + v.trim(); localStorage.setItem('mchat_me', me); document.getElementById('meLabel').textContent = me; }
+    };
+    window.showPage = (id, btn) => {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
     };
 
-    window.showView = (id, btn) => {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + id).classList.add('active');
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    const FILTERS = ['None','Smooth Skin','Golden Hour','Paris','Tokyo','Oslo','Vintage','B&W','Sepia','Cartoon','Blur','Mirror'];
+    let activeFx = 'None';
+    function renderFx() {
+      document.getElementById('fxDrawer').innerHTML = FILTERS.map(f => `<span class="chip ${f===activeFx?'active':''}" onclick="setFx('${f}')">${f}</span>`).join('');
+    }
+    window.setFx = f => {
+      activeFx = f;
+      const v = document.getElementById('localVideo');
+      const map = { 'None':'none','Smooth Skin':'brightness(1.08) contrast(1.05)','Golden Hour':'sepia(0.35) saturate(1.4)','Paris':'sepia(0.45)','Tokyo':'hue-rotate(285deg) saturate(1.6)','Oslo':'hue-rotate(175deg)','Vintage':'sepia(0.6)','B&W':'grayscale(1)','Sepia':'sepia(1)','Cartoon':'contrast(1.4) saturate(1.6)','Blur':'blur(2px)' };
+      v.style.filter = map[f] || 'none';
+      v.style.transform = f === 'Mirror' ? 'scaleX(-1)' : 'scale(1)';
+      renderFx();
+    };
+    window.toggleDrawer = id => {
+      document.querySelectorAll('.drawer').forEach(d => { if (d.id !== id) d.classList.remove('open'); });
+      document.getElementById(id).classList.toggle('open');
+      if (id === 'fxDrawer') renderFx();
     };
 
-    function needDb() {
-      if (!db) { alert('FIREBASE_CONFIG hin guutamne. Database URL galchi.'); return true; }
-      return false;
+    window.loadAudio = inp => { const f = inp.files?.[0]; if (!f) return; const p = document.getElementById('audioPlayer'); p.src = URL.createObjectURL(f); p.play().catch(()=>{}); };
+    let beatTimer = null, actx = null;
+    window.toggleBeat = () => {
+      if (beatTimer) { clearInterval(beatTimer); beatTimer = null; return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = actx || new AC();
+      beatTimer = setInterval(() => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(110, actx.currentTime); o.frequency.exponentialRampToValueAtTime(45, actx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.16);
+        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.17);
+      }, 480);
+    };
+
+    /* Firebase Storage Upload for large videos/photos */
+    async function uploadMediaFile(file) {
+      if (!storage) throw new Error('Firebase Storage not configured');
+      const path = `posts/${Date.now()}_${file.name.replace(/\s+/g,'_')}`;
+      const task = uploadBytesResumable(sRef(storage, path), file);
+      const prog = document.getElementById('uploadProg');
+      prog.style.display = 'block';
+      return await new Promise((resolve, reject) => {
+        task.on('state_changed',
+          snap => { prog.value = Math.round((snap.bytesTransferred / snap.totalBytes) * 100); },
+          err => { prog.style.display = 'none'; reject(err); },
+          async () => { const url = await getDownloadURL(task.snapshot.ref); prog.style.display = 'none'; resolve(url); }
+        );
+      });
     }
 
     window.publishPost = async () => {
-      if (needDb()) return;
+      if (!db) return alert('FIREBASE_CONFIG galchi.');
       const caption = document.getElementById('postCaption').value.trim() || 'Post';
-      const url = document.getElementById('postUrl').value.trim();
-      await push(ref(db, 'posts'), { user: me, caption, url, time: Date.now(), comments: {} });
-      document.getElementById('postCaption').value = '';
-      document.getElementById('postUrl').value = '';
+      const file = document.getElementById('postFile').files?.[0];
+      let url = document.getElementById('postUrl').value.trim();
+      try {
+        if (file) url = await uploadMediaFile(file);
+        await push(ref(db, 'posts'), { user: me, caption, url, time: Date.now(), comments: {} });
+        document.getElementById('postCaption').value = '';
+        document.getElementById('postFile').value = '';
+        document.getElementById('postUrl').value = '';
+      } catch (e) { alert('Upload failed: ' + e.message); }
     };
 
-    window.addComment = async (postId) => {
-      if (needDb()) return;
-      const inp = document.getElementById('c-' + postId);
-      const text = inp.value.trim(); if (!text) return;
-      await push(ref(db, `posts/${postId}/comments`), { user: me, text, time: Date.now() });
+    window.addComment = async id => {
+      if (!db) return;
+      const inp = document.getElementById('c-' + id); const t = inp.value.trim(); if (!t) return;
+      await push(ref(db, `posts/${id}/comments`), { user: me, text: t, time: Date.now() });
       inp.value = '';
     };
-
-    window.sendPublic = async () => {
-      if (needDb()) return;
-      const inp = document.getElementById('chatInput');
-      const text = inp.value.trim(); if (!text) return;
-      await push(ref(db, 'publicChat'), { user: me, text, time: Date.now() });
+    window.sendChat = async () => {
+      if (!db) return alert('FIREBASE_CONFIG galchi.');
+      const inp = document.getElementById('chatInput'); const t = inp.value.trim(); if (!t) return;
+      await push(ref(db, 'chat'), { user: me, text: t, time: Date.now() });
       inp.value = '';
     };
-
-    window.sendDM = async () => {
-      if (needDb()) return;
-      const to = (document.getElementById('dmTo').value.trim() || '@ali');
-      const text = document.getElementById('dmInput').value.trim(); if (!text) return;
-      await push(ref(db, 'dms'), { from: me, to, text, time: Date.now() });
-      document.getElementById('dmInput').value = '';
-    };
-
     window.followUser = async () => {
-      if (needDb()) return;
-      const target = document.getElementById('targetHandle').value.trim(); if (!target) return;
-      const key = `${me.replace(/\W/g,'')}_${target.replace(/\W/g,'')}`;
-      await set(ref(db, `follows/${key}`), { from: me, to: target, time: Date.now() });
+      if (!db) return alert('FIREBASE_CONFIG galchi.');
+      const t = document.getElementById('targetUser').value.trim(); if (!t) return;
+      await set(ref(db, `follows/${me.replace(/\W/g,'')}_${t.replace(/\W/g,'')}`), { from: me, to: t });
+      alert('Followed ' + t);
     };
 
-    window.toggleLive = async () => {
-      if (needDb()) return;
-      liveActive = !liveActive;
-      await set(ref(db, 'live'), { active: liveActive, host: me, guests, updated: Date.now() });
+    /* WebRTC Peer-to-Peer LIVE signaling via Firebase RTDB */
+    let localStream = null, pc = null, rec = null, chunks = [];
+    const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    async function ensureLocalMedia() {
+      if (localStream) return localStream;
+      localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      document.getElementById('localVideo').srcObject = localStream;
+      return localStream;
+    }
+
+    window.openStudio = async (autoLive) => {
+      document.getElementById('studio').classList.add('open');
+      if (autoLive) await startHostRtc();
+    };
+    window.closeStudio = () => {
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      document.getElementById('remoteVideo').style.display = 'none';
+      document.getElementById('rtcGrid').classList.remove('has-remote');
+      document.getElementById('studio').classList.remove('open');
     };
 
-    window.inviteGuest = async () => {
-      if (needDb()) return;
-      const target = document.getElementById('targetHandle').value.trim() || '@guest';
-      await push(ref(db, 'guestInvites'), { from: me, to: target, status: 'pending', time: Date.now() });
+    window.startHostRtc = async () => {
+      if (!db) return alert('FIREBASE_CONFIG galchi.');
+      const room = (document.getElementById('roomId').value.trim() || 'main-room');
+      const stream = await ensureLocalMedia();
+      pc = new RTCPeerConnection(RTC_CFG);
+      stream.getTracks().forEach(t => pc.addTrack(t, stream));
+      pc.ontrack = e => {
+        const rv = document.getElementById('remoteVideo');
+        rv.srcObject = e.streams[0]; rv.style.display = 'block';
+        document.getElementById('rtcGrid').classList.add('has-remote');
+      };
+      const hostIceRef = ref(db, `rtc/${room}/hostIce`);
+      pc.onicecandidate = e => { if (e.candidate) push(hostIceRef, e.candidate.toJSON()); };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await set(ref(db, `rtc/${room}/offer`), { type: offer.type, sdp: offer.sdp, host: me });
+      await set(ref(db, 'live'), { active: true, host: me, room, time: Date.now() });
+
+      onValue(ref(db, `rtc/${room}/answer`), async s => {
+        const ans = s.val();
+        if (ans && pc && !pc.currentRemoteDescription) await pc.setRemoteDescription(ans);
+      });
+      onChildAdded(ref(db, `rtc/${room}/guestIce`), async s => {
+        const c = s.val();
+        if (c && pc) await pc.addIceCandidate(c).catch(()=>{});
+      });
     };
 
-    window.acceptGuest = async (inviteId, guestHandle) => {
-      if (needDb()) return;
-      await update(ref(db, `guestInvites/${inviteId}`), { status: 'accepted' });
-      guests = Array.from(new Set([...guests, guestHandle]));
-      await set(ref(db, 'live'), { active: true, host: me, guests, updated: Date.now() });
+    window.joinRtcAsGuest = async () => {
+      if (!db) return alert('FIREBASE_CONFIG galchi.');
+      const room = (document.getElementById('roomId').value.trim() || 'main-room');
+      document.getElementById('studio').classList.add('open');
+      const stream = await ensureLocalMedia();
+      pc = new RTCPeerConnection(RTC_CFG);
+      stream.getTracks().forEach(t => pc.addTrack(t, stream));
+      pc.ontrack = e => {
+        const rv = document.getElementById('remoteVideo');
+        rv.srcObject = e.streams[0]; rv.style.display = 'block';
+        document.getElementById('rtcGrid').classList.add('has-remote');
+      };
+      const guestIceRef = ref(db, `rtc/${room}/guestIce`);
+      pc.onicecandidate = e => { if (e.candidate) push(guestIceRef, e.candidate.toJSON()); };
+
+      onValue(ref(db, `rtc/${room}/offer`), async s => {
+        const offer = s.val();
+        if (!offer || !pc || pc.currentRemoteDescription) return;
+        await pc.setRemoteDescription(offer);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await set(ref(db, `rtc/${room}/answer`), { type: answer.type, sdp: answer.sdp, guest: me });
+      });
+      onChildAdded(ref(db, `rtc/${room}/hostIce`), async s => {
+        const c = s.val();
+        if (c && pc) await pc.addIceCandidate(c).catch(()=>{});
+      });
+    };
+
+    window.toggleRec = () => {
+      const btn = document.getElementById('recBtn');
+      if (!rec || rec.state === 'inactive') {
+        if (!localStream) return alert('Start LIVE first.');
+        chunks = []; rec = new MediaRecorder(localStream);
+        rec.ondataavailable = e => chunks.push(e.data);
+        rec.onstop = async () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const file = new File([blob], 'live_clip.webm', { type: 'video/webm' });
+          try {
+            const url = await uploadMediaFile(file);
+            await push(ref(db, 'posts'), { user: me, caption: 'LIVE Clip', url, time: Date.now(), comments: {} });
+          } catch { alert('Upload failed; check Firebase Storage rules.'); }
+        };
+        rec.start(); btn.classList.add('on');
+      } else { rec.stop(); btn.classList.remove('on'); }
     };
 
     if (db) {
-      onValue(ref(db, 'posts'), snap => {
-        const val = snap.val() || {};
-        const entries = Object.entries(val).sort((a,b) => (b[1].time||0) - (a[1].time||0));
-        document.getElementById('feedList').innerHTML = entries.map(([id, p]) => {
+      onValue(ref(db, 'posts'), s => {
+        const rows = Object.entries(s.val() || {}).sort((a,b)=>(b[1].time||0)-(a[1].time||0));
+        document.getElementById('feedList').innerHTML = rows.map(([id,p]) => {
           const comms = Object.values(p.comments || {});
-          return `<div class="card">
-            <strong>${esc(p.user)}</strong><p style="margin-top:4px;">${esc(p.caption)}</p>
-            ${p.url ? (/\.(mp4|webm)$/i.test(p.url) ? `<video controls src="${esc(p.url)}"></video>` : `<img class="media" src="${esc(p.url)}" alt="" />`) : ''}
-            <div style="margin-top:8px;font-size:12px;color:#d4d4d8;">${comms.map(c => `<div><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}</div>
-            <div class="row"><input id="c-${id}" placeholder="Comment..." /><button type="button" class="btn-red" onclick="addComment('${id}')">Send</button></div>
-          </div>`;
+          return `<div class="card"><b>${esc(p.user)}</b><p>${esc(p.caption)}</p>${p.url ? (/\.(mp4|webm|mov)$/i.test(p.url)?`<video controls src="${esc(p.url)}"></video>`:`<img class="media" src="${esc(p.url)}" alt="" />`) : ''}<div style="font-size:12px;margin-top:6px;">${comms.map(c=>`<div><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}</div><div class="row"><input id="c-${id}" placeholder="Comment..." /><button type="button" class="btn-red" onclick="addComment('${id}')">Send</button></div></div>`;
         }).join('');
       });
-
-      onValue(ref(db, 'publicChat'), snap => {
-        const rows = Object.values(snap.val() || {});
-        document.getElementById('chatList').innerHTML = rows.map(m => `<div class="card"><b>${esc(m.user)}:</b> ${esc(m.text)}</div>`).join('');
+      onValue(ref(db, 'chat'), s => {
+        document.getElementById('chatList').innerHTML = Object.values(s.val() || {}).map(m => `<div class="card"><b>${esc(m.user)}:</b> ${esc(m.text)}</div>`).join('');
       });
-
-      onValue(ref(db, 'dms'), snap => {
-        const rows = Object.values(snap.val() || {}).filter(m => m.from === me || m.to === me);
-        document.getElementById('dmList').innerHTML = rows.map(m => `<div class="card"><b>${esc(m.from)} → ${esc(m.to)}:</b> ${esc(m.text)}</div>`).join('');
-      });
-
-      onValue(ref(db, 'live'), snap => {
-        const l = snap.val() || {};
-        liveActive = !!l.active;
-        guests = l.guests || [];
-        document.getElementById('liveBadge').classList.toggle('on', liveActive);
-      });
-
-      onValue(ref(db, 'guestInvites'), snap => {
-        const entries = Object.entries(snap.val() || {});
-        document.getElementById('socialList').innerHTML = entries.map(([id, g]) => `<div class="card">
-          <div>Invite: <b>${esc(g.from)}</b> → <b>${esc(g.to)}</b> (${esc(g.status)})</div>
-          ${g.status === 'pending' ? `<button type="button" class="btn-green" style="margin-top:6px;" onclick="acceptGuest('${id}','${esc(g.to)}')">Accept Guest</button>` : ''}
-        </div>`).join('');
+      onValue(ref(db, 'live'), s => {
+        const l = s.val() || {};
+        document.getElementById('liveDot').classList.toggle('on', !!l.active);
+        document.getElementById('inviteList').innerHTML = l.active ? `<div class="card"><b>LIVE:</b> ${esc(l.host)} (Room: ${esc(l.room||'main-room')}) <button type="button" class="btn-green" onclick="joinRtcAsGuest()">Join LIVE</button></div>` : '';
       });
     } else {
-      document.getElementById('feedList').innerHTML = '<div class="card">FIREBASE_CONFIG galchi akka namoota biroo ga\'u.</div>';
+      document.getElementById('feedList').innerHTML = '<div class="card">FIREBASE_CONFIG (Database + Storage) galchi.</div>';
     }
   </script>
 </body>
