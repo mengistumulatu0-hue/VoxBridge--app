@@ -1,368 +1,590 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>m. Chat — WebRTC + Storage</title>
+  <title>TikTok — m. Chat</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background: #000; color: #fff; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
-    .app { position: relative; width: 100%; max-width: 420px; height: 100vh; background: #000; overflow: hidden; }
-    .page { display: none; width: 100%; height: 100%; overflow-y: auto; padding-bottom: 66px; }
+    body { background: #000; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+    .app-container { position: relative; width: 100%; max-width: 420px; height: 100vh; background: #000; overflow: hidden; }
+    .page { display: none; width: 100%; height: 100%; position: relative; }
     .page.active { display: block; }
-    .top-bar { position: sticky; top: 0; z-index: 15; background: rgba(0,0,0,0.88); padding: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f24; }
-    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: none; margin-left: 6px; }
-    .live-dot.on { display: inline-block; }
-    .card { background: #141418; border: 1px solid #26262e; border-radius: 12px; padding: 10px; margin: 10px; }
-    .row { display: flex; gap: 6px; margin-top: 8px; }
-    input, button { padding: 9px 11px; border-radius: 8px; border: 1px solid #333; background: #222229; color: #fff; }
-    input { flex: 1; }
-    .btn-red { background: #fe2c55; border: none; font-weight: 700; cursor: pointer; }
-    .btn-green { background: #22c55e; color: #111; border: none; font-weight: 700; cursor: pointer; }
-    video, img.media { width: 100%; max-height: 260px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
-    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: #000; border-top: 1px solid #1f1f24; display: flex; justify-content: space-around; align-items: center; z-index: 25; }
-    .nav-btn { background: none; border: none; color: #9ca3af; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .nav-btn.active { color: #fff; }
-    .add-btn { width: 44px; height: 28px; background: #fff; color: #000; border-radius: 8px; font-size: 20px; font-weight: 800; border: none; cursor: pointer; }
 
-    .studio { position: fixed; inset: 0; background: #000; z-index: 60; display: none; flex-direction: column; justify-content: space-between; padding: 12px; }
-    .studio.open { display: flex; }
-    .rtc-grid { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr; gap: 4px; background: #09090b; z-index: 1; }
-    .rtc-grid.has-remote { grid-template-columns: 1fr 1fr; }
-    .rtc-grid video { width: 100%; height: 100%; max-height: none; object-fit: cover; margin: 0; border-radius: 0; background: #111; }
-    .studio-top, .studio-bottom { position: relative; z-index: 5; }
-    .drawer { display: none; background: rgba(15,15,20,0.95); border: 1px solid #333; border-radius: 12px; padding: 10px; margin-bottom: 8px; max-height: 170px; overflow-y: auto; }
+    .top-bar { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 15; }
+    .top-tabs { display: flex; gap: 14px; margin: 0 auto; }
+    .top-tabs span { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.68); cursor: pointer; position: relative; }
+    .top-tabs span.active { color: #fff; }
+    .top-tabs span.active::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: -6px; height: 2.5px; background: #fff; }
+    .top-icon-btn { position: relative; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
+    .live-dot-red { position: absolute; top: -2px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: none; }
+    .live-dot-red.active { display: block; }
+
+    .video-feed { height: 100%; width: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; }
+    .video-card { position: relative; width: 100%; height: 100%; scroll-snap-align: start; background: #0b0b0d; display: flex; justify-content: center; align-items: center; }
+    .video-card video, .video-card img.feed-photo { width: 100%; height: 100%; object-fit: cover; }
+    .empty-feed-box { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 28px; text-align: center; gap: 12px; color: #a1a1aa; }
+    .empty-feed-box button { background: #fe2c55; color: #fff; border: none; border-radius: 999px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+
+    .sidebar { position: absolute; right: 12px; bottom: 132px; display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 10; }
+    .avatar-box img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+    .action-btn { background: none; border: none; color: #fff; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .action-btn .icon { font-size: 27px; }
+    .video-info { position: absolute; left: 14px; bottom: 126px; right: 74px; z-index: 10; }
+    .quick-comment-bar { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 14; background: rgba(24,24,27,0.9); border-radius: 999px; padding: 6px 10px; display: flex; gap: 8px; }
+    .quick-comment-bar input { flex: 1; background: none; border: none; color: #fff; outline: none; }
+
+    .sub-page { padding: 14px 14px 74px; height: 100%; overflow-y: auto; }
+    .sub-header { font-size: 18px; font-weight: 700; padding-bottom: 10px; border-bottom: 1px solid #1f1f24; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .public-chat-card { background: #f8fafc; color: #0f172a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .public-chat-list { max-height: 180px; overflow-y: auto; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; margin: 8px 0; }
+    .pub-msg-row { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; gap: 8px; }
+    .chat-list-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1f1f24; cursor: pointer; }
+    .chat-list-item img { width: 44px; height: 44px; border-radius: 50%; }
+
+    .chat-room { display: none; flex-direction: column; height: 100%; background: #0d0d0d; padding-bottom: 60px; }
+    .chat-room.open { display: flex; }
+    .chat-room-header { padding: 12px 14px; background: #161616; display: flex; align-items: center; justify-content: space-between; }
+    .chat-messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13.5px; }
+    .msg-bubble.sent { background: #fe2c55; align-self: flex-end; }
+    .msg-bubble.received { background: #242424; align-self: flex-start; }
+    .chat-input-bar { display: flex; padding: 9px; background: #161616; gap: 7px; }
+    .chat-input-bar input[type="text"] { flex: 1; padding: 9px 13px; border-radius: 999px; border: none; background: #2a2a2a; color: #fff; outline: none; }
+    .chat-input-bar button[type="submit"] { background: #fe2c55; color: #fff; border: none; padding: 0 14px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+
+    .profile-top { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 12px; }
+    .profile-top img { width: 86px; height: 86px; border-radius: 50%; border: 2px solid #fe2c55; margin-bottom: 8px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+    .profile-tile { height: 120px; background: #18181c; overflow: hidden; }
+    .profile-tile video, .profile-tile img { width: 100%; height: 100%; object-fit: cover; }
+
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: #000; border-top: 1px solid #1f1f24; display: flex; justify-content: space-around; align-items: center; z-index: 25; }
+    .nav-item { color: #888; font-size: 10.5px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .nav-item.active { color: #fff; }
+    .add-btn { width: 44px; height: 28px; background: #fff; color: #000; border-radius: 8px; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    /* Full-Screen LIVE / Studio */
+    .studio-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #000; z-index: 60; display: none; flex-direction: column; justify-content: space-between; padding: 12px; }
+    .studio-overlay.open { display: flex; }
+    .studio-preview { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #09090b; z-index: 1; }
+    .studio-preview video, .livekit-stage video { width: 100%; height: 100%; object-fit: cover; }
+    .livekit-stage { position: fixed; inset: 56px 12px 170px; z-index: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; pointer-events: none; }
+    .studio-top { position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .sound-pill { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; cursor: pointer; }
+    .guest-slots { position: fixed; left: 12px; right: 12px; top: 68px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .guest-slot { background: rgba(0,0,0,0.65); border: 1px dashed rgba(255,255,255,0.35); border-radius: 10px; padding: 8px; font-size: 11px; text-align: center; }
+    .guest-slot.filled { border-style: solid; border-color: #22c55e; }
+    .studio-bottom { position: relative; z-index: 5; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); padding-top: 12px; }
+    .drawer { display: none; background: rgba(15,15,20,0.95); border: 1px solid #333; border-radius: 12px; padding: 10px; margin-bottom: 10px; max-height: 200px; overflow-y: auto; }
     .drawer.open { display: block; }
-    .chip { display: inline-block; background: #26262e; padding: 5px 9px; border-radius: 999px; font-size: 11px; margin: 3px; cursor: pointer; }
-    .chip.active { background: #fe2c55; }
-    .rec-btn { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff; background: #fe2c55; cursor: pointer; }
-    .rec-btn.on { background: #22c55e; }
-    progress { width: 100%; height: 8px; margin-top: 6px; }
+    .tag-chip { display: inline-block; background: #24242b; border: 1px solid #3f3f46; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; margin: 3px; cursor: pointer; }
+    .tag-chip.active { background: #fe2c55; border-color: #fe2c55; }
+    .studio-controls { display: flex; justify-content: space-around; align-items: center; margin: 10px 0; }
+    .record-btn { width: 66px; height: 66px; border-radius: 50%; border: 4px solid #fff; background: #fe2c55; cursor: pointer; }
+    .record-btn.recording { background: #22c55e; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 75; display: none; justify-content: center; align-items: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { width: 100%; max-width: 400px; background: #18181c; border-radius: 16px; padding: 18px; border: 1px solid #2b2b33; max-height: 88vh; overflow-y: auto; }
+    .modal-card input, .modal-card textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #333; background: #24242b; color: #fff; margin: 6px 0 10px; outline: none; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .modal-actions button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .row-box { display: flex; justify-content: space-between; align-items: center; background: #222229; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="page active" id="page-feed">
+  <div class="app-container">
+    <div class="page active" id="homePage">
       <div class="top-bar">
-        <div style="display:flex;align-items:center;">
-          <strong id="meLabel">@mange824</strong>
-          <span class="live-dot" id="liveDot"></span>
+        <button type="button" class="top-icon-btn" onclick="openStudio('LIVE', true)">📺<span class="live-dot-red" id="homeLiveDot"></span></button>
+        <div class="top-tabs">
+          <span id="tabExplore" onclick="switchFeedTab('explore')">Explore</span>
+          <span id="tabFollowing" onclick="switchFeedTab('following')">Following</span>
+          <span id="tabForYou" class="active" onclick="switchFeedTab('foryou')">For You</span>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" onclick="setHandle()">Name</button>
-          <button type="button" class="btn-green" onclick="openStudio(true)">LIVE</button>
-        </div>
+        <button type="button" class="top-icon-btn" onclick="openNotificationsModal()">🔔</button>
       </div>
-
-      <div class="card">
-        <input id="postCaption" placeholder="Caption..." />
-        <input id="postFile" type="file" accept="video/*,image/*" style="margin-top:6px;" />
-        <div class="row">
-          <input id="postUrl" placeholder="Or direct Video/Image URL" />
-          <button type="button" class="btn-red" onclick="publishPost()">Post</button>
-        </div>
-        <progress id="uploadProg" value="0" max="100" style="display:none;"></progress>
-      </div>
-      <div id="feedList"></div>
+      <div class="video-feed" id="videoFeed"></div>
+      <form class="quick-comment-bar" id="quickCommentForm">
+        <input type="text" id="quickCommentInput" placeholder="Add comment..." required />
+        <button type="submit" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:4px 10px;cursor:pointer;">Send</button>
+      </form>
     </div>
 
-    <div class="page" id="page-chat">
-      <div class="top-bar"><strong>Public Chat</strong></div>
-      <div id="chatList"></div>
-      <div class="row" style="padding:0 10px;">
-        <input id="chatInput" placeholder="Message..." />
-        <button type="button" class="btn-red" onclick="sendChat()">Send</button>
+    <div class="page" id="friendsPage">
+      <div class="sub-page">
+        <div class="sub-header"><span>Friends</span><button type="button" onclick="openUploadModal()" style="background:#fe2c55;color:#fff;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;">+ Post</button></div>
+        <div id="friendsFeed"></div>
       </div>
     </div>
 
-    <div class="page" id="page-follow">
-      <div class="top-bar"><strong>Follow &amp; WebRTC Room</strong></div>
-      <div class="card">
-        <input id="roomId" value="main-room" placeholder="LIVE Room ID" />
-        <div class="row">
-          <input id="targetUser" placeholder="@username" />
-          <button type="button" class="btn-green" onclick="followUser()">Follow</button>
-          <button type="button" onclick="joinRtcAsGuest()">Join Guest</button>
-        </div>
+    <div class="page" id="discoverPage">
+      <div class="sub-page">
+        <div class="sub-header">Discover</div>
+        <input type="text" id="searchInput" placeholder="Search posts..." oninput="renderDiscover()" style="width:100%;padding:10px;border-radius:10px;border:none;background:#1c1c22;color:#fff;margin-bottom:10px;" />
+        <div id="discoverGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
       </div>
-      <div id="inviteList"></div>
+    </div>
+
+    <div class="page" id="chatPage">
+      <div class="sub-page" id="chatInbox">
+        <div class="sub-header">
+          <span>Inbox</span>
+          <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:999px;padding:3px 9px;font-weight:700;cursor:pointer;">🪙 <span id="inboxCoinsCount">0</span></button>
+        </div>
+        <div class="public-chat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+            <strong>💬 Public Chat</strong>
+            <select id="langSelect" onchange="renderPublicMessages()">
+              <option value="orig">Original</option>
+              <option value="en">English</option>
+              <option value="om">Afaan Oromoo</option>
+              <option value="am">አማርኛ</option>
+            </select>
+          </div>
+          <div class="public-chat-list" id="publicChatList"></div>
+          <form id="publicChatForm" style="display:flex;gap:6px;">
+            <input type="text" id="publicChatInput" placeholder="Send a message..." required style="flex:1;padding:8px 11px;border-radius:999px;border:1px solid #cbd5e1;" />
+            <button type="submit" style="background:#fe2c55;color:#fff;border:none;border-radius:999px;padding:0 13px;font-weight:700;cursor:pointer;">Send</button>
+          </form>
+        </div>
+        <div id="chatList"></div>
+      </div>
+      <div class="chat-room" id="chatRoom">
+        <div class="chat-room-header">
+          <button type="button" onclick="closeChatRoom()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">←</button>
+          <strong id="chatRoomName">@user</strong>
+          <span></span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <form class="chat-input-bar" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Message..." />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="page" id="profilePage">
+      <div class="sub-page">
+        <div class="sub-header">
+          <span>Profile</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="openAdminModal()" style="background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:8px;padding:4px 9px;cursor:pointer;">🛡 Admin</button>
+            <button type="button" onclick="openCoinsModal()" style="background:#eab308;color:#111;border:none;border-radius:8px;padding:4px 9px;font-weight:700;cursor:pointer;">🪙 <span id="profileCoinsCount">0</span></button>
+            <button type="button" onclick="openUploadModal()" style="background:#fe2c55;color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;">Upload</button>
+          </div>
+        </div>
+        <div class="profile-top">
+          <img id="profileAvatarImg" src="https://api.dicebear.com/9.x/avataaars/svg?seed=menge" alt="" />
+          <h3 id="profileDisplayName">menge</h3>
+          <div id="profileHandle" style="font-size:12.5px;color:#9ca3af;">@mange824</div>
+          <div style="margin-top:8px;display:flex;gap:14px;font-size:12.5px;color:#d4d4d8;">
+            <span><strong id="followingCount">0</strong> Following</span>
+            <span><strong id="followersCount">0</strong> Followers</span>
+          </div>
+        </div>
+        <div class="profile-grid" id="profileGrid"></div>
+      </div>
     </div>
 
     <div class="bottom-nav">
-      <button type="button" class="nav-btn active" onclick="showPage('feed', this)">Feed</button>
-      <button type="button" class="add-btn" onclick="openStudio(false)">+</button>
-      <button type="button" class="nav-btn" onclick="showPage('chat', this)">Chat</button>
-      <button type="button" class="nav-btn" onclick="showPage('follow', this)">Follow</button>
+      <div class="nav-item active" onclick="switchPage('homePage', this)"><span>🏠</span><span>Home</span></div>
+      <div class="nav-item" onclick="switchPage('friendsPage', this)"><span>👥</span><span>Friends</span></div>
+      <div class="add-btn" onclick="openStudio('CAMERA', false)">+</div>
+      <div class="nav-item" onclick="switchPage('chatPage', this)"><span>💬</span><span>Inbox</span></div>
+      <div class="nav-item" onclick="switchPage('profilePage', this)"><span>👤</span><span>Profile</span></div>
     </div>
   </div>
 
-  <div class="studio" id="studio">
-    <div class="rtc-grid" id="rtcGrid">
-      <video id="localVideo" autoplay playsinline muted></video>
-      <video id="remoteVideo" autoplay playsinline style="display:none;"></video>
-    </div>
-
-    <div class="studio-top">
-      <button type="button" onclick="closeStudio()">✕</button>
-      <div style="display:flex;gap:6px;">
-        <button type="button" onclick="toggleDrawer('fxDrawer')">✨ Filters</button>
-        <button type="button" onclick="toggleDrawer('djDrawer')">🎧 DJ</button>
-        <button type="button" class="btn-green" onclick="startHostRtc()">Host RTC</button>
-      </div>
-    </div>
-
-    <div class="studio-bottom">
-      <div class="drawer" id="fxDrawer"></div>
-      <div class="drawer" id="djDrawer">
-        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-          <strong>🎧 DJ &amp; Audio</strong>
-          <button type="button" onclick="toggleBeat()">Beat</button>
+  <!-- Upload Modal -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal-card">
+      <h3>Upload Video / Photo</h3>
+      <form id="uploadForm">
+        <label style="font-size:12px;color:#bbb;">File (Video / Photo):</label>
+        <input type="file" id="uploadFile" accept="video/*,image/*" />
+        <label style="font-size:12px;color:#bbb;">Or Media URL (optional):</label>
+        <input type="text" id="uploadUrl" placeholder="https://.../video.mp4" />
+        <label style="font-size:12px;color:#bbb;">Caption &amp; #tags:</label>
+        <textarea id="uploadCaption" rows="2" placeholder="Write caption..."></textarea>
+        <div class="modal-actions">
+          <button type="button" onclick="closeUploadModal()" style="background:#333;color:#fff;">Cancel</button>
+          <button type="submit" style="background:#fe2c55;color:#fff;">Post</button>
         </div>
-        <input type="file" accept="audio/*" onchange="loadAudio(this)" />
-        <audio id="audioPlayer" controls style="width:100%;height:32px;margin-top:6px;"></audio>
+      </form>
+    </div>
+  </div>
+
+  <!-- Coins Modal (Pending FT — Admin approves) -->
+  <div class="modal-overlay" id="coinsModal">
+    <div class="modal-card">
+      <h3>🪙 Buy Coins (Telebirr)</h3>
+      <p style="font-size:12.5px;color:#d4d4d8;margin-bottom:8px;">Telebirr: <strong style="color:#22c55e;">0930787179</strong></p>
+      <label style="font-size:12px;color:#bbb;">FT / Transaction ID:</label>
+      <input type="text" id="txIdInput" placeholder="Enter real FT ID" />
+      <div id="userCoinRequestsList"></div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeCoinsModal()" style="background:#333;color:#fff;">Close</button>
+        <button type="button" onclick="submitPendingFT()" style="background:#eab308;color:#111;">Submit (Pending)</button>
       </div>
-      <div style="display:flex;justify-content:space-around;align-items:center;">
-        <button type="button" onclick="startHostRtc()">GO LIVE</button>
-        <button type="button" class="rec-btn" id="recBtn" onclick="toggleRec()"></button>
-        <button type="button" class="btn-red" onclick="closeStudio()">Done</button>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-card">
+      <h3>🛡 Admin Approval</h3>
+      <div id="adminLoginBox">
+        <input type="password" id="adminPinInput" placeholder="Admin PIN (2027)" />
+        <div class="modal-actions">
+          <button type="button" onclick="closeAdminModal()" style="background:#333;color:#fff;">Close</button>
+          <button type="button" onclick="unlockAdminPanel()" style="background:#fe2c55;color:#fff;">Unlock</button>
+        </div>
+      </div>
+      <div id="adminPanelBox" style="display:none;">
+        <div id="adminCoinRequestsList"></div>
+        <div class="modal-actions">
+          <button type="button" onclick="closeAdminModal()" style="background:#fe2c55;color:#fff;">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div class="modal-overlay" id="notifModal">
+    <div class="modal-card">
+      <h3>🔔 Notifications</h3>
+      <button type="button" onclick="enableBrowserNotifications()" style="background:#22c55e;color:#111;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;margin-bottom:8px;">Enable Push</button>
+      <div id="notificationsList"></div>
+      <div class="modal-actions">
+        <button type="button" onclick="closeNotificationsModal()" style="background:#fe2c55;color:#fff;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen LIVE / Studio -->
+  <div class="studio-overlay" id="studioModal">
+    <div class="studio-preview">
+      <video id="studioCameraVideo" autoplay playsinline muted style="display:none;"></video>
+    </div>
+    <div class="livekit-stage" id="livekitStage"></div>
+    <div class="guest-slots" id="guestSlots"></div>
+    <div class="studio-top">
+      <button type="button" onclick="closeStudio()" style="background:rgba(0,0,0,0.65);border:none;color:#fff;font-size:22px;width:36px;height:36px;border-radius:50%;cursor:pointer;">✕</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="sound-pill" onclick="toggleDrawer('effectsDrawer')">✨ Filters</button>
+        <button type="button" class="sound-pill" onclick="toggleDrawer('djDrawer')">🎧 DJ</button>
+        <button type="button" class="sound-pill" onclick="toggleDrawer('livekitDrawer')">📡 LiveKit</button>
+        <button type="button" class="sound-pill" style="background:#22c55e;color:#111;" onclick="inviteGuestSlot()">+ Guest</button>
+      </div>
+    </div>
+    <div class="studio-bottom">
+      <div class="drawer" id="effectsDrawer"></div>
+      <div class="drawer" id="djDrawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>🎧 DJ &amp; Storage Music</strong>
+          <button type="button" onclick="toggleDjBeat()" style="background:#38bdf8;color:#111;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">Beat</button>
+        </div>
+        <input type="file" id="djAudioFile" accept="audio/*" onchange="loadDjAudioFile(this)" style="margin-bottom:6px;font-size:12px;" />
+        <audio id="djAudioPlayer" controls style="width:100%;height:32px;"></audio>
+      </div>
+      <div class="drawer" id="livekitDrawer">
+        <strong style="display:block;margin-bottom:6px;">📡 LiveKit Room Connect (Optional)</strong>
+        <input id="lkUrl" placeholder="wss://your-project.livekit.cloud" style="width:100%;padding:7px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;margin-bottom:6px;" />
+        <input id="lkToken" placeholder="Room JWT Token" style="width:100%;padding:7px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;margin-bottom:6px;" />
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="connectLiveKit()" style="flex:1;background:#22c55e;color:#111;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Connect</button>
+          <button type="button" onclick="disconnectLiveKit()" style="background:#333;color:#fff;border:none;border-radius:8px;padding:7px;cursor:pointer;">Leave</button>
+        </div>
+      </div>
+      <div class="studio-controls">
+        <button type="button" onclick="openUploadModal()" style="background:#27272a;color:#fff;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;">Upload</button>
+        <button type="button" class="record-btn" id="recordBtn" onclick="toggleCameraRecording()"></button>
+        <button type="button" onclick="goLiveNow()" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;">GO LIVE</button>
       </div>
     </div>
   </div>
 
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getDatabase, ref, push, set, onValue, onChildAdded } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-    import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+    import { Room, RoomEvent } from 'https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.esm.mjs';
 
-    const FIREBASE_CONFIG = {
-      apiKey: 'REPLACE_ME',
-      authDomain: 'REPLACE_ME',
-      databaseURL: 'REPLACE_ME',
-      storageBucket: 'REPLACE_ME',
-      projectId: 'REPLACE_ME',
-      appId: 'REPLACE_ME'
+    const ADMIN_PIN = '2027';
+    const KEYS = {
+      profile: 'mchat_v3_profile', coins: 'mchat_v3_coins', reqs: 'mchat_v3_reqs',
+      posts: 'mchat_v3_posts', pub: 'mchat_v3_pub', dm: 'mchat_v3_dm',
+      notifs: 'mchat_v3_notifs', live: 'mchat_v3_live', following: 'mchat_v3_following'
     };
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('mchat_sync_v3') : null;
+    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-    const hasDb = FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes('REPLACE_ME');
-    const app = hasDb ? initializeApp(FIREBASE_CONFIG) : null;
-    const db = app ? getDatabase(app) : null;
-    const storage = app ? getStorage(app) : null;
+    let profile = JSON.parse(localStorage.getItem(KEYS.profile) || 'null') || { displayName: 'menge', handle: '@mange824', avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=menge' };
+    let coins = Number(localStorage.getItem(KEYS.coins) || '0');
+    let reqs = JSON.parse(localStorage.getItem(KEYS.reqs) || '[]');
+    let posts = JSON.parse(localStorage.getItem(KEYS.posts) || '[]');
+    let pubMsgs = JSON.parse(localStorage.getItem(KEYS.pub) || '[]');
+    let dmStore = JSON.parse(localStorage.getItem(KEYS.dm) || '{}');
+    let notifs = JSON.parse(localStorage.getItem(KEYS.notifs) || '[]');
+    let following = JSON.parse(localStorage.getItem(KEYS.following) || '[]');
+    let liveState = JSON.parse(localStorage.getItem(KEYS.live) || 'null') || { active: false, guests: [null, null, null] };
+    let activeDmUser = null, lkRoom = null;
 
-    let me = localStorage.getItem('mchat_me') || '@mange824';
-    const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    document.getElementById('meLabel').textContent = me;
-
-    window.setHandle = () => {
-      const v = prompt('Handle:', me);
-      if (v && v.trim()) { me = v.trim().startsWith('@') ? v.trim() : '@' + v.trim(); localStorage.setItem('mchat_me', me); document.getElementById('meLabel').textContent = me; }
-    };
-    window.showPage = (id, btn) => {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById('page-' + id).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-    };
-
-    const FILTERS = ['None','Smooth Skin','Golden Hour','Paris','Tokyo','Oslo','Vintage','B&W','Sepia','Cartoon','Blur','Mirror'];
-    let activeFx = 'None';
-    function renderFx() {
-      document.getElementById('fxDrawer').innerHTML = FILTERS.map(f => `<span class="chip ${f===activeFx?'active':''}" onclick="setFx('${f}')">${f}</span>`).join('');
+    function saveAll(broadcast = true) {
+      localStorage.setItem(KEYS.profile, JSON.stringify(profile));
+      localStorage.setItem(KEYS.coins, String(coins));
+      localStorage.setItem(KEYS.reqs, JSON.stringify(reqs));
+      localStorage.setItem(KEYS.posts, JSON.stringify(posts));
+      localStorage.setItem(KEYS.pub, JSON.stringify(pubMsgs));
+      localStorage.setItem(KEYS.dm, JSON.stringify(dmStore));
+      localStorage.setItem(KEYS.notifs, JSON.stringify(notifs));
+      localStorage.setItem(KEYS.following, JSON.stringify(following));
+      localStorage.setItem(KEYS.live, JSON.stringify(liveState));
+      if (bc && broadcast) bc.postMessage({ type: 'sync' });
     }
-    window.setFx = f => {
-      activeFx = f;
-      const v = document.getElementById('localVideo');
-      const map = { 'None':'none','Smooth Skin':'brightness(1.08) contrast(1.05)','Golden Hour':'sepia(0.35) saturate(1.4)','Paris':'sepia(0.45)','Tokyo':'hue-rotate(285deg) saturate(1.6)','Oslo':'hue-rotate(175deg)','Vintage':'sepia(0.6)','B&W':'grayscale(1)','Sepia':'sepia(1)','Cartoon':'contrast(1.4) saturate(1.6)','Blur':'blur(2px)' };
-      v.style.filter = map[f] || 'none';
-      v.style.transform = f === 'Mirror' ? 'scaleX(-1)' : 'scale(1)';
-      renderFx();
+    if (bc) bc.onmessage = () => {
+      posts = JSON.parse(localStorage.getItem(KEYS.posts) || '[]');
+      pubMsgs = JSON.parse(localStorage.getItem(KEYS.pub) || '[]');
+      dmStore = JSON.parse(localStorage.getItem(KEYS.dm) || '{}');
+      notifs = JSON.parse(localStorage.getItem(KEYS.notifs) || '[]');
+      following = JSON.parse(localStorage.getItem(KEYS.following) || '[]');
+      liveState = JSON.parse(localStorage.getItem(KEYS.live) || '{"active":false,"guests":[null,null,null]}');
+      syncUI(); renderFeed(); renderPublicMessages(); renderChatList(); renderProfile();
     };
+
+    function pushNotif(title, body) {
+      notifs.unshift({ title, body, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
+      saveAll();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+    window.enableBrowserNotifications = async () => {
+      if (!('Notification' in window)) return alert('Not supported');
+      const p = await Notification.requestPermission();
+      alert(p === 'granted' ? 'Enabled' : 'Denied');
+    };
+
+    window.submitPendingFT = () => {
+      const ft = document.getElementById('txIdInput').value.trim().toUpperCase();
+      if (ft.length < 4) return alert('Enter valid FT ID.');
+      if (reqs.some(r => r.ft === ft)) return alert('FT already submitted.');
+      reqs.unshift({ id: 'FT-' + Date.now().toString().slice(-5), ft, coins: 100, status: 'Pending' });
+      document.getElementById('txIdInput').value = '';
+      saveAll(); renderReqs();
+      alert('Submitted as Pending. Admin must approve.');
+    };
+    function renderReqs() {
+      document.getElementById('userCoinRequestsList').innerHTML = reqs.map(r => `<div class="row-box"><span>${esc(r.ft)} · ${r.coins}</span><strong>${esc(r.status)}</strong></div>`).join('');
+      document.getElementById('adminCoinRequestsList').innerHTML = reqs.map((r, i) => `<div class="row-box"><span>${esc(r.ft)} (${esc(r.status)})</span>${r.status === 'Pending' ? `<button type="button" onclick="approveReq(${i})" style="background:#22c55e;color:#111;border:none;border-radius:6px;padding:3px 7px;font-weight:700;cursor:pointer;">Approve</button>` : ''}</div>`).join('');
+    }
+    window.approveReq = i => { if (reqs[i]?.status === 'Pending') { reqs[i].status = 'Approved'; coins += reqs[i].coins; saveAll(); syncUI(); renderReqs(); } };
+
+    const FILTERS = ['None','Smooth Skin','Golden Hour','Paris','Tokyo','Oslo','Vintage','Black & White','Sepia','Cartoon','Portrait Blur','Mirror'];
+    function renderEffectsDrawer() {
+      document.getElementById('effectsDrawer').innerHTML = FILTERS.map(f => `<span class="tag-chip" onclick="applyFilter('${f}')">${f}</span>`).join('');
+    }
+    window.applyFilter = f => {
+      const vid = document.getElementById('studioCameraVideo');
+      const map = { 'None':'none','Smooth Skin':'brightness(1.08) contrast(1.05)','Golden Hour':'sepia(0.35) saturate(1.45)','Paris':'sepia(0.45) contrast(1.12)','Tokyo':'hue-rotate(285deg) saturate(1.6)','Oslo':'hue-rotate(175deg)','Vintage':'sepia(0.6) contrast(1.15)','Black & White':'grayscale(1)','Sepia':'sepia(1)','Cartoon':'contrast(1.4) saturate(1.6)','Portrait Blur':'blur(2px)' };
+      vid.style.filter = map[f] || 'none';
+      vid.style.transform = f === 'Mirror' ? 'scaleX(-1)' : 'scale(1)';
+    };
+
     window.toggleDrawer = id => {
       document.querySelectorAll('.drawer').forEach(d => { if (d.id !== id) d.classList.remove('open'); });
       document.getElementById(id).classList.toggle('open');
-      if (id === 'fxDrawer') renderFx();
+      if (id === 'effectsDrawer') renderEffectsDrawer();
     };
-
-    window.loadAudio = inp => { const f = inp.files?.[0]; if (!f) return; const p = document.getElementById('audioPlayer'); p.src = URL.createObjectURL(f); p.play().catch(()=>{}); };
-    let beatTimer = null, actx = null;
-    window.toggleBeat = () => {
-      if (beatTimer) { clearInterval(beatTimer); beatTimer = null; return; }
+    window.loadDjAudioFile = inp => { const f = inp.files?.[0]; if (!f) return; const p = document.getElementById('djAudioPlayer'); p.src = URL.createObjectURL(f); p.play().catch(()=>{}); };
+    let djTimer = null, djCtx = null;
+    window.toggleDjBeat = () => {
+      if (djTimer) { clearInterval(djTimer); djTimer = null; return; }
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      actx = actx || new AC();
-      beatTimer = setInterval(() => {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'triangle'; o.frequency.setValueAtTime(110, actx.currentTime); o.frequency.exponentialRampToValueAtTime(45, actx.currentTime + 0.14);
-        g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.16);
-        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.17);
+      djCtx = djCtx || new AC();
+      djTimer = setInterval(() => {
+        const o = djCtx.createOscillator(), g = djCtx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(110, djCtx.currentTime); o.frequency.exponentialRampToValueAtTime(45, djCtx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.25, djCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, djCtx.currentTime + 0.16);
+        o.connect(g); g.connect(djCtx.destination); o.start(); o.stop(djCtx.currentTime + 0.17);
       }, 480);
     };
 
-    /* Firebase Storage Upload for large videos/photos */
-    async function uploadMediaFile(file) {
-      if (!storage) throw new Error('Firebase Storage not configured');
-      const path = `posts/${Date.now()}_${file.name.replace(/\s+/g,'_')}`;
-      const task = uploadBytesResumable(sRef(storage, path), file);
-      const prog = document.getElementById('uploadProg');
-      prog.style.display = 'block';
-      return await new Promise((resolve, reject) => {
-        task.on('state_changed',
-          snap => { prog.value = Math.round((snap.bytesTransferred / snap.totalBytes) * 100); },
-          err => { prog.style.display = 'none'; reject(err); },
-          async () => { const url = await getDownloadURL(task.snapshot.ref); prog.style.display = 'none'; resolve(url); }
-        );
+    window.connectLiveKit = async () => {
+      const url = document.getElementById('lkUrl').value.trim();
+      const token = document.getElementById('lkToken').value.trim();
+      if (!url || !token) return alert('LiveKit URL fi Token galchi.');
+      await disconnectLiveKit();
+      const stage = document.getElementById('livekitStage');
+      lkRoom = new Room();
+      lkRoom.on(RoomEvent.TrackSubscribed, track => {
+        if (track.kind === 'video' || track.kind === 'audio') stage.appendChild(track.attach());
       });
-    }
+      lkRoom.on(RoomEvent.TrackUnsubscribed, track => track.detach().forEach(el => el.remove()));
+      await lkRoom.connect(url, token);
+      await lkRoom.localParticipant.enableCameraAndMicrophone();
+      lkRoom.localParticipant.videoTrackPublications.forEach(pub => { if (pub.videoTrack) stage.appendChild(pub.videoTrack.attach()); });
+      liveState.active = true; saveAll(); syncUI();
+    };
+    window.disconnectLiveKit = async () => {
+      if (lkRoom) { await lkRoom.disconnect(); lkRoom = null; }
+      document.getElementById('livekitStage').innerHTML = '';
+    };
 
-    window.publishPost = async () => {
-      if (!db) return alert('FIREBASE_CONFIG galchi.');
-      const caption = document.getElementById('postCaption').value.trim() || 'Post';
-      const file = document.getElementById('postFile').files?.[0];
-      let url = document.getElementById('postUrl').value.trim();
+    function renderGuestSlots() {
+      document.getElementById('guestSlots').innerHTML = (liveState.guests || [null,null,null]).map((g, idx) =>
+        `<div class="guest-slot ${g ? 'filled' : ''}">${g ? `🎙 ${esc(g)} <button type="button" onclick="removeGuest(${idx})" style="background:none;border:none;color:#f87171;cursor:pointer;">✕</button>` : `Slot ${idx+1} (Empty)`}</div>`
+      ).join('');
+    }
+    window.inviteGuestSlot = () => {
+      const idx = liveState.guests.findIndex(g => !g);
+      if (idx === -1) return alert('Guest slots full.');
+      const g = '@guest_' + Math.floor(100 + Math.random()*899);
+      if (confirm('Accept guest ' + g + ' to LIVE?')) {
+        liveState.guests[idx] = g; saveAll(); renderGuestSlots(); pushNotif('Guest Joined', g);
+      }
+    };
+    window.removeGuest = idx => { liveState.guests[idx] = null; saveAll(); renderGuestSlots(); };
+
+    let stream = null, recorder = null, chunks = [];
+    window.openStudio = async (mode, autoLive) => {
+      document.getElementById('studioModal').classList.add('open');
+      renderGuestSlots();
+      if (autoLive || mode === 'LIVE') await goLiveNow();
+    };
+    window.closeStudio = async () => {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      await disconnectLiveKit();
+      document.getElementById('studioModal').classList.remove('open');
+    };
+    window.goLiveNow = async () => {
+      liveState.active = true; saveAll(); syncUI(); pushNotif('LIVE', profile.handle + ' is LIVE');
       try {
-        if (file) url = await uploadMediaFile(file);
-        await push(ref(db, 'posts'), { user: me, caption, url, time: Date.now(), comments: {} });
-        document.getElementById('postCaption').value = '';
-        document.getElementById('postFile').value = '';
-        document.getElementById('postUrl').value = '';
-      } catch (e) { alert('Upload failed: ' + e.message); }
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+        const v = document.getElementById('studioCameraVideo'); v.srcObject = stream; v.style.display = 'block';
+      } catch {}
     };
-
-    window.addComment = async id => {
-      if (!db) return;
-      const inp = document.getElementById('c-' + id); const t = inp.value.trim(); if (!t) return;
-      await push(ref(db, `posts/${id}/comments`), { user: me, text: t, time: Date.now() });
-      inp.value = '';
-    };
-    window.sendChat = async () => {
-      if (!db) return alert('FIREBASE_CONFIG galchi.');
-      const inp = document.getElementById('chatInput'); const t = inp.value.trim(); if (!t) return;
-      await push(ref(db, 'chat'), { user: me, text: t, time: Date.now() });
-      inp.value = '';
-    };
-    window.followUser = async () => {
-      if (!db) return alert('FIREBASE_CONFIG galchi.');
-      const t = document.getElementById('targetUser').value.trim(); if (!t) return;
-      await set(ref(db, `follows/${me.replace(/\W/g,'')}_${t.replace(/\W/g,'')}`), { from: me, to: t });
-      alert('Followed ' + t);
-    };
-
-    /* WebRTC Peer-to-Peer LIVE signaling via Firebase RTDB */
-    let localStream = null, pc = null, rec = null, chunks = [];
-    const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-
-    async function ensureLocalMedia() {
-      if (localStream) return localStream;
-      localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
-      document.getElementById('localVideo').srcObject = localStream;
-      return localStream;
-    }
-
-    window.openStudio = async (autoLive) => {
-      document.getElementById('studio').classList.add('open');
-      if (autoLive) await startHostRtc();
-    };
-    window.closeStudio = () => {
-      if (pc) { pc.close(); pc = null; }
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      document.getElementById('remoteVideo').style.display = 'none';
-      document.getElementById('rtcGrid').classList.remove('has-remote');
-      document.getElementById('studio').classList.remove('open');
-    };
-
-    window.startHostRtc = async () => {
-      if (!db) return alert('FIREBASE_CONFIG galchi.');
-      const room = (document.getElementById('roomId').value.trim() || 'main-room');
-      const stream = await ensureLocalMedia();
-      pc = new RTCPeerConnection(RTC_CFG);
-      stream.getTracks().forEach(t => pc.addTrack(t, stream));
-      pc.ontrack = e => {
-        const rv = document.getElementById('remoteVideo');
-        rv.srcObject = e.streams[0]; rv.style.display = 'block';
-        document.getElementById('rtcGrid').classList.add('has-remote');
-      };
-      const hostIceRef = ref(db, `rtc/${room}/hostIce`);
-      pc.onicecandidate = e => { if (e.candidate) push(hostIceRef, e.candidate.toJSON()); };
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await set(ref(db, `rtc/${room}/offer`), { type: offer.type, sdp: offer.sdp, host: me });
-      await set(ref(db, 'live'), { active: true, host: me, room, time: Date.now() });
-
-      onValue(ref(db, `rtc/${room}/answer`), async s => {
-        const ans = s.val();
-        if (ans && pc && !pc.currentRemoteDescription) await pc.setRemoteDescription(ans);
-      });
-      onChildAdded(ref(db, `rtc/${room}/guestIce`), async s => {
-        const c = s.val();
-        if (c && pc) await pc.addIceCandidate(c).catch(()=>{});
-      });
-    };
-
-    window.joinRtcAsGuest = async () => {
-      if (!db) return alert('FIREBASE_CONFIG galchi.');
-      const room = (document.getElementById('roomId').value.trim() || 'main-room');
-      document.getElementById('studio').classList.add('open');
-      const stream = await ensureLocalMedia();
-      pc = new RTCPeerConnection(RTC_CFG);
-      stream.getTracks().forEach(t => pc.addTrack(t, stream));
-      pc.ontrack = e => {
-        const rv = document.getElementById('remoteVideo');
-        rv.srcObject = e.streams[0]; rv.style.display = 'block';
-        document.getElementById('rtcGrid').classList.add('has-remote');
-      };
-      const guestIceRef = ref(db, `rtc/${room}/guestIce`);
-      pc.onicecandidate = e => { if (e.candidate) push(guestIceRef, e.candidate.toJSON()); };
-
-      onValue(ref(db, `rtc/${room}/offer`), async s => {
-        const offer = s.val();
-        if (!offer || !pc || pc.currentRemoteDescription) return;
-        await pc.setRemoteDescription(offer);
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        await set(ref(db, `rtc/${room}/answer`), { type: answer.type, sdp: answer.sdp, guest: me });
-      });
-      onChildAdded(ref(db, `rtc/${room}/hostIce`), async s => {
-        const c = s.val();
-        if (c && pc) await pc.addIceCandidate(c).catch(()=>{});
-      });
-    };
-
-    window.toggleRec = () => {
-      const btn = document.getElementById('recBtn');
-      if (!rec || rec.state === 'inactive') {
-        if (!localStream) return alert('Start LIVE first.');
-        chunks = []; rec = new MediaRecorder(localStream);
-        rec.ondataavailable = e => chunks.push(e.data);
-        rec.onstop = async () => {
+    window.toggleCameraRecording = () => {
+      const btn = document.getElementById('recordBtn');
+      if (!recorder || recorder.state === 'inactive') {
+        if (!stream) return openUploadModal();
+        chunks = []; recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
           const blob = new Blob(chunks, { type: 'video/webm' });
-          const file = new File([blob], 'live_clip.webm', { type: 'video/webm' });
-          try {
-            const url = await uploadMediaFile(file);
-            await push(ref(db, 'posts'), { user: me, caption: 'LIVE Clip', url, time: Date.now(), comments: {} });
-          } catch { alert('Upload failed; check Firebase Storage rules.'); }
+          const r = new FileReader();
+          r.onload = () => { posts.unshift({ id: Date.now(), user: profile.handle, caption: 'Recorded LIVE clip', src: r.result, mediaType: 'video', comments: [] }); saveAll(); renderFeed(); renderProfile(); };
+          r.readAsDataURL(blob);
         };
-        rec.start(); btn.classList.add('on');
-      } else { rec.stop(); btn.classList.remove('on'); }
+        recorder.start(); btn.classList.add('recording');
+      } else { recorder.stop(); btn.classList.remove('recording'); }
     };
 
-    if (db) {
-      onValue(ref(db, 'posts'), s => {
-        const rows = Object.entries(s.val() || {}).sort((a,b)=>(b[1].time||0)-(a[1].time||0));
-        document.getElementById('feedList').innerHTML = rows.map(([id,p]) => {
-          const comms = Object.values(p.comments || {});
-          return `<div class="card"><b>${esc(p.user)}</b><p>${esc(p.caption)}</p>${p.url ? (/\.(mp4|webm|mov)$/i.test(p.url)?`<video controls src="${esc(p.url)}"></video>`:`<img class="media" src="${esc(p.url)}" alt="" />`) : ''}<div style="font-size:12px;margin-top:6px;">${comms.map(c=>`<div><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}</div><div class="row"><input id="c-${id}" placeholder="Comment..." /><button type="button" class="btn-red" onclick="addComment('${id}')">Send</button></div></div>`;
-        }).join('');
-      });
-      onValue(ref(db, 'chat'), s => {
-        document.getElementById('chatList').innerHTML = Object.values(s.val() || {}).map(m => `<div class="card"><b>${esc(m.user)}:</b> ${esc(m.text)}</div>`).join('');
-      });
-      onValue(ref(db, 'live'), s => {
-        const l = s.val() || {};
-        document.getElementById('liveDot').classList.toggle('on', !!l.active);
-        document.getElementById('inviteList').innerHTML = l.active ? `<div class="card"><b>LIVE:</b> ${esc(l.host)} (Room: ${esc(l.room||'main-room')}) <button type="button" class="btn-green" onclick="joinRtcAsGuest()">Join LIVE</button></div>` : '';
-      });
-    } else {
-      document.getElementById('feedList').innerHTML = '<div class="card">FIREBASE_CONFIG (Database + Storage) galchi.</div>';
+    window.openUploadModal = () => document.getElementById('uploadModal').classList.add('open');
+    window.closeUploadModal = () => document.getElementById('uploadModal').classList.remove('open');
+    document.getElementById('uploadForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = document.getElementById('uploadFile').files?.[0];
+      const url = document.getElementById('uploadUrl').value.trim();
+      const cap = document.getElementById('uploadCaption').value.trim() || 'Post';
+      const finish = (src, mediaType) => {
+        posts.unshift({ id: Date.now(), user: profile.handle, caption: cap, src, mediaType, comments: [] });
+        saveAll(); e.target.reset(); closeUploadModal(); closeStudio(); renderFeed(); renderProfile(); renderDiscover();
+        pushNotif('New Post', cap);
+      };
+      if (f) {
+        const r = new FileReader();
+        r.onload = () => finish(r.result, f.type.startsWith('image/') ? 'image' : 'video');
+        r.readAsDataURL(f);
+      } else if (url) {
+        finish(url, /\.(png|jpe?g|webp|gif)$/i.test(url) ? 'image' : 'video');
+      } else { alert('Choose file or enter URL.'); }
+    });
+
+    window.toggleFollow = handle => {
+      if (following.includes(handle)) following = following.filter(h => h !== handle);
+      else { following.push(handle); pushNotif('Follow', 'Followed ' + handle); }
+      saveAll(); syncUI(); renderFeed();
+    };
+
+    window.switchPage = (id, el) => {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+      if (id === 'discoverPage') renderDiscover();
+      if (id === 'chatPage') { renderPublicMessages(); renderChatList(); }
+      if (id === 'profilePage') renderProfile();
+    };
+    window.switchFeedTab = t => {
+      ['explore','following','foryou'].forEach(x => document.getElementById('tab' + (x==='foryou'?'ForYou':x[0].toUpperCase()+x.slice(1))).classList.toggle('active', x===t));
+      renderFeed(t);
+    };
+    function renderFeed(tab = 'foryou') {
+      const feed = document.getElementById('videoFeed');
+      const list = tab === 'following' ? posts.filter(p => following.includes(p.user)) : posts;
+      if (!list.length) { feed.innerHTML = `<div class="empty-feed-box"><h3>No posts yet</h3><button type="button" onclick="openUploadModal()">+ Upload</button></div>`; return; }
+      feed.innerHTML = list.map(v => {
+        const isF = following.includes(v.user);
+        return `<div class="video-card">
+          ${v.mediaType === 'image' ? `<img class="feed-photo" src="${esc(v.src)}" alt="" />` : `<video loop playsinline muted autoplay src="${esc(v.src)}"></video>`}
+          <div class="sidebar">
+            <div class="avatar-box"><img src="${esc(profile.avatar)}" alt="" /></div>
+            <button type="button" class="action-btn" onclick="toggleFollow('${esc(v.user)}')"><span class="icon">${isF?'✅':'➕'}</span><span>${isF?'Following':'Follow'}</span></button>
+            <button type="button" class="action-btn" onclick="openPrivateDM('${esc(v.user)}')"><span class="icon">💬</span><span>${v.comments.length}</span></button>
+          </div>
+          <div class="video-info"><h3>${esc(v.user)}</h3><p>${esc(v.caption)}</p></div>
+        </div>`;
+      }).join('');
     }
+    window.renderDiscover = () => {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const list = posts.filter(p => (p.caption + p.user).toLowerCase().includes(q));
+      document.getElementById('discoverGrid').innerHTML = list.map(v => `<div class="profile-tile">${v.mediaType==='image'?`<img src="${esc(v.src)}" alt="" />`:`<video muted src="${esc(v.src)}"></video>`}</div>`).join('');
+    };
+    document.getElementById('quickCommentForm').addEventListener('submit', e => {
+      e.preventDefault(); const inp = document.getElementById('quickCommentInput');
+      if (posts[0] && inp.value.trim()) { posts[0].comments.push(inp.value.trim()); saveAll(); renderFeed(); pushNotif('Comment', inp.value.trim()); }
+      inp.value = '';
+    });
+
+    function renderPublicMessages() {
+      document.getElementById('publicChatList').innerHTML = pubMsgs.map(m => `<div class="pub-msg-row"><span><strong>${esc(m.user)}:</strong> ${esc(m.text)}</span></div>`).join('');
+    }
+    document.getElementById('publicChatForm').addEventListener('submit', e => {
+      e.preventDefault(); const inp = document.getElementById('publicChatInput');
+      pubMsgs.push({ user: profile.displayName, text: inp.value.trim() }); inp.value = ''; saveAll(); renderPublicMessages();
+    });
+    window.openPrivateDM = u => { activeDmUser = u; if (!dmStore[u]) dmStore[u] = []; switchPage('chatPage'); document.getElementById('chatInbox').style.display='none'; document.getElementById('chatRoom').classList.add('open'); document.getElementById('chatRoomName').textContent = u; renderDM(); };
+    window.closeChatRoom = () => { document.getElementById('chatRoom').classList.remove('open'); document.getElementById('chatInbox').style.display='block'; renderChatList(); };
+    function renderChatList() { document.getElementById('chatList').innerHTML = Object.keys(dmStore).map(u => `<div class="chat-list-item" onclick="openPrivateDM('${esc(u)}')"><img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(u)}" alt="" /><strong>${esc(u)}</strong></div>`).join(''); }
+    function renderDM() { document.getElementById('chatMessages').innerHTML = (dmStore[activeDmUser]||[]).map(m => `<div class="msg-bubble ${m.from}">${esc(m.text)}</div>`).join(''); }
+    document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const inp = document.getElementById('chatInput'); if (!inp.value.trim()) return; dmStore[activeDmUser].push({ from:'sent', text:inp.value.trim() }); inp.value=''; saveAll(); renderDM(); });
+
+    function renderProfile() {
+      document.getElementById('profileAvatarImg').src = profile.avatar;
+      document.getElementById('profileDisplayName').textContent = profile.displayName;
+      document.getElementById('profileHandle').textContent = profile.handle;
+      document.getElementById('followingCount').textContent = following.length;
+      document.getElementById('followersCount').textContent = Math.max(0, following.length);
+      document.getElementById('profileGrid').innerHTML = posts.map(v => `<div class="profile-tile">${v.mediaType==='image'?`<img src="${esc(v.src)}" alt="" />`:`<video muted src="${esc(v.src)}"></video>`}</div>`).join('');
+    }
+    window.openCoinsModal = () => { renderReqs(); document.getElementById('coinsModal').classList.add('open'); };
+    window.closeCoinsModal = () => document.getElementById('coinsModal').classList.remove('open');
+    window.openAdminModal = () => { renderReqs(); document.getElementById('adminModal').classList.add('open'); };
+    window.closeAdminModal = () => document.getElementById('adminModal').classList.remove('open');
+    window.unlockAdminPanel = () => { if (document.getElementById('adminPinInput').value.trim() !== ADMIN_PIN) return alert('Wrong PIN'); document.getElementById('adminLoginBox').style.display='none'; document.getElementById('adminPanelBox').style.display='block'; };
+    window.openNotificationsModal = () => { document.getElementById('notificationsList').innerHTML = notifs.map(n => `<div class="row-box"><span><strong>${esc(n.title)}</strong>: ${esc(n.body)}</span><span>${esc(n.time)}</span></div>`).join(''); document.getElementById('notifModal').classList.add('open'); };
+    window.closeNotificationsModal = () => document.getElementById('notifModal').classList.remove('open');
+
+    function syncUI() {
+      document.getElementById('inboxCoinsCount').textContent = coins;
+      document.getElementById('profileCoinsCount').textContent = coins;
+      document.getElementById('homeLiveDot').classList.toggle('active', !!liveState.active);
+      renderGuestSlots();
+    }
+    syncUI(); renderFeed();
   </script>
 </body>
 </html>
+
