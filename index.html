@@ -73,7 +73,7 @@
     /* Discover */
     .search-box { width: 100%; padding: 10px 12px; border-radius: 10px; border: none; background: #1c1c22; color: #fff; margin-bottom: 10px; outline: none; }
     .tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tag-chip { background: rgba(24,24,27,0.85); border: 1px solid rgba(255,255,255,0.18); padding: 6px 11px; border-radius: 999px; font-size: 11.5px; cursor: pointer; color: #fff; }
+    .tag-chip { display: inline-block; background: #24242b; border: 1px solid #3f3f46; padding: 6px 11px; border-radius: 999px; font-size: 11.5px; margin: 2px; cursor: pointer; color: #fff; }
     .tag-chip.active { background: #fe2c55; border-color: #fe2c55; font-weight: 700; }
     .discover-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .discover-card { background: #141418; border-radius: 10px; overflow: hidden; cursor: pointer; }
@@ -118,18 +118,16 @@
     .studio-overlay.open { display: flex; }
     .studio-preview { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #09090b; z-index: 1; }
     .studio-preview video, .livekit-stage video { width: 100%; height: 100%; object-fit: cover; }
-    .livekit-stage { position: fixed; inset: 56px 12px 175px; z-index: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; pointer-events: none; }
+    .livekit-stage { position: fixed; inset: 124px 12px 175px; z-index: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; pointer-events: none; }
     .studio-top { position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .sound-pill { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.22); padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #fff; cursor: pointer; }
-    .guest-slots { position: fixed; left: 12px; right: 12px; top: 68px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .guest-slots { position: fixed; left: 12px; right: 12px; top: 64px; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .guest-slot { background: rgba(0,0,0,0.65); border: 1px dashed rgba(255,255,255,0.35); border-radius: 10px; padding: 8px; font-size: 11px; text-align: center; }
     .guest-slot.filled { border-style: solid; border-color: #22c55e; }
     .studio-bottom { position: relative; z-index: 5; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); padding-top: 12px; }
     .drawer { display: none; background: rgba(15,15,20,0.95); border: 1px solid #333; border-radius: 12px; padding: 10px; margin-bottom: 10px; max-height: 210px; overflow-y: auto; }
     .drawer.open { display: block; }
     .effects-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #27272a; }
-    .tag-chip { display: inline-block; background: #24242b; border: 1px solid #3f3f46; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; margin: 3px; cursor: pointer; color: #fff; }
-    .tag-chip.active { background: #fe2c55; border-color: #fe2c55; font-weight: 700; }
     .studio-lengths { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; font-size: 12px; }
     .studio-lengths span { padding: 4px 10px; border-radius: 999px; cursor: pointer; color: #d4d4d8; }
     .studio-lengths span.active { background: #fff; color: #000; font-weight: 700; }
@@ -346,7 +344,7 @@
     </div>
   </div>
 
-  <!-- Coins Telebirr Modal (Pending FT — Admin approves) -->
+  <!-- Coins Telebirr Modal -->
   <div class="modal-overlay" id="coinsModal">
     <div class="modal-card">
       <h3>🪙 Buy Coins (Telebirr)</h3>
@@ -486,25 +484,41 @@
     let currentFeedTab = 'foryou', activePostId = null, activeDmUser = null, activeProfileTab = 'posts', pendingChatMedia = null, lkRoom = null, watchTimer = null;
 
     function saveAll(broadcast = true) {
-      localStorage.setItem(KEYS.profile, JSON.stringify(profile));
-      localStorage.setItem(KEYS.stats, JSON.stringify(stats));
-      localStorage.setItem(KEYS.coins, String(coins));
-      localStorage.setItem(KEYS.reqs, JSON.stringify(reqs));
-      localStorage.setItem(KEYS.posts, JSON.stringify(posts));
-      localStorage.setItem(KEYS.pub, JSON.stringify(pubMsgs));
-      localStorage.setItem(KEYS.dm, JSON.stringify(dmStore));
-      localStorage.setItem(KEYS.algo, JSON.stringify(algo));
-      localStorage.setItem(KEYS.notifs, JSON.stringify(notifs));
-      localStorage.setItem(KEYS.live, JSON.stringify(liveState));
+      const entries = [
+        [KEYS.profile, JSON.stringify(profile)],
+        [KEYS.stats, JSON.stringify(stats)],
+        [KEYS.coins, String(coins)],
+        [KEYS.reqs, JSON.stringify(reqs)],
+        [KEYS.posts, JSON.stringify(posts)],
+        [KEYS.pub, JSON.stringify(pubMsgs)],
+        [KEYS.dm, JSON.stringify(dmStore)],
+        [KEYS.algo, JSON.stringify(algo)],
+        [KEYS.notifs, JSON.stringify(notifs)],
+        [KEYS.live, JSON.stringify(liveState)]
+      ];
+      for (const [k, v] of entries) {
+        try {
+          localStorage.setItem(k, v);
+        } catch {
+          alert('Kuusaan bilbilaa (localStorage) guuteera. Viidiyoo xixiqqaa ykn URL fayyadami.');
+          break;
+        }
+      }
       if (bc && broadcast) bc.postMessage({ type: 'sync' });
     }
+
     if (bc) bc.onmessage = () => {
       posts = JSON.parse(localStorage.getItem(KEYS.posts) || '[]');
       pubMsgs = JSON.parse(localStorage.getItem(KEYS.pub) || '[]');
       dmStore = JSON.parse(localStorage.getItem(KEYS.dm) || '{}');
       notifs = JSON.parse(localStorage.getItem(KEYS.notifs) || '[]');
       liveState = JSON.parse(localStorage.getItem(KEYS.live) || '{"active":false,"guests":[null,null,null]}');
-      syncUI(); renderFeed(); renderPublicMessages(); renderChatList(); renderProfile();
+      syncUI();
+      renderFeed();
+      renderPublicMessages();
+      renderChatList();
+      if (activeDmUser && document.getElementById('chatRoom').classList.contains('open')) renderDMMessages();
+      renderProfile();
     };
 
     function pushNotif(title, body) {
@@ -620,8 +634,8 @@
     let stream = null, recorder = null, chunks = [];
     window.openStudio = async (mode, autoLive) => { setStudioMode(mode); document.getElementById('studioModal').classList.add('open'); renderGuestSlots(); if (autoLive || mode==='LIVE') await goLiveNow(); };
     window.closeStudio = async () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } await disconnectLiveKit(); document.getElementById('studioModal').classList.remove('open'); };
-    window.setStudioMode = m => ['LIVE','CAMERA','CREATE'].forEach(x => document.getElementById('mode'+x).classList.toggle('active', x===m));
-    window.setLength = el => { document.querySelectorAll('.studio-lengths span').forEach(s => s.classList.remove('active')); el.classList.add('active'); };
+    window.setStudioMode = m => ['LIVE','CAMERA','CREATE'].forEach(x=>document.getElementById('mode'+x).classList.toggle('active',x===m));
+    window.setLength = el => { document.querySelectorAll('.studio-lengths span').forEach(s=>s.classList.remove('active')); el.classList.add('active'); };
     window.goLiveNow = async () => {
       liveState.active = true; saveAll(); syncUI(); pushNotif('LIVE', profile.handle + ' is LIVE');
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true }); const v = document.getElementById('studioCameraVideo'); v.srcObject = stream; v.style.display = 'block'; } catch {}
